@@ -418,10 +418,66 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 #clubs .picked{background:#ffdb66;color:#073831;box-shadow:0 0 16px #ffc63280}
 .prizeHero svg{width:min(42vw,220px);filter:drop-shadow(0 0 15px #ffdf6980)}
 @media(prefers-reduced-motion:reduce){.aceScene strong,.entry strong{animation:none}}
+nav #duel{background:var(--gold);color:#052e25;border-color:#ffe496;min-width:4em}
+@media(max-aspect-ratio:1/1){nav{gap:.55em}nav button{padding:.5em .65em;font-size:2.28em}}
+#match{width:min(480px,96vw);padding:16px 19px;max-height:96svh;background:linear-gradient(150deg,#106147,#00332a 56%,#00251f);color:#fff9dc;border:3px solid #ffc951;box-shadow:0 14px 55px #001e19b0;text-align:center}
+#match::backdrop{background:#001e1bc7;backdrop-filter:blur(4px)}
+#match .matchTop,#match .duelTurn,#match .golfer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#match h2{font:clamp(29px,5vh,38px) club;margin:0;color:#fff2bd}
+#exitDuel{border:1px solid #ffffff70;border-radius:30px;padding:5px 13px;font:17px score}
+#match .matchSub,#duelResult{font:19px score;margin:10px 0;color:#c3ffe4}
+#match p{font:14px/1.4 'Segoe UI',sans-serif;color:#d5efe7}
+#match label{display:grid;text-align:left;gap:4px;color:#ffc857;font:18px score;min-width:0}
+#match input,#match select{font:18px score;padding:9px;border:1px solid #7db8a4;border-radius:9px;color:#fff;background:#032b24;width:100%}
+#match select:disabled{opacity:1}
+#match input::placeholder{color:#a5bcb4}
+#joinCode{text-transform:uppercase;letter-spacing:.14em}
+#match .goldBtn,#match .mintBtn{border-radius:13px;font:23px score;width:100%;background:var(--gold);color:#032f25;padding:9px 6px;box-shadow:0 3px #a36618}
+#match .mintBtn,#match button:disabled{background:#9cf7c9;box-shadow:0 3px #299974}
+#match button:disabled{background:#124f42;color:#d3f6e8;box-shadow:inset 0 0 0 1px #6ebaa3}
+.matchSetup{display:grid;gap:12px;margin:12px auto}
+.orRule{color:#d7efdf;font-size:14px}
+#matchError{color:#ffd478;font-weight:bold}
+#matchError:empty{display:none}
+.duelConfig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#copyCode{font:21px score;color:#acf5d5;background:#00271e70;width:100%;padding:9px;border-radius:12px;margin:10px 0}
+#copyCode b{letter-spacing:.11em;color:#ffd36d;font:28px score}
+#roster{display:grid;gap:5px;margin:12px 0}
+.golfer{font:18px score;background:#ffffff0d;padding:6px 11px;border-radius:8px;border:1px solid #fff2}
+.golfer.self{background:#bbffe0;color:#00392e}
+.golfer.current{box-shadow:inset 5px 0 #ffb51e;outline:2px solid #ffcc3f}
+#match .courseScene{position:relative;height:clamp(45px,8vh,76px);border-radius:10px;overflow:hidden;margin:10px 0}
+#match .courseScene canvas{position:absolute;z-index:0;object-fit:cover;object-position:50% 45%}
+.courseScene strong{position:absolute;inset:0;background:linear-gradient(transparent,#001b17d9);display:grid;align-items:end;padding:4px;font:22px score;text-shadow:0 2px 4px #062e27}
+.duelTurn{font:23px score}
+#matchTime{color:#ffdd75}
+.timerTrack{height:6px;background:#04281f;border-radius:8px;overflow:hidden;margin:5px 0 10px}
+#matchBar{background:#ffd658;height:100%;transform-origin:left;transition:transform .12s linear}
+#miniBoard{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:hidden;border-radius:12px;aspect-ratio:5/3;max-height:31svh;outline:2px solid #d3a03e}
+#miniBoard>div:not(.ballTheft){background:linear-gradient(#ddd4bf,#fffdf1 12% 88%,#ddd4bf);overflow:hidden}
+#miniBoard>div>div:not(.critter,.lootBall){height:100%}
+#miniBoard>div:not(.ballTheft) svg{width:100%;height:33.333%;display:block;filter:drop-shadow(0 2px 1px #583d243d)}
+#miniBoard svg.won{background:#ffda61;border-radius:10px}
+.ballTheft{position:absolute;inset:25% 0 0;overflow:hidden;background:linear-gradient(transparent 40%,#347629cf 76%,#285c1f)}
+.critter,.lootBall{position:absolute;bottom:5%;width:23%;filter:drop-shadow(0 3px 1px #10221780)}
+.lootBall{width:8%;bottom:6%}
+.critter svg,.lootBall svg{display:block;width:100%}
+@media(max-height:760px){#match{padding:10px}#roster{gap:3px}.golfer{padding:3px 8px;font-size:16px}#match .matchSub,#duelResult{font-size:16px;margin:6px 0}#match .courseScene{height:39px;margin:6px 0}#match .goldBtn{font-size:19px;padding:6px}}
+#match #roster.crowded{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#match .crowded .golfer{display:grid;gap:0;text-align:left;font-size:16px;padding:4px 9px;line-height:1.08;min-width:0}
+.crowded .golfer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crowded .golfer b{font-size:14px;opacity:.86}
+@media(max-height:820px){
+#match:has(.crowded) .courseScene{height:35px;margin:6px 0}
+#match:has(.crowded) #duelResult{font-size:16px;margin:6px 0}
+#match:has(.crowded) #miniBoard{max-height:25svh}
+#match:has(.crowded) .goldBtn{padding:6px 2px;font-size:20px}
+#match:has(.crowded) .crowded{margin:8px 0}
+}
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
-<header><button id="rules"><span>ⓘ</span> Paytable</button><button id="motion" aria-pressed="true">Reel motion on</button><label id="volumeControl"><input id="volume" aria-label="Game volume" type="range" min="0" max="100" value="50"><output id="level">50%</output></label><button id="sound" aria-label="Toggle sound"></button></header>
+<header><button id="hub" title="Game Hub &amp; Wallet">Hub</button><button id="rules"><span>ⓘ</span> Paytable</button><button id="motion" aria-pressed="true">Reel motion on</button><label id="volumeControl"><input id="volume" aria-label="Game volume" type="range" min="0" max="100" value="50"><output id="level">50%</output></label><button id="sound" aria-label="Toggle sound"></button></header>
 <main>
 <div class="marquee">
 <svg class="wings" viewBox="0 0 460 112" aria-hidden="true">
@@ -450,11 +506,31 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 <button id="spin"><svg viewBox="0 0 32 32" width="32"><path d="M27 14A11 11 0 1 0 26 21M27 5V14H18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>SPIN</button>
 <button id="auto">AUTO</button>
 </footer>
-<nav><button id="scores"></button><button id="finish">Finish course</button></nav>
+<nav><button id="scores"></button><button id="duel">Duel</button><button id="finish">Finish course</button></nav>
 <div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite">“Just a nice, easy swing.”</div></div>
 </main>
 <dialog id="info"></dialog><dialog id="bonus"></dialog><dialog id="feature"></dialog>
-<script>// Each stop pairs a skyline, local foliage, terrain and a landmark.
+<script>// The hub owns cumulative transfers. Each game reconciles its saved offset once.
+const Bank=(()=>{
+ const key='slotHub.ledger.1'
+ const read=()=>JSON.parse(localStorage.getItem(key)||'{"wallet":0,"golf":0,"pirate":0}')
+ const sync=(id,state)=>{
+  try{
+   let net=read()[id]||0
+   state.cash+=net-(state.applied||0)
+   state.applied=net
+  }catch{}
+ }
+ function connect(id,state,refresh){
+  sync(id,state)
+  try{Object.assign(state,JSON.parse(localStorage.getItem('slotHub.sound')||'{}'))}catch{}
+  addEventListener('storage',e=>{if(e.key===key)refresh()})
+  addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ }
+ function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
+ return {key,read,sync,connect,sound}
+})()
+</script><script>// Each stop pairs a skyline, local foliage, terrain and a landmark.
 const worldTour=[
  ['Pine Lake','148bd6 85dfff fff3bc','fir','alps','lodge'],
  ['Palm Cove','0077bf 53dfed fffbb2','palm','sea','sail'],
@@ -1136,6 +1212,7 @@ function showCourse(){
  $('scores').textContent='Scorecard · '+points(state.scores[0])+' strokes'
  $('courseName').disabled=busy||!!autoLeft
  $('scores').disabled=busy||!!autoLeft
+ $('duel').disabled=busy||!!autoLeft||finishing
  $('finish').textContent=finishing?'Stop • '+autoLeft+' left':'Finish course · '+(18-state.played)
  $('finish').disabled=!finishing&&(busy||!!autoLeft||state.played===18)
  $('finish').title='Play remaining holes at '+money(bets[state.index])+' per paid spin'
@@ -1544,6 +1621,8 @@ const pays=[[10,25,55],[13,30,65],[16,35,80],[20,45,95],[23,50,115],[26,60,145],
 const bets=[100,200,500,1000,2000,5000]
 let state={cash:50000,index:2,muted:false,win:0,...newCourse(),pot:0,dry:0,course:0},busy=false,ctx
 try{Object.assign(state,JSON.parse(localStorage.fairwayV1||'{}'))}catch{}
+Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
+$('hub').onclick=()=>{if(!busy){save();location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html':'index.html'}}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -1553,7 +1632,7 @@ state.volume??=50
 $('volume').value=state.volume
 $('level').textContent=state.volume+'%'
 $('volume').oninput=e=>{
- state.volume=Number(e.target.value)
+ state.volume=Number(e.target.value);Bank.sound(state)
  $('level').textContent=state.volume+'%'
  if(state.muted&&state.volume)$('sound').click()
  unlock()
@@ -1671,7 +1750,7 @@ function cup(){
  note(850*p,t,.065,g*.22,826*p)
  }
 }
-$('sound').onclick=()=>{state.muted=!state.muted;if(state.muted){clearTimeout(birdTimer);birdTimer=null;ctx?.close();ctx=null}else{unlock();tune([523,784])};save();render()}
+$('sound').onclick=()=>{state.muted=!state.muted;Bank.sound(state);if(state.muted){clearTimeout(birdTimer);birdTimer=null;ctx?.close();ctx=null}else{unlock();tune([523,784])};save();render()}
 $('motion').onclick=()=>{state.still=!state.still;wildlife(state.course);save();render()}
 function render(){
  $('motion').textContent='Game motion '+(state.still?'off':'on')
@@ -1682,7 +1761,7 @@ function render(){
  if(!busy){$('balance').textContent=money(cash);$('win').textContent=money(win)}
  $('stake').textContent=money(bets[index])
  $('minus').disabled=busy||index===0;$('plus').disabled=busy||index===bets.length-1
- $('spin').disabled=busy;$('rules').disabled=busy
+ $('hub').disabled=busy; $('spin').disabled=busy;$('rules').disabled=busy
  showCourse()
  if(reelRun)$('spin').disabled=false
 }
@@ -2041,6 +2120,7 @@ async function playBonus(holes,bet){
 }
 async function spin(free=false,prizeBet=0){
  if(busy||document.querySelector('dialog[open]')||free&&!prizeBet&&!state.breakfastDue)return
+ Bank.sync("golf",state)
  const bet=prizeBet||(free?average():bets[state.index])
  if(!free&&state.cash<bet){
  stopAuto()
@@ -2180,6 +2260,379 @@ function celebrate(host){
  }
 }
 
+</script>
+<script>// Friendly matches are hosted by one browser. No duel data enters the solo save.
+;(()=>{
+const dialog=document.createElement('dialog')
+dialog.id='match'
+dialog.setAttribute('aria-label','Fairway Duel')
+document.body.append(dialog)
+const modes={
+ strokes:{title:'Stroke play',rule:'Lowest total strokes wins',value:p=>p.strokes,format:p=>p.strokes+' strokes'},
+ skins:{title:'Gold rush',rule:'Highest total winnings wins',value:p=>-p.gold,format:p=>money(p.gold)}
+}
+const initial={mode:'strokes',holes:3,seconds:15,course:state.course}
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>alphabet[b%32]).join('')
+const clean=name=>String(name??'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,15)
+const player=(id,name)=>({id,name,strokes:0,gold:0,online:true})
+let peer,hostLink,room,me,hosting=false,clock,timeout,joinTimer,epoch=0,lastName='',rendered='',offset=0,heartbeat,lastBeat
+const links=new Map()
+const hostPrefix='fairway-fortune-v1-'
+function loadPeer(){
+ if(window.Peer)return Promise.resolve()
+ return new Promise((resolve,reject)=>{
+ const s=document.createElement('script')
+ s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+ s.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'
+ s.crossOrigin='anonymous'
+ s.onload=resolve;s.onerror=()=>reject(Error('Could not load multiplayer. Check your connection.'))
+ document.head.append(s)
+ })
+}
+function dispose(){
+ epoch++
+ clearInterval(clock);clearInterval(heartbeat);clearTimeout(timeout);clearTimeout(joinTimer)
+ links.clear()
+ peer?.destroy()
+ peer=hostLink=room=null;rendered='';offset=0
+}
+function leave(){
+ if(hostLink?.open)hostLink.send({type:'leave'})
+ dispose();dialog.close()
+}
+function shell(title,body){
+ dialog.innerHTML='<div class="matchTop"><h2>'+title+'</h2><button id="exitDuel">Leave</button></div>'+body
+ $('exitDuel').onclick=()=>{
+ if(hosting&&room&&!confirm('End this room for everyone?'))return
+ leave()
+ }
+ dialog.scrollTop=0
+}
+dialog.oncancel=e=>{e.preventDefault();$('exitDuel').click()}
+$('duel').onclick=()=>{
+ if(busy||autoLeft||finishing)return
+ setup()
+ dialog.showModal()
+}
+function setup(message=''){
+ dispose()
+ shell('Fairway Duel',`<div class="matchSub">2–8 golfers • Take turns on the same course</div>
+ <div class="matchSetup">
+ <label>Your nickname<input id="nickname" maxlength="15" placeholder="Captain Chip" autocomplete="off"></label>
+ <button class="goldBtn" id="createDuel">Host a room</button>
+ <div class="orRule">or join a friend</div>
+ <label>Room code<input id="joinCode" maxlength="6" autocapitalize="characters" placeholder="ABC123" autocomplete="off"></label>
+ <button class="mintBtn" id="joinDuel">Join room</button>
+ <div id="matchError" role="status"></div></div>
+ <p>Play for bragging rights. Your solo balance stays separate. Each turn uses a virtual $5 spin. The clock spins for you at zero.</p>
+ <p>Keep the host tab open. Online play uses PeerJS for setup and a direct connection between browsers. Share codes only with friends.</p>`)
+ $('nickname').value=lastName
+ $('matchError').textContent=message
+ $('createDuel').onclick=()=>connect(true)
+ $('joinDuel').onclick=()=>connect(false)
+ $('joinCode').onkeydown=e=>{if(e.key==='Enter')connect(false)}
+}
+async function connect(create){
+ const name=clean($('nickname').value),key=create?code():$('joinCode').value.trim().toUpperCase()
+ if(!name){$('matchError').textContent='Enter a nickname.';return}
+ if(!/^[A-Z2-9]{6}$/.test(key)){$('matchError').textContent='Enter the six-character room code.';return}
+ unlock();lastName=name;hosting=create
+ const session=++epoch
+ const live=()=>session===epoch
+ const fail=msg=>{if(live())setup(msg)}
+ shell('Fairway Duel','<div class="matchSub">Connecting to the clubhouse…</div>')
+ joinTimer=setTimeout(()=>fail('Connection timed out. Check the code or try another network.'),20000)
+ try{
+ await loadPeer()
+ if(!live())return
+ peer=new Peer(create?hostPrefix+key:undefined,{debug:0})
+ peer.on('error',e=>{
+ if(!live())return
+ if(room&&e.type==='peer-unavailable')return
+ if(room&&e.type==='network')return
+ if(room&&hosting&&e.type==='webrtc')return
+ fail(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection failed. Please try again.')
+ })
+ peer.on('disconnected',()=>{if(live()&&!peer.destroyed)peer.reconnect()})
+ peer.on('connection',c=>{
+ if(!live()||!create){c.close();return}
+ let id
+ const stale=setTimeout(()=>{if(!id)c.close()},10000)
+ const close=()=>{clearTimeout(stale);if(live()&&id&&links.get(id)===c)drop(id)}
+ c.on('error',close);c.on('close',close)
+ c.on('data',m=>{
+ if(!live()||!m||!room)return
+ if(!id){
+ if(m.type!=='join')return
+ const label=clean(m.name)
+ const reason=room.phase!=='lobby'?'Match already started.':room.players.length>=8?'Room full. Eight golfers maximum.':
+ !label||room.players.some(p=>p.name.toLowerCase()===label.toLowerCase())?'Choose a different nickname.':''
+ if(reason){c.send({type:'reject',reason});setTimeout(()=>c.close(),400);return}
+ clearTimeout(stale)
+ id=c.peer;links.set(id,c);c.alive=Date.now()
+ room.players.push(player(id,label));broadcast()
+ return
+ }
+ if(links.get(id)!==c)return
+ c.alive=Date.now()
+ if(m.type==='leave')drop(id)
+ if(m.type==='spin'&&m.turn===room.turn&&m.match===room.match)play(id)
+ })
+ })
+ peer.on('open',id=>{
+ if(!live()||room)return
+ me=id
+ if(create){
+ clearTimeout(joinTimer)
+ room={key,phase:'lobby',players:[player(id,name)],settings:{...initial,course:state.course},match:0,turn:0}
+ broadcast()
+ }else{
+ hostLink=peer.connect(hostPrefix+key,{reliable:true})
+ hostLink.on('open',()=>hostLink.send({type:'join',name}))
+ hostLink.on('error',()=>fail('Connection lost. Join the room again.'))
+ hostLink.on('close',()=>fail('The host closed the room or disconnected.'))
+ hostLink.on('data',m=>{
+ if(!live()||!m)return
+ if(m.type==='reject'){fail(String(m.reason));return}
+ lastBeat=Date.now()
+ if(m.type==='beat'){
+ hostLink.send({type:'pong'})
+ offset=m.now-Date.now()
+ return
+ }
+ if(m.type!=='state')return
+ clearTimeout(joinTimer)
+ offset=m.now-Date.now()
+ room=m.room
+ drawRoom()
+ })
+ }
+ lastBeat=Date.now()
+ heartbeat=setInterval(()=>{
+ if(!live())return
+ if(create){
+ for(const [pid,c] of links){
+ if(Date.now()-c.alive>30000){drop(pid);continue}
+ if(c.open)c.send({type:'beat',now:Date.now()})
+ }
+ }else if(room&&Date.now()-lastBeat>30000)fail('The host stopped responding.')
+ },3000)
+ clock=setInterval(tick,100)
+ })
+ }catch{fail('Unable to connect. Online duels need internet access.')}
+}
+function broadcast(){
+ for(const c of links.values())if(c.open)c.send({type:'state',room,now:Date.now()})
+ drawRoom()
+}
+function drop(id){
+ const c=links.get(id)
+ links.delete(id);c?.close()
+ const p=room.players.find(p=>p.id===id)
+ if(!p)return
+ p.online=false
+ if(room.phase==='lobby')room.players=room.players.filter(p=>p.online)
+ else if(room.phase!=='final'){
+ if(room.players.filter(p=>p.online).length<2){clearTimeout(timeout);room.phase='final';room.abandoned=true}
+ else if(room.phase==='turn'&&active().id===id){advance();return}
+ }
+ broadcast()
+}
+const active=()=>room.players[room.turn%room.players.length]
+const hole=()=>Math.floor(room.turn/room.players.length)+1
+function start(){
+ if(!hosting||room.phase!=='lobby'||room.players.length<2)return
+ room.players=room.players.map(p=>player(p.id,p.name))
+ room.turn=-1;room.match++;room.abandoned=false;room.result=null
+ advance()
+}
+function advance(){
+ clearTimeout(timeout)
+ do {room.turn++}while(hole()<=room.settings.holes&&!active().online)
+ if(hole()>room.settings.holes)room.phase='final'
+ else{
+ room.phase='turn'
+ room.deadline=Date.now()+room.settings.seconds*1000
+ timeout=setTimeout(()=>play(active().id),room.settings.seconds*1000)
+ }
+ broadcast()
+}
+function play(id){
+ if(!hosting||room.phase!=='turn'||active().id!==id)return
+ clearTimeout(timeout)
+ const cols=draw(),r=evaluate(cols),p=active()
+ const bonus=r.bonus?round(500).reduce((n,h)=>n+h.pay,0):0
+ const gold=Math.round(5*r.rate)+bonus
+ const strokes=r.bonus||r.rate>=1000?1:r.rate>=500?2:r.rate>=200?3:r.rate?4:5
+ p.strokes+=strokes;p.gold+=gold
+ room.result={cols,gold,strokes,bonus,rabbit:Math.random()<.5,auto:Date.now()>=room.deadline}
+ room.phase='show'
+ broadcast()
+ timeout=setTimeout(advance,gold?3000:3850)
+}
+function tick(){
+ if(!room||room.phase!=='turn'||!$('matchTime'))return
+ const left=Math.max(0,room.deadline-Date.now()-offset)
+ $('matchTime').textContent=Math.ceil(left/1000)+'s'
+ $('matchBar').style.transform='scaleX('+Math.min(1,left/1000/room.settings.seconds)+')'
+ if(!left&&hosting)play(active().id)
+}
+function lobby(){
+ const s=room.settings
+ const opts=(items,current)=>items.map(([key,value])=>'<option value="'+key+'" '+(key===current?'selected':'')+'>'+value+'</option>').join('')
+ const select=(label,key,options)=>'<label>'+label+'<select id="cfg'+key+'" '+(hosting?'':'disabled')+'>'+opts(options,s[key])+'</select></label>'
+ shell('Duel lobby',`<button id="copyCode" title="Copy room code">Room <b></b> · Copy</button>
+ <div class="duelConfig">
+ ${select('Game','mode',Object.entries(modes).map(([k,v])=>[k,v.title]))}
+ ${select('Course','course',courses.map((v,i)=>[i,v]))}
+ ${select('Holes','holes',[3,9,18].map(n=>[n,n+' holes']))}
+ ${select('Turn clock','seconds',[10,15,30,60].map(n=>[n,n+' seconds']))}
+ </div><div class="matchSub">${modes[s.mode].rule} • ${room.players.length}/8 golfers</div>
+ <div id="roster"></div><button id="beginDuel" class="goldBtn">${hosting?'Start match':'Waiting for host'}</button>
+ <p>One shared $5 spin per turn. Three maps add an instant bonus. At zero seconds the host spins for you. Stay connected until the final scores.</p>`)
+ $('copyCode').querySelector('b').textContent=room.key
+ $('copyCode').onclick=async()=>{
+ try{await navigator.clipboard.writeText(room.key);if($('copyCode'))$('copyCode').lastChild.textContent=' · Copied'}catch{$('copyCode').lastChild.textContent=' · Share this code'}
+ }
+ for(const key of Object.keys(s))$('cfg'+key).onchange=e=>{
+ if(!hosting)return
+ s[key]=key==='mode'?e.target.value:Number(e.target.value)
+ broadcast()
+ }
+ $('beginDuel').disabled=!hosting||room.players.length<2
+ $('beginDuel').onclick=start
+ roster()
+}
+function roster(){
+ const mode=modes[room.settings.mode],list=room.players.slice()
+ if(room.phase==='final')list.sort((a,b)=>Number(b.online)-Number(a.online)||mode.value(a)-mode.value(b))
+ $('roster').replaceChildren()
+ $('roster').classList.toggle('crowded',list.length>4)
+ for(const p of list){
+ const row=document.createElement('div')
+ row.className='golfer'+(p.id===me?' self':'')+(p===active()&&['turn','show'].includes(room.phase)?' current':'')
+ const label=document.createElement('span'),score=document.createElement('b')
+ label.textContent=p.name+(p.id===me?' • YOU':'')
+ score.textContent=!p.online?'Left':room.phase==='lobby'?(p===room.players[0]?'Host':'Ready'):mode.format(p)
+ row.append(label,score);$('roster').append(row)
+ }
+}
+
+function drawRoom(){
+ const {phase,settings:s}=room
+ if(phase==='lobby'){rendered='';lobby();return}
+ const key=room.match+'-'+room.turn+'-'+phase
+ if(rendered===key){roster();return}
+ rendered=key
+ const mode=modes[s.mode]
+ if(phase==='final'){
+ const online=room.players.filter(p=>p.online)
+ const best=Math.min(...online.map(mode.value))
+ const winners=online.filter(p=>mode.value(p)===best)
+ shell('Final scores','<div class="matchSub" id="winner"></div><div id="roster"></div><button id="rematch" class="mintBtn">Back to lobby</button>')
+ $('winner').textContent=room.abandoned?'Match ended • Not enough players':winners.map(p=>p.name).join(' & ')+(winners.length>1?' tie for first':' wins!')
+ roster()
+ if(!room.abandoned)applause()
+ $('rematch').disabled=!hosting
+ if(!hosting)$('rematch').textContent='Waiting for host'
+ $('rematch').onclick=()=>{
+ if(!hosting)return
+ room.phase='lobby';room.players=online;room.turn=0;room.result=null
+ broadcast()
+ }
+ return
+ }
+ const p=active(),mine=p.id===me
+ shell(mode.title,`<div class="courseScene"><canvas width="768" height="432"></canvas><strong></strong></div>
+ <div class="duelTurn"><span id="matchTurn"></span><b id="matchTime"></b></div>
+ <div class="timerTrack"><div id="matchBar"></div></div>
+ <div id="miniBoard"></div><div id="duelResult" role="status"></div>
+ <button id="takeTurn" class="goldBtn"></button>
+ <div id="roster"></div>`)
+ const target=dialog.querySelector('.courseScene')
+ paintCourse(s.course,target.firstChild)
+ target.lastChild.textContent=courses[s.course]+' • Hole '+hole()+' / '+s.holes
+ $('matchTurn').textContent=mine?'Your turn':p.name+'’s turn'
+ const button=$('takeTurn')
+ button.textContent=mine?'Spin • $5':'Watching '+p.name
+ button.disabled=!mine||phase!=='turn'
+ button.onclick=()=>{
+ unlock();button.disabled=true
+ if(hosting)play(me)
+ else if(hostLink?.open)hostLink.send({type:'spin',match:room.match,turn:room.turn})
+ }
+ if(phase==='turn'){
+ $('duelResult').textContent=mode.rule+' • Spins automatically at zero'
+ board(room.result?.cols??[[1,0,4],[5,6,2],[3,7,1],[2,4,0],[6,8,5]],false)
+ roster();tick()
+ }else{
+ $('matchTime').textContent=room.result.auto?'Time up':'Rolling'
+ button.textContent='Spin in progress'
+ $('matchBar').style.transform='scaleX(0)'
+ roster();reveal(key,p)
+ }
+}
+function board(cols,moving){
+ const host=$('miniBoard')
+ host.replaceChildren()
+ for(const [i,col] of cols.entries()){
+ const reel=document.createElement('div'),strip=document.createElement('div')
+ reel.append(strip);host.append(reel)
+ const tiles=moving?[...col,3,6,5,0,8,1,7,2]:col
+ strip.innerHTML=tiles.map(v=>icon(Number.isInteger(v)&&v>=0&&v<=8?v:0)).join('')
+ if(moving&&!state.still&&!reduced())strip.animate([{transform:'translateY(-266.667%)'},{transform:'translateY(2%)',offset:.95},{transform:'none'}],{duration:680+118*i,easing:'cubic-bezier(.21,.29,.48,1)'})
+ }
+}
+async function reveal(key,p){
+ const outcome=room.result
+ swing();board(outcome.cols,true)
+ await sleep(1190)
+ if(rendered!==key)return
+ const {gold,strokes,rabbit,cols,bonus}=outcome
+ $('matchTime').textContent=money(gold)
+ $('takeTurn').textContent='Next turn coming up'
+ $('duelResult').textContent=p.name+' • '+strokes+' stroke'+(strokes===1?'':'s')+(bonus?' • Bonus +'+money(bonus):'')
+ const boardEl=$('miniBoard')
+ for(const n of evaluate(cols).hits)boardEl.children[Math.floor(n/3)].firstChild.children[n%3].classList.add('won')
+ if(!gold){
+ miss(false)
+ $('takeTurn').textContent=(rabbit?'Rabbit':'Squirrel')+' stole '+p.name+'’s ball!'
+ await ballThief(boardEl,rabbit)
+ }else if(gold>=2500){celebrate(boardEl);victoryMusic();coinRain(900)}
+ else if(gold>=500)tune([523,659,784])
+ else note(523,0,.16,.06)
+}
+function ballThief(host,rabbit){
+ const field=document.createElement('div')
+ field.className='ballTheft'
+ const fur=rabbit?'#d9bca0':'#cb5d21'
+ const ears=rabbit?'<path d="M68 47Q36 -4 59 6Q69 13 73 39Q82 -5 91 9Q95 23 81 49Z" fill="#ead6bd"/><path d="M65 30L57 13M80 30L87 14" stroke="#f18c83" stroke-width="4"/>':'<path d="M60 47L58 21L75 35L88 23L89 50Z"/>'
+ const tail=rabbit?'<circle cx="16" cy="61" r="12" fill="#fff4dc"/>':'<path d="M34 73C-5 72 -8 21 17 9C49 -5 64 36 38 41Q17 44 24 23Q8 52 41 54Z"/><path d="M16 50Q1 19 27 15" stroke="#ffb060" fill="none" stroke-width="5"/>'
+ field.innerHTML=`<div class="critter"><svg viewBox="0 0 120 104"><g fill="${fur}" stroke="#462c22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ ${tail}<ellipse cx="47" cy="67" rx="31" ry="22"/><ellipse cx="56" cy="74" rx="19" ry="12" fill="#fff3d3"/>
+ <g class="paws"><path d="M26 69Q9 96 52 91L43 83Q53 63 26 69Z"/><path d="M60 80Q61 96 87 89L71 78Z"/></g>
+ ${ears}<ellipse cx="76" cy="52" rx="22" ry="19"/><ellipse cx="90" cy="60" rx="13" ry="10" fill="#fff2d7"/>
+ <circle cx="82" cy="48" r="4" fill="#261c18"/><circle cx="83" cy="46" r="2" fill="white" stroke="none"/>
+ <circle cx="100" cy="56" r="3" fill="#472217"/></g>
+ <use class="carried" href="#s9" x="85" y="56" width="40" height="40"/></svg></div><div class="lootBall">${icon(9)}</div>`
+ host.append(field)
+ if(state.still||reduced()){
+ field.firstChild.style.left='43%';field.lastChild.hidden=true
+ return sleep(1500).then(()=>field.remove())
+ }
+ const animal=field.firstChild,ball=field.lastChild
+ const frames=[{left:'-26%'},{left:'41%',offset:.41},{left:'41%',offset:.54},{left:'110%'}]
+ const timing={duration:2100,fill:'forwards'}
+ const run=animal.animate(frames,timing)
+ animal.firstChild.animate([{transform:'translateY(0) rotate(3deg)'},{transform:'translateY(-12%) rotate(-5deg)'},{transform:'translateY(0) rotate(3deg)'}],{iterations:10,duration:210})
+ animal.querySelector('.paws').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-6px)'}],{iterations:10,duration:210})
+ ball.animate([{left:'57%',bottom:'0%'},{left:'57%',bottom:'0%',offset:.41},{left:'57%',bottom:'14%',offset:.5},{opacity:1,offset:.5},{opacity:0,offset:.5},{opacity:0}],timing)
+ animal.querySelector('.carried').animate([{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.5},{opacity:1}],timing)
+ sample('grass',0,.16,1.4,-.4);sample('chip',.96,.16,1.4);sample('rustle',1.25,.19,1.5,.5)
+ return run.finished.finally(()=>field.remove())
+}
+})()
 </script>
 </body></html>
 
