@@ -2,15 +2,16 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scarab Ascension</title>
-<link rel="stylesheet" href="style.css?v=dunes">
-<link rel="stylesheet" href="dunes.css?v=luck">
+<link rel="preload" as="image" href="royals.png">
+<link rel="stylesheet" href="style.css?v=royal">
+<link rel="stylesheet" href="dunes.css?v=royal">
 </head><body>
 <canvas aria-hidden="true"></canvas>
 <header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
-<section><span id="boost">1×</span><span id="status" role="status">3 wild scarabs unlock 5 free spins</span><span id="bugs"></span></section>
+<section><span id="boost">20 lines</span><span id="status" role="status"></span><span id="bugs"></span></section>
 <div id="frame"><div id="board"></div><aside hidden></aside></div>
-<button id="trials"><span>Temple treasures</span><span id="meter"></span><span id="count"></span></button>
+<div id="ribbon"><span id="feature"></span><span id="result"></span></div>
 <footer>
 <div>Balance<b id="cash"></b></div>
 <div class="bets"><button id="less" aria-label="Decrease bet">−</button><div>Bet<b id="bet"></b></div><button id="more" aria-label="Increase bet">+</button></div>
@@ -20,17 +21,14 @@
 </main>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form>
 <h2>Scarab Ascension</h2>
-<p>Connect 5 or more matching symbols horizontally or vertically. Winning groups vanish and new symbols fall. Each cascade raises the multiplier by 1 up to 10×.</p>
-<div id="rates"></div>
-<p>Five symbols pay the amount shown times your bet. For larger groups multiply by (group size − 4)². Six pays 4 times as much, seven pays 9 times.</p>
-<p>Wild scarabs join any group, even several at once. Three or more anywhere together award 5 free spins, or 2 extra during free spins, once per spin. Free spins keep your multiplier at 2× or higher. Press Free spin for each turn.</p>
-<h3>Temple treasures</h3>
-<p>Each paid spin earns one seal. Each combo earns another, even on free spins. At 10 seals, the game randomly picks 10%, 20%, 30%, 40% or 50% of the average bet behind those seals. Each amount is equally likely. The reveal you choose and when you tap have no effect. Extra seals carry over. Preview reveals for free before the meter fills.</p>
-<p>Stack combos in a single drop. Scarab link uses a wild, Royal hoard connects 7+, and Twin temples clears several groups. Each winning drop after the first adds a Chain seal.</p>
-<p>Within one group, make a 2×2 square for Sun seal, a full column for Obelisk or a full row for Nile crossing.</p>
-<label>Volume <input type="range" id="volume"></label>
+<p>One spin plays all 20 lines. Match three or more symbols from the left. Scarabs substitute for any symbol. Only the highest win on each line pays.</p>
+<h3>Scarab swarm</h3>
+<p>Land 3 or more scarabs anywhere. They lock in place and each grants one free spin. Press Free spin to roll the open spaces. Each new scarab locks, pays and adds one spin. Only new scarabs pay during the bonus.</p>
+<p>Scarabs up to #9 pay ¼× your bet each, #10–14 pay ½× and #15–20 pay 1×. Fill all 20 for an extra 100× and the bonus ends. If spins run out, you keep all wins. The next paid spin starts fresh.</p>
+<h3>Line payouts × total bet</h3><table id="rates"></table>
+<h3>Paylines</h3><div id="paths"></div>
+<p><label>Music <input type="range" id="music"></label></p>
+<label>Master volume <input type="range" id="volume"></label>
 </dialog>
-<dialog id="trial"><button id="exit" aria-label="Close treasures">×</button><small id="mode"></small><h2 id="title"></h2><p id="goal"></p><div id="stage"></div><p id="score" role="status"></p><button id="action"></button></dialog>
-<script src="../wallet.js"></script><script src="engine.js?v=dunes"></script><script src="art.js"></script><script src="sound.js"></script><script src="game.js?v=luck"></script><script src="trials.js?v=luck"></script>
+<script src="../wallet.js"></script><script src="engine.js?v=royal"></script><script src="sound.js?v=royal"></script><script src="game.js?v=royal"></script><script src="effects.js"></script>
 </body></html>
-

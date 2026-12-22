@@ -1,200 +1,156 @@
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms))
-const bets=[1,2,5,10,20,50,100],key='scarab.v1'
-const state={bet:5,free:0,mult:1,total:0,volume:50,muted:false,board:[0,4,2,1,3,5,1,6,0,4,3,2,0,5,1,4,0,3,2,5]}
-state.seals=[]
-state.tier=0
-function rollTier(){return 1+Math.floor(Math.random()*5)}
-let busy=false
+const bets=[1,2,5,10,20,50,100],key='scarab.v2'
+const state={bet:5,free:0,total:0,volume:50,music:42,muted:false,board:[0,5,3,1,2,6,4,8,7,0,1,3,2,5,6,7,0,4,3,1]}
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
-let gust=0
-function desert(){
- const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
- const grains=Array.from({length:500},()=>[Math.random(),Math.random(),Math.random()])
- const cloud=document.createElement('canvas')
- cloud.width=512;cloud.height=128
- const brush=cloud.getContext('2d')
- for(let i=0;i<75;i++){
-   const x=55+Math.random()*400,y=38+Math.random()*52
-   const g=brush.createRadialGradient(x,y,0,x,y,32)
-   g.addColorStop(0,'#ffdb8c44');g.addColorStop(1,'#ffc77a00')
-   brush.fillStyle=g;brush.fillRect(x-32,y-32,64,64)
- }
- let t=0,last=-100
- function sweep(now){
-   if(motion())requestAnimationFrame(sweep)
-   if(now-last<32)return
-   last=now
-   const w=innerWidth,h=innerHeight
-   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-   c.clearRect(0,0,w,h)
-   t+=.0012+gust*.004
-   gust*=.94
-   for(let i=0;i<10;i++){
-     c.globalAlpha=.4+gust*.26
-     c.drawImage(cloud,((t*(1+i%3*.2)+i*.37)%2-1)*w,(.23+.06*i+.04*Math.sin(t*12+i))*h,w,h*.3)
-   }
-   c.fillStyle='#ffe5a2'
-   for(const [x,y,z] of grains){
-     c.globalAlpha=.2+z*.6
-     c.fillRect(((x+t*(1+z*2))%1)*w,(y+.04*Math.sin(27*t+x*66))*h,1+z*2+gust*8,1+z)
-   }
- }
- sweep(0)
-}
-desert()
-function restore(){
- try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
- Bank.sync('egypt',state)
-}
+let busy=false
 function save(){
- if(state.seals.length>=10&&!state.tier)state.tier=rollTier()
- const {bet,free,mult,total,board,seals,tier}=state
- try{localStorage.setItem(key,JSON.stringify({bet,free,mult,total,board,seals,tier}))}catch{}
+ const {bet,free,total,board,music}=state
+ try{localStorage.setItem(key,JSON.stringify({bet,free,total,board,music}))}catch{}
 }
-function meter(n){
- $('meter').innerHTML=Array.from({length:10},(_,i)=>'<em class="'+(i<n?'filled':'')+'"></em>').join('')
- $('count').textContent=n>=10?'Reveal bonus ›':n+'/10 • Preview ›'
- $('trials').classList.toggle('ready',n>=10)
+function restore(){
+ Bank.sync('egypt',state)
+ try{
+   const saved=JSON.parse(localStorage.getItem(key))
+   if(saved)return Object.assign(state,saved)
+   const old=JSON.parse(localStorage.getItem('scarab.v1'))
+   if(old){
+     state.bet=old.bet
+     state.free=old.free||0
+     if(state.free)state.board=old.board.map(v=>[0,1,2,5,3,4,8][v])
+     const seals=old.seals||[]
+     while(seals.length>=10){
+       const tier=old.tier||1+Math.floor(Math.random()*5)
+       state.total+=seals.splice(0,10).reduce((sum,v)=>sum+v,0)*tier
+       old.tier=0
+     }
+     state.cash+=state.total
+     Bank.commit(state)
+   }
+   save()
+ }catch{}
+}
+function art(v){
+ const x=[0,50,100][v%3],y=[0,49,100][Math.floor(v/3)]
+ return '<span class="glyph" role="img" aria-label="'+Temple.names[v]+'" style="background-position:'+x+'% '+y+'%"></span>'
 }
 function hud(){
- meter(state.seals.length)
- $('trials').disabled=busy
  $('cash').textContent=money(state.cash)
  $('bet').textContent='$'+state.bet
  $('win').textContent=money(state.total)
- $('boost').textContent=state.mult+'×'
  $('spin').textContent=state.free?'Free spin':'Spin'
  $('spin').disabled=busy||(!state.free&&state.cash<state.bet*100)
  $('less').disabled=busy||state.free||state.bet===1
  $('more').disabled=busy||state.free||state.bet===100
  $('sound').textContent=state.muted||!state.volume?'♫ ×':'♫'
  $('volume').value=state.volume
+ $('music').value=state.music
  if(!busy&&$('spin').disabled)$('status').textContent='Lower bet or refresh funds in Hub'
 }
-function drawBoard(board,previous){
- $('board').innerHTML=board.map(v=>'<div class="cell'+(v===6?' wild':'')+'">'+art(v)+'</div>').join('')
- const bugs=board.filter(v=>v===6).length
- $('bugs').innerHTML=art(6).repeat(3)
- Array.from($('bugs').children).slice(0,bugs).forEach(el=>el.classList.add('lit'))
- if(!busy)return
- for(let x=0;x<5;x++){
-   const remaining=[]
-   for(let i=x;i<20;i+=5)if(previous&&!previous.has(i))remaining.push(i)
-   let dropped=false
-   for(let i=x+15;i>=0;i-=5){
-     const source=remaining.pop()
-     if(source===i)continue
-     dropped=true
-     const distance=source===undefined?4:(i-source)/5
-     if(motion())$('board').children[i].animate([
-       {transform:'translateY(-'+distance*102+'%)'},
-       {transform:'translateY(5%)',offset:.86},{transform:'none'}
-     ],{duration:310,delay:x*65,fill:'backwards',easing:'ease-in'})
-     if(board[i]===6&&source===undefined)bell(7+x,.33+x*.065)
-   }
-   if(dropped)note(265+x*43,.27+x*.065,.14,.22,'triangle',120+x*25)
- }
+function heading(message,detail=''){
+ const count=Temple.bugs(state.board)
+ document.body.classList.toggle('swarm',!!state.free)
+ $('boost').textContent=state.free?state.free+' left':'20 lines'
+ $('status').textContent=message||(state.free?'Scarab swarm':'3+ wilds start the swarm')
+ $('bugs').innerHTML=state.free?count+' / 20':art(8).repeat(3)
+ Array.from($('bugs').children).slice(count).forEach(el=>el.classList.add('dim'))
+ $('feature').textContent=state.free?'Each new wild adds 1 spin':'Full board pays +100×'
+ $('result').textContent=detail||(state.free?'Bonus active':'Wild scarabs substitute')
 }
+function cell(v){return '<div class="cell'+(v===8?' wild':'')+'">'+art(v)+'</div>'}
 function refresh(){
  if(busy)return
  restore()
- drawBoard(state.board)
- $('status').textContent=state.free?state.free+' free spins left':'3 wild scarabs unlock 5 free spins'
+ $('board').innerHTML=state.board.map(cell).join('')
+ heading()
  hud()
 }
 Bank.connect('egypt',state,refresh)
 addEventListener('storage',e=>{if(e.key===key)refresh()})
 refresh()
-function shower(count){
- if(!motion())return
- for(let j=0;j<count;j++){
-   const coin=document.createElement('i')
-   $('frame').append(coin)
-   const x=Math.random()*90-45
-   coin.animate([{opacity:0},{opacity:1,top:Math.random()*35+'%',left:50+x+'%',offset:.4},
-     {opacity:0,top:'94%',left:50+x+'%',transform:'rotateY(720deg)'}],
-     {duration:950,delay:j*24,fill:'both'}).onfinish=()=>coin.remove()
+async function roll(r,old,bonus){
+ const cells=$('board').children
+ const locked=i=>bonus&&old[i]===8
+ for(let i=0;i<20;i++){
+   cells[i].classList.remove('hit')
+   if(locked(i)||!motion())continue
+   cells[i].firstElementChild.animate([
+     {transform:'translateY(-115%)',filter:'blur(3px)'},
+     {transform:'translateY(115%)',filter:'blur(3px)'}
+   ],{duration:115,iterations:Infinity})
  }
-}
-async function celebrate(title,tier){
- banner.innerHTML=title
- banner.hidden=false
- shower(tier*24)
- await wait(flourish(tier))
- banner.hidden=true
+ await wait(bonus?180:320)
+ for(let x=0;x<5;x++){
+   let landed=false
+   for(let i=x;i<20;i+=5){
+     if(locked(i))continue
+     cells[i].outerHTML=cell(r.board[i])
+     landed=true
+     if(motion())cells[i].firstElementChild.animate([
+       {transform:'translateY(-100%)'},{transform:'translateY(5%)',offset:.82},{transform:'none'}
+     ],160)
+     if(r.board[i]===8){
+       gust=.85
+       bell(5+x);bell(9+x,.095)
+     }
+   }
+   if(landed)note(300+x*50,0,.14,.17,'triangle',105+x*22)
+   await wait(bonus?95:145)
+ }
+ await wait(100)
 }
 async function play(){
- if(busy||$('trial').open)return
+ if(busy||panel.open)return
  unlock()
  restore()
- const {bet,free,mult}=state
- if(!free&&state.cash<bet*100)return hud()
+ const {bet,free,board}=state,bonus=free>0
+ if(!bonus&&state.cash<bet*100)return hud()
  busy=true
  try{
-   const r=Temple.spin(bet,free,mult)
-   const cost=free?0:bet*100
-   // Settle before animation so leaving mid-cascade never loses a prize.
-   state.cash+=r.total-cost
-   Bank.commit(state)
-   let progress=state.seals.length
-   if(!free)progress++
-   const earned=r.steps.reduce((n,s)=>n+s.tags.length,free?0:1)
-   state.seals.push(...Array(earned).fill(bet))
-   Object.assign(state,{free:r.free,mult:r.mult,total:r.total,board:r.board})
-   save()
    hud()
-   meter(progress)
-   $('cash').textContent=money(state.cash-r.total)
-   $('win').textContent=money(0)
-   $('spin').textContent='Spinning'
-   $('status').textContent=free?'Free spin • '+(free-1)+' left':'Find 5 touching symbols'
-   drum(0)
-   note(120,0,.35,.16,'triangle',780)
-   let previous,won=0,award=0
-   for(const step of r.steps){
-     $('boost').textContent=step.mult+'×'
-     drawBoard(step.board,previous)
-     await wait(660)
-     if(step.bonus&&!award){
-       award=step.bonus
-       await celebrate('+'+award+' free spins',1)
-     }
-     if(!step.win)break
-     won+=step.win
-     $('win').textContent=money(won)
-     $('status').textContent=step.mult+'× cascade  •  +'+money(step.win)
-     if(step.tags.length){
-       gust=1
-       progress+=step.tags.length
-       meter(progress)
-       const flash=document.createElement('div')
-       flash.className='combo'
-       flash.textContent=step.tags.join(' ✦ ')+'   +'+step.tags.length
-       $('frame').append(flash)
-       step.tags.forEach((_,j)=>bell(7+j,.08*j))
-       await wait(640+step.tags.length*125)
-       flash.remove()
-     }
-     for(const i of step.hits)$('board').children[i].classList.add('hit')
-     for(let j=0;j<4;j++)bell(step.mult+j,.08*j)
-     drum(.31)
-     await wait(610)
-     previous=step.hits
+   music(bonus)
+   const r=Temple.spin(state)
+   const cost=bonus?0:bet*100
+   state.cash+=r.win-cost
+   Bank.commit(state)
+   state.board=r.board
+   state.free=r.free
+   state.total=(bonus?state.total:0)+r.win
+   save()
+   $('cash').textContent=money(state.cash-r.win)
+   $('win').textContent=money(state.total-r.win)
+   $('status').textContent=bonus?'Hunting scarabs…':'Spinning…'
+   $('result').textContent=''
+   drum(0);note(95,0,.4,.15,'triangle',550)
+   await roll(r,board,bonus)
+   for(const h of r.hits)for(const i of h.cells)$('board').children[i].classList.add('hit')
+   hud()
+   const n=r.added.length
+   const lines=r.hits.length
+   const gained='+'+n+' free spin'+(n===1?'':'s')
+   const detail=r.win?'Won '+money(r.win):''
+   heading(r.full?'Full board!':bonus&&!r.free?'Swarm complete':r.free&&n?gained:
+     lines?lines+' winning line'+(lines===1?'':'s'):'',bonus&&!r.free?'Total '+money(state.total):detail)
+   if(!bonus&&r.free){
+     music(true)
+     await celebrate('Scarab swarm<br>'+gained,1)
    }
-   const ratio=won/(bet*100)
-   if(ratio>=5){
+   const ratio=r.win/(bet*100)
+   if(r.full||ratio>=5){
      const tier=ratio>=25?3:ratio>=10?2:1
-     await celebrate(['','Big win','Mega win','Pharaoh’s fortune'][tier]+'<br>'+money(won),tier)
-   }else if(won)flourish(0)
-   else if(!award){note(370,0,.16,.1);note(294,.09,.21,.11)}
-   $('status').textContent=r.free?r.free+' free spins left':free?'Free spins complete':won?'You won '+money(won):'3 wild scarabs unlock 5 free spins'
+     await celebrate((r.full?'Full board!':['','Big win','Mega win','Pharaoh’s fortune'][tier])+'<br>'+money(r.win),tier)
+   }else if(bonus&&!r.free){
+     await celebrate('Swarm total<br>'+money(state.total),1)
+   }else if(r.win){
+     flourish(0)
+     if(bonus)shower(4*n)
+   }else if(!r.free)note(220,0,.2,.075,'triangle',147)
  }finally{
    busy=false
    Bank.sync('egypt',state)
+   music(!!state.free)
    hud()
-   if(state.seals.length>=10&&!panel.open)openTrials()
  }
 }
 $('spin').onclick=play
@@ -203,24 +159,30 @@ for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
  state.bet=bets[bets.indexOf(state.bet)+delta]
  save()
  bell(delta>0?4:2)
- $('status').textContent='3 wild scarabs unlock 5 free spins'
+ heading()
  hud()
 }
-$('rates').innerHTML=Temple.rates.map((v,i)=>'<span>'+art(i)+(v/100)+'×</span>').join('')
+$('rates').innerHTML='<tr><th>Symbol</th><th>3</th><th>4</th><th>5</th></tr>'+Temple.pays.map((row,i)=>'<tr><td>'+art(i)+Temple.names[i]+'</td>'+row.map(v=>'<td>'+v/100+'×</td>').join('')+'</tr>').join('')
+$('paths').innerHTML=Temple.lines.map(line=>'<svg viewBox="0 0 50 40"><polyline fill="none" stroke="#fcd26d" stroke-width="3" points="'+line.map(i=>[i%5*10+5,Math.floor(i/5)*10+5].join(',')).join(' ')+'"/></svg>').join('')
 $('help').onclick=()=>{unlock();bell(4);bell(7,.08);panel.showModal()}
 panel.onclose=()=>bell(2)
 $('sound').onclick=()=>{
  unlock()
  state.muted=!state.muted&&state.volume>0
  if(!state.volume)state.volume=50
- mix();Bank.sound(state);hud();bell(7)
+ mix();music(!!state.free);Bank.sound(state);hud();bell(7)
 }
 $('volume').oninput=e=>{
  state.volume=+e.target.value
  state.muted=false
- mix();Bank.sound(state);hud()
+ mix();music(!!state.free);Bank.sound(state);hud()
 }
 $('volume').onchange=()=>bell(5)
+$('music').oninput=e=>{
+ state.music=+e.target.value
+ music(!!state.free)
+ save()
+}
 addEventListener('keydown',e=>{
  if(e.code==='Space'&&!panel.open&&!e.target.matches('button,a,input')){
    e.preventDefault()

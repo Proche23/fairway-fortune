@@ -48,3 +48,25 @@ function flourish(tier){
  for(const n of [294,441,588,740,882])note(n,t,1,.12,'triangle')
  return t*1000+490
 }
+const tracks=['temple.ogg','swarm.ogg'].map(src=>{
+ const track=new Audio(src)
+ track.loop=true
+ track.preload='auto'
+ return track
+})
+let active=-1
+function music(bonus){
+ if(!ctx)return
+ const target=bonus?1:0
+ if(active!==target){
+   if(active>=0)tracks[active].pause()
+   active=target
+ }
+ const track=tracks[active]
+ track.playbackRate=bonus?1+Math.max(0,Temple.bugs(state.board)-5)*.009:1
+ track.volume=state.volume*state.music/10000
+ if(document.hidden||state.muted||!track.volume)track.pause()
+ else if(track.paused)track.play().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>music(state.free>0))
+addEventListener('pagehide',()=>tracks.forEach(t=>t.pause()))
