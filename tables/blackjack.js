@@ -53,10 +53,7 @@
    ;[deck[i],deck[j]]=[deck[j],deck[i]]
   }
  }
- function score(cards){
-  const low=cards.reduce((s,c)=>s+Math.min(c.rank,10),0)
-  return low+(low<=11&&cards.some(c=>c.rank===1)?10:0)
- }
+ const score=cards=>BlackjackStrategy.value(cards).total
  const hand=(stake,cards=[])=>({stake,cards})
  const total=()=>hands.reduce((n,h)=>n+h.stake,0)
  const canSplit=()=>hands.length===1 && hands[0].cards.length===2 && hands[0].cards[0].rank===hands[0].cards[1].rank
@@ -85,7 +82,7 @@
   })
  }
  function buttons(){
-  const betting=phase==='bet', h=hands[turn]
+  const betting=phase==='bet', h=hands[turn],cash=Table.cash()
   $('betbar').hidden=!betting
   $('actions').hidden=betting
   Table.lock(!betting)
@@ -93,11 +90,18 @@
   Table.skip(phase==='busy'&&!fast?skip:null)
   $('undobet').disabled=$('clearbet').disabled=!bet
   $('deal').textContent=bet?'Deal '+money(bet):'Deal'
-  $('deal').disabled=!bet||bet>Table.cash()
+  $('deal').disabled=!bet||bet>cash
   $('hit').disabled=$('stand').disabled=phase!=='play'
-  $('double').disabled=phase!=='play'||h.cards.length!==2||h.stake>Table.cash()
-  $('split').disabled=phase!=='play'||!canSplit()||h.stake>Table.cash()
+  $('double').disabled=phase!=='play'||h.cards.length!==2||h.stake>cash
+  $('split').disabled=phase!=='play'||!canSplit()||h.stake>cash
   $('wager').textContent=(betting?'Bet ':'In play ')+money(betting?bet:total())
+  BlackjackGuide.update(phase==='play'?{
+   cards:h.cards,upcard:dealer[0],cost:money(h.stake),
+   double:!$('double').disabled,split:!$('split').disabled,
+   doubleAfterSplit:cash>=2*h.stake,alreadySplit:hands.length>1,
+   title:hands.length>1?'Hand '+(turn+1):'Your hand',
+   prompt:hands.length>1?'Play hand '+(turn+1):'Your move'
+  }:null,phase==='busy')
  }
  function render(){
   $('house').innerHTML=renderHand(dealer,-1)
@@ -264,7 +268,6 @@
   if(h.cards.length===1) await draw(h.cards)
   if(score(h.cards)>=21||h.doubled||(hands.length>1&&h.cards[0].rank===1)) return advance()
   phase='play'
-  tell(hands.length===1?'Your move':'Play hand '+(turn+1))
   render()
  }
  async function advance(){
@@ -286,11 +289,11 @@
  }
  $('hit').onclick=async()=>{
   if(phase!=='play')return
-  lock();await draw(hands[turn].cards);await next()
+  lock();tell('Drawing a card…');await draw(hands[turn].cards);await next()
  }
  $('stand').onclick=()=>{
   if(phase!=='play')return
-  lock();Table.click();advance()
+  lock();tell('Stand');Table.click();advance()
  }
  $('double').onclick=async()=>{
   const h=hands[turn]
