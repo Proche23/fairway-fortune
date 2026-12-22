@@ -360,24 +360,19 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 #spinner i:after{content:"";position:absolute;inset:9% 15% 15%;background:#ff513a;clip-path:inherit}
 .odds,#command{font:22px score;position:relative}
 .odds{color:#ffe27d;margin-top:14px}
-#playfield{position:relative;height:min(315px,43svh);background:linear-gradient(#48b9f3,#d3fbff 57%,#aedd58 58%,#258837);border-radius:18px;overflow:hidden;margin:16px auto;box-shadow:inset 0 0 0 3px #ffffff87}
-#playfield:before{content:"";position:absolute;top:47%;left:-12%;width:125%;height:45%;background:#58aa47;border-radius:50%}
-#playfield.field1:before{background:#ffd68c;top:53%}
-#playfield.field2:before{background:#4bbfce;top:55%}
-.heroToken{position:absolute;top:7%;left:29%;width:42%;height:50%;filter:drop-shadow(0 5px 3px #14322544)}
-.spill{position:absolute;left:44%;width:12%;top:40%;pointer-events:none}
-#tiles{position:absolute;bottom:5%;left:2%;width:96%;height:37%;display:flex;gap:1.5%;align-items:end}
-.tile{flex:1;min-width:0;border-radius:12px;background:#043d38c9;border:2px solid #e8fff8;transition:transform .15s}
-.tile svg{width:100%;display:block;overflow:visible}
-.tile b{font:19px score}
-.tile.aiming,.tile.picked,.tile:hover:enabled{background:#ffd655;color:#043e33;transform:translateY(-10px);border-color:#fffdc8;box-shadow:0 0 14px #ffd33c}
-.field2 .tile:enabled svg{animation:waddle .7s infinite alternate ease-in-out}
-.field2 .tile:nth-child(even) svg{animation-delay:-.6s}
-@keyframes waddle{to{transform:translateY(-18%) rotate(9deg)}}
+#pinGreen{position:relative;overflow:hidden;margin:16px 0 10px;aspect-ratio:2.25;border-radius:18px;background:repeating-linear-gradient(115deg,#fff1 0 7%,transparent 7% 14%),radial-gradient(ellipse,#8ccb43 38%,#40963b 72%,#0a6238);box-shadow:inset 0 0 0 2px #ffffff66}
+.landing{position:absolute;left:41%;width:18%;top:43%;height:24%;border-radius:50%;background:#ffcb37cc;box-shadow:0 0 0 2px white,0 0 0 14px #fff2,0 0 0 16px #fffc,0 0 0 36px #fff2,0 0 0 38px #fff9}
+.landing i{position:absolute;left:50%;bottom:50%;height:160%;width:3px;background:white;box-shadow:1px 1px 2px #06422b}
+.landing i:before{content:"";position:absolute;left:100%;border-left:28px solid #df3424;border-bottom:15px solid transparent}
+.landing i:after{content:"";position:absolute;bottom:-3px;left:-5px;width:13px;height:6px;border-radius:50%;background:#16362f}
+#pinBall{position:absolute;width:12px;height:12px;border-radius:50%;margin:-6px;background:radial-gradient(circle at 35% 25%,white 25%,#cadee2 70%,#759696);box-shadow:0 3px 4px #002a27aa;left:50%;top:93%}
+#pinMeter{position:relative;height:18px;margin:18px 5%;border-radius:10px;background:linear-gradient(90deg,#287da8,#53c498 40%,#ffda4d 40% 60%,#53c498 60%,#287da8);box-shadow:0 0 0 2px #fff9}
+#pinMeter i{position:absolute;top:-6px;bottom:-6px;width:5px;margin-left:-2.5px;background:white;border-radius:4px;box-shadow:0 0 0 2px #07362c}
+#caddie{display:block;margin:10px auto;padding:10px;font:bold 16px 'Segoe UI',sans-serif;color:white;text-decoration:underline}
 .cartGame #choose{font:23px score;margin:14px auto}
 .cartGame [hidden]{display:none}
 #autoPick{font:600 14px 'Segoe UI',sans-serif}
-@media(max-width:395px){#feature.cartGame{padding:12px}.cartGame h2{font-size:30px}#command{font-size:19px}.tile b{font-size:16px}}
+@media(max-width:395px){#feature.cartGame{padding:12px}.cartGame h2{font-size:30px}#command{font-size:19px}}
 #wildlife{pointer-events:none}
 #courseName:after{content:"▾";margin:0 .28em}
 #courseName:before{display:none}
@@ -1689,13 +1684,8 @@ document.getElementById('courseName').onclick=()=>{
  }
  previews()
 }
-</script><script>const cartGames=['Five Free Spins','Club Raffle','Goose Heist']
-const goose=path('M40 93L36 107H51M67 91L70 106H84','none',gold,6)+
- path('M8 55Q29 70 56 55Q71 54 69 41Q60 19 80 13Q100 10 100 29Q99 44 88 43Q78 56 88 71Q86 103 42 96Q13 90 8 55Z','w')+
- path('M14 66Q42 54 66 72Q51 102 14 66Z','w')+detail('M25 70L42 81M36 68L50 78','#6f92a7')+
- path('M94 28L115 38Q101 45 91 36Z','y')+circle(84,25,3,ink)+path('M63 44L87 53L82 63L61 56Z','r')+shine('M77 18L82 17')
-const cartArt=[art[7],art[3],goose]
-const miniIcon=(body,cls='')=>`<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`
+</script><script>const cartGames=['Five Free Spins','Club Raffle','Closest to the Pin']
+const cartArt=[art[7],art[3],art[8]]
 function wheelMarkup(){
  const faces=cartGames.map((title,i)=>`<g transform="rotate(${i*120} 160 160)">
  <path d="M160 160L35.29 88A144 144 0 0 1 284.71 88Z" fill="${['#117750','#18519e','#992f5c'][i]}" stroke="#ffd56c" stroke-width="3"/>
@@ -1714,11 +1704,12 @@ function wheelTick(index){
  note(pitch,0,.044,.033,385,'triangle')
 }
 async function spinWheel(game){
- const disc=$('disc'),degrees=1800-game*120
- if(state.still){disc.style.transform='rotate('+degrees+'deg)';await sleep(280)}
+ const disc=$('disc'),degrees=(state.fast?1080:1440)-game*120
+ const duration=state.fast?900:1500
+ if(state.still){disc.style.transform='rotate('+degrees+'deg)';await sleep(state.fast?100:180)}
  else{
- const motion=disc.animate([{transform:'rotate(0deg)'},{transform:'rotate('+degrees+'deg)'}],{duration:2570,easing:'cubic-bezier(.16,.62,.17,1)',fill:'forwards'})
- $('zoomWheel').animate([{transform:'scale(1)',offset:0},{transform:'scale(1)',offset:.32},{transform:'scale(1.93)',offset:.92},{transform:'scale(1.93)'}],{duration:2570,fill:'forwards',easing:'ease-in-out'})
+ const motion=disc.animate([{transform:'rotate(0deg)'},{transform:'rotate('+degrees+'deg)'}],{duration,easing:'cubic-bezier(.16,.62,.17,1)',fill:'forwards'})
+ $('zoomWheel').animate([{transform:'scale(1)',offset:0},{transform:'scale(1)',offset:.32},{transform:'scale(1.93)',offset:.92},{transform:'scale(1.93)'}],{duration,fill:'forwards',easing:'ease-in-out'})
  let previous=0
  function click(){
  if(motion.playState!=='running')return
@@ -1736,7 +1727,7 @@ async function spinWheel(game){
  sample('chip',0,.18,.94)
  tune([523,659,784,1047],.078)
  $('cartTitle').textContent=cartGames[game]
- await sleep(940)
+ await sleep(state.fast?600:800)
 }
 function shopDraw(){
  return {game:Math.floor(Math.random()*3),target:Math.floor(Math.random()*5),
@@ -1785,23 +1776,55 @@ async function clubRaffle(dlg,choice,bet){
  $('command').textContent=clubs[choice.target]+' won!'
  return Math.round(bet*values[choice.target])
 }
-async function gooseHeist(dlg,choice,price){
- dlg.innerHTML='<h2>Goose Heist</h2><div id="playfield" class="field2">'+miniIcon(goose,'heroToken')+'<div id="tiles">'+Array.from({length:5},(_,i)=>'<button class="tile" aria-label="Cap '+(i+1)+'">'+icon(1)+'<b>'+(i+1)+'</b></button>').join('')+'</div></div><div id="command">Find the golden cap</div><div class="odds">1 in 5 • Free '+money(price)+' spin</div><button class="action" id="choose">Pick for me</button>'
- const tiles=[...$('tiles').children]
- if(choice.index==null)choice.index=await new Promise(resolve=>{
- const pickOne=()=>resolve(Math.floor(Math.random()*5))
- const timer=setTimeout(pickOne,8000)
- $('choose').onclick=()=>{clearTimeout(timer);pickOne()}
- tiles.forEach((el,i)=>el.onclick=()=>{clearTimeout(timer);resolve(i)})
+async function closestPin(dlg,choice){
+ const still=state.still||reduced()
+ dlg.innerHTML='<h2>Closest to the Pin</h2><div class="odds">Land in gold for a 5× free spin</div>'+
+ '<div id="pinGreen" aria-hidden="true"><div class="landing"><i></i></div><b id="pinBall"></b></div>'+
+ '<div id="pinMeter" aria-hidden="true"><i></i></div><div id="command"></div>'+
+ '<button class="action" id="choose">Swing</button><button id="caddie">Caddie shot · 1 in 5</button>'
+ const meter=$('pinMeter'),marker=meter.firstChild,ball=$('pinBall'),msg=$('command')
+ if(still){meter.hidden=true;$('choose').hidden=true}
+ if(choice.shot==null){
+ msg.textContent=still?'Let your caddie take the shot':'Swing when the marker hits gold'
+ choice.shot=await new Promise(resolve=>{
+ let frame,pos=0
+ const start=performance.now()
+ function sweep(now){
+ pos=100-Math.abs(100-(now-start)/10%200)
+ marker.style.left=pos+'%'
+ frame=requestAnimationFrame(sweep)
+ }
+ if(!still)frame=requestAnimationFrame(sweep)
+ function strike(x){
+ cancelAnimationFrame(frame)
+ $('choose').disabled=$('caddie').disabled=true
+ resolve(x)
+ }
+ $('choose').onclick=()=>strike(pos)
+ $('caddie').onclick=()=>strike(choice.target*20+2+Math.random()*16)
  })
  save()
- tiles.forEach(el=>el.disabled=true)
- $('choose').remove()
- tiles[choice.index].classList.add('picked')
- tiles[choice.target].innerHTML=miniIcon(art[1].replaceAll('url(#b)','url(#y)'))+'<b>5×</b>'
- const won=choice.index===choice.target
- $('command').textContent=won?'Golden cap!':'The goose got away!'
- if(won){celebrate($('command'));tune([523,784,1047])}
+ }
+ const x=choice.shot,won=Math.abs(x-50)<=10
+ marker.style.left=x+'%'
+ $('choose').hidden=$('caddie').hidden=true
+ msg.textContent='Wedge to the green…'
+ swing(2,won)
+ const end=5+.9*x
+ ball.style.left=end+'%'
+ ball.style.top='55%'
+ if(!still){
+ await ball.animate([
+ {left:'50%',top:'93%',transform:'scale(1.3)'},
+ {left:50+(end-50)*.46+'%',top:'10%',offset:.43,transform:'scale(1.15)'},
+ {left:50+(end-50)*.9+'%',top:'55%',offset:.76},
+ {left:50+(end-50)*.96+'%',top:'49%',offset:.85},
+ {left:end+'%',top:'55%',transform:'scale(1)'}
+ ],{delay:contactTime*1000,duration:840,fill:'backwards'}).finished
+ }
+ sample('chip',0,.1,1.2)
+ msg.textContent=won?'Inside the ring! • 5× free spin':(x<40?'Left of the pin':'Right of the pin')+' • No prize'
+ if(won){celebrate(msg);tune([523,784,1047])}
  else note(524,0,.3,.067,320)
  await sleep(1250)
  return won
@@ -1817,7 +1840,7 @@ async function cartVisit(){
  let award=0,won=false
  if(game===0)award=await miniSpins(dlg,choice,bet)
  if(game===1)award=await clubRaffle(dlg,choice,bet)
- if(game===2)won=choice.ready||await gooseHeist(dlg,choice,price)
+ if(game===2)won=choice.ready||await closestPin(dlg,choice)
  if(won){
  choice.ready=true;save()
  dlg.innerHTML='<h2>5× Free Spin</h2><div class="prizeHero">'+icon(7)+'</div><div class="odds">Play at five times your bet • No charge</div><button class="action" id="redeem">Spin free • '+money(price)+'</button>'
@@ -2616,7 +2639,7 @@ $('info').innerHTML=`<button class="close" aria-label="Close">×</button><h2>Pay
 <p><b>Breakfast Ball</b> • One surprise free spin per round, with a 50% chance of a second on a different hole. Each uses the average paid bet so far this round. Free spins leave your hole number and pot unchanged.</p>
 <p><b>Auto Spin</b> • Choose 5, 10, 25, 50 or 100 paid spins. Free spins are extra. At the clubhouse, press Play to continue any remaining spins or stop the run. Fast Mode speeds up manual and automatic reels and shortens the wait between spins.</p>
 <p><b>Finish course</b> • Play just the remaining holes at your current bet. Both modes run Breakfast Balls automatically, pause for Pro Shop prize spins and ask before resuming after a Hole in One. Stop with Stop or Escape. Leaving the tab or running low on funds ends autoplay.</p>
-<p><b>Pro Shop</b> • Once on holes 4–12 the wheel awards one of three games with equal chances. Five Free Spins pays 0.25× per pair or 2× per triple on three independent four-symbol reels. Club Raffle draws a club worth 0.25×, 0.5×, 1×, 2× or 3× with equal chances. In Goose Heist one of five caps hides a free spin at 5× your bet. Press the prize button to spin.</p>
+<p><b>Pro Shop</b> • Once on holes 4–12 the wheel awards one of three games with equal chances. Five Free Spins pays 0.25× per pair or 2× per triple on three independent four-symbol reels. Club Raffle draws a club worth 0.25×, 0.5×, 1×, 2× or 3× with equal chances. In Closest to the Pin, time your swing to land in the gold center for a free spin at 5× your bet. You can also take a caddie shot with a 1 in 5 chance. With motion off, the caddie takes the shot. Press the prize button to spin.</p>
 <p><b>Found a ball</b> • Each paid spin has a 9% chance to add 10%, 20%, 30% or 50% of your bet at random.</p>
 <p><b>Free Gimme</b> • After four straight paid misses, matching symbols drop onto reels two and three wherever needed to connect a win. Standard payouts apply.</p>
 <p><b>Clubhouse</b> • Lowest total strokes wins against three simulated opponents. A miss scores 5, any match scores 4, 2× scores 3, 5× scores 2 and 10× or a bonus scores 1. Free spins don’t count.</p>
