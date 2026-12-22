@@ -131,20 +131,23 @@ async function play(){
    await expandColumns(r)
    if(bonus||r.trigger)await collect(r)
    for(const h of r.hits)for(const i of h.cells)$('board').children[i].classList.add('hit')
-   hud()
    const n=r.added.length
    const lines=r.hits.length
    const gained='+'+n+' free spin'+(n===1?'':'s')
+   const summary=bonus&&!r.free
+   const prize=summary?state.total:r.win
+   if(prize>=5*bet*100){
+     heading(r.full?'Full board!':summary?'Bonus complete':'Counting winnings…','✦')
+     await countWin(prize,bet,r.full,summary)
+   }
+   hud()
    const detail=r.win?'Won '+money(r.win):''
    heading(r.full?'Full board!':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
      lines?lines+' winning line'+(lines===1?'':'s'):'',bonus&&!r.free?'Total '+money(state.total):detail)
 
    showLines(r.hits,bet)
-   const ratio=r.win/(bet*100)
-   if(r.full||ratio>=5){
-     const tier=ratio>=25?3:ratio>=10?2:1
-     await celebrate((r.full?'Full board!':['','Big win','Mega win','Pharaoh’s fortune'][tier])+'<br>'+money(r.win),tier)
-   }else if(bonus&&!r.free){
+   if(prize>=5*bet*100)return
+   if(bonus&&!r.free){
      await celebrate('Bonus total<br>'+money(state.total),1)
    }else if(r.win){
      flourish(0)

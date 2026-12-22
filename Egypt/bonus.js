@@ -1,27 +1,35 @@
-// One brake profile for the whole column. Position is in symbol heights.
-function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4),stopAt){
- const speed=bonus?58:69
- const brake=stopAt??steps*speed+140
- const stops=[
+// Distance is in cell pitches. The integrated smoothstep joins acceleration,
+// constant speed and braking without velocity jumps at their boundaries.
+function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4),stopAt,focus=false,delay=0){
+ const brake=stopAt??steps*(bonus?62:72)+185
+ const spring=[
    [[0,0]],
-   [[0,.10],[135,0]],
-   [[0,.16],[95,-.045],[170,.018],[215,0]],
-   [[0,.065],[75,-.025],[140,0]]
+   [[0,.075],[122,0]],
+   [[0,.125],[91,-.029],[154,.009],[203,0]],
+   [[0,.055],[82,-.016],[148,0]]
  ][kind]
- const duration=brake+stops.at(-1)[0]
- const poses=[
-   [0,-steps,'ease-out'],
-   [50,-steps-.07,'ease-in'],
-   [150,1-steps,'linear'],
-   [brake-175,-1.65,'cubic-bezier(.32,.52,.64,1)'],
-   ...stops.map(([ms,pos])=>[brake+ms,pos])
- ]
- const frames=poses.map(([time,pos,easing='ease-in-out'])=>({
-   offset:time/duration,transform:'translateY('+((pos-1)*100)+'%)',easing
- }))
+ const duration=brake+spring.at(-1)[0]
+ const travel=brake-delay
+ const ramp=Math.min(154,travel*.21)
+ const coast=focus?Math.min(885,travel*.68):Math.min(224,travel*.27)
+ const speed=(steps+spring[0][1])/(travel-(ramp+coast)/2)
+ const ease=t=>t*t*t*(1-t/2)
+ const frames=[]
+ function frame(ms,pos,easing='linear'){
+   frames.push({offset:ms/duration,transform:'translateY('+((pos-steps-1)*100)+'%)',easing})
+ }
+ if(delay)frame(0,0)
+ for(let i=0;i<=12;i++){
+   const f=i/12
+   frame(delay+f*ramp,speed*ramp*ease(f))
+ }
+ for(let i=0;i<24;i++){
+   const f=1-i/24
+   frame(brake-f*coast,steps+spring[0][1]-speed*coast*ease(f))
+ }
+ for(const [ms,displacement] of spring)frame(brake+ms,steps+displacement,'ease-in-out')
  return {frames,duration,brake,kind}
 }
-// Build the stop order from the symbols visible before each reel stops.
 function reelPlan(r,old,bonus){
  const open=[0,1,2,3,4].filter(x=>!r.columns.some(c=>c.x===x&&c.left<3))
  const lateBonus=bonus&&Temple.rows(old).length>=2
@@ -29,25 +37,17 @@ function reelPlan(r,old,bonus){
  return open.map((x,index)=>{
    const quick=lateBonus||(!bonus&&seen===2)
    const focus=quick&&x===open.at(-1)
-   const steps=quick?(focus?28:10+index*3):8+index*3
    const start=lateBonus?Math.max(220,end):end
-   const timing=reelMotion(steps,bonus,quick&&!focus?0:undefined,
-      quick?start+(focus?1180:92):undefined)
-   if(focus){
-     // Keep the drum racing under the spotlight, then coast through its last four symbols.
-     timing.frames.splice(3,1,
-       {offset:(start+370)/timing.duration,transform:'translateY(-540%)',easing:'cubic-bezier(.18,.66,.56,.99)'})
-   }else if(quick){
-     timing.frames.splice(1,3,
-       {offset:.19,transform:'translateY(-'+steps*100+'%)',easing:'linear'},
-       {offset:.87,transform:'translateY(-230%)',easing:'ease-out'})
-   }
+   const steps=quick?(focus?28:10+index*3):8+index*3
+   const normal=steps*(bonus?62:72)+185
+   const brake=quick?start+(focus?1180:92):Math.max(normal,end+80)
+   const timing=reelMotion(steps,bonus,quick&&!focus?0:undefined,brake,focus,index*(quick?10:24))
    end=timing.duration
    seen+=r.added.filter(i=>i%5===x).length
    return {x,steps,focus,start,...timing}
  })
 }
-function spotlight(x,indexes,plan,bonus){
+function spotlight(x,indexes,plan,bonus,reel){
  const board=$('board')
  const length=plan.duration-plan.start
  const opts={delay:plan.start,duration:length+240,easing:'ease-out'}
@@ -55,14 +55,9 @@ function spotlight(x,indexes,plan,bonus){
  const zoom='scale('+Math.min(1.065,1+(innerWidth/$('frame').offsetWidth-1)/2)+')'
  $('frame').animate([{transform:'none',transformOrigin:origin},{transform:zoom,transformOrigin:origin,offset:.23},
    {transform:zoom,transformOrigin:origin,offset:.84},{transform:'none',transformOrigin:origin}],opts)
- for(let i=0;i<20;i++){
-   const slot=board.children[i]
-   if(indexes.includes(i)){
-     slot.style.transformOrigin=(x===4?'right':x===0?'left':'center')+' center'
-     slot.animate([{transform:'none',zIndex:2},{transform:'scaleX(1.15)',filter:'brightness(1.35)',zIndex:2,offset:.21},
-       {transform:'scaleX(1.15)',filter:'brightness(1.22)',zIndex:2}],{...opts,duration:length})
-   }
- }
+ reel.style.transformOrigin=(x===4?'right':x===0?'left':'center')+' center'
+ reel.animate([{transform:'none'},{transform:'scaleX(1.11)',offset:.21},
+   {transform:'scaleX(1.11)',offset:.84},{transform:'none'}],{...opts,duration:length})
  const t=plan.start/1000
  for(let j=0;j<6;j++){
    note(95+j*21,t+j*.16,.18,.18,'triangle',55)
@@ -80,6 +75,10 @@ async function roll(r,old,bonus){
  const retained=r.columns.filter(c=>c.left<3)
  renderColumns(retained)
  const spinning=motion()
+ const drums=document.createElement('div')
+ drums.className='drums'
+ drums.setAttribute('aria-hidden','true')
+ $('board').append(drums)
  await Promise.all(reelPlan(r,old,bonus).map(async plan=>{
    const {x,steps,frames,duration,brake,kind,focus}=plan
    // Extra symbols above and below keep the window filled through the rebound.
@@ -96,18 +95,28 @@ async function roll(r,old,bonus){
      if(bonus&&old[i]===9)continue
      indexes.push(i)
      slot.className='cell rolling'
-     if(!spinning)continue
-     slot.innerHTML='<div class="strip">'+tape.slice(y,y+steps+3).map(v=>'<div>'+art(v)+'</div>').join('')+'</div>'
-     slot.firstChild.animate(frames,{duration,fill:'forwards'})
+     if(spinning)slot.replaceChildren()
    }
-   if(spinning&&focus)spotlight(x,indexes,plan,bonus)
+   // Each moving reel is one continuous layer behind any locked symbols.
+   const reel=document.createElement('div')
+   let travel
+   if(spinning){
+     reel.className='drum'
+     reel.style.gridColumn=x+1
+     reel.innerHTML='<div class="strip">'+tape.map(v=>'<div>'+art(v)+'</div>').join('')+'</div>'
+     drums.append(reel)
+     travel=reel.firstChild.animate(frames,{duration,fill:'both'})
+   }
+   if(spinning&&focus)spotlight(x,indexes,plan,bonus,reel)
    else if(spinning&&x===0)for(let j=1;j<steps;j++)note(1300,j*brake/steps/1000,.034,.036,'triangle',360)
    await wait(spinning?brake:120+x*55)
    note(700+x*65,0,.064,.16,'triangle',90)
    if(spinning&&kind){
      note(1150,.075,.043,.062,'triangle',430)
-     await wait(duration-brake)
+
    }
+   if(travel)await travel.finished
+   reel.remove()
    for(const i of indexes)cells[i].outerHTML=cell(r.landed[i])
    note(300+x*50,0,.14,.17,'triangle',105+x*22)
    if(indexes.some(i=>r.landed[i]===8)){
@@ -115,7 +124,8 @@ async function roll(r,old,bonus){
      bell(5+x);bell(9+x,.095)
    }
  }))
- await wait(160)
+ drums.remove()
+ await wait(120)
 }
 function renderColumns(columns){
  $('columns').innerHTML=columns.map(({x,person,left})=>{
@@ -263,3 +273,4 @@ function showLines(hits,bet){
  }
  lineTimer=setTimeout(next,1300)
 }
+

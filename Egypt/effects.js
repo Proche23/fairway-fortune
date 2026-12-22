@@ -53,3 +53,70 @@ async function celebrate(title,tier){
  banner.hidden=true
 }
 
+// All winnings have already settled in the wallet. Only the display counts up.
+async function countWin(amount,bet,full,summary){
+ const ratio=amount/(bet*100)
+ const duration=ratio>=100?14000:ratio>=50?11000:ratio>=25?8000:ratio>=10?4600:2500
+ const stages=ratio>=100?5:ratio>=50?4:ratio>=25?3:ratio>=10?2:1
+ const names=['Big win','Mega win','Massive win','Royal treasure','Pharaoh’s fortune']
+ const title=full?'Full board!':summary?'Bonus total':names[stages-1]
+ banner.innerHTML='<button id="countPrize" aria-label="Finish counting"><span></span><strong></strong><small>Tap to finish</small></button>'
+ banner.hidden=false
+ const button=$('countPrize'),label=button.querySelector('span'),digits=button.querySelector('strong')
+ const start=performance.now()
+ let beat=0,next=0,level=-1,skip=false
+ button.onclick=()=>{skip=true}
+ const finish=e=>{
+   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();skip=true}
+ }
+ addEventListener('keydown',finish,true)
+ try{
+   while(!skip){
+     const elapsed=performance.now()-start
+     const t=Math.min(1,elapsed/duration)
+     if(t>=1)break
+     // Ease into the count, build speed and linger on the last few dollars.
+     const fraction=t*t*(3-2*t)
+     const shown=Math.min(amount-1,Math.floor(amount*fraction))
+     const stage=Math.min(stages-1,Math.floor(t*stages))
+     if(stage!==level){
+       level=stage
+       label.textContent=stage===stages-1?title:names[stage]
+       button.style.setProperty('--hue',String([38,164,274,353,42][stage]))
+       if(motion())label.animate([{transform:'scale(.75)',opacity:.2},{transform:'scale(1.09)',offset:.64},{transform:'none',opacity:1}],430)
+       gust=.9
+       shower(13+stage*4)
+       drum(0)
+     }
+     digits.textContent=money(shown)
+     $('win').textContent=money(state.total-amount+shown)
+     if(elapsed>=next){
+       const step=[0,2,4,7,5,4,7,9][beat%8]+level
+       bell(step)
+       if(beat%4===0)note(beat%8?110:147,0,.38,.15,'triangle')
+       if(beat%8===0){drum(0);shower(6+level*2)}
+       if(level>=2&&beat%4===2)note(2500,0,.054,.04,'triangle',550)
+       next=elapsed+165-102*t
+       beat++
+     }
+     await wait(32)
+   }
+   label.textContent=title
+   digits.textContent=money(amount)
+   $('win').textContent=money(state.total)
+   $('cash').textContent=money(state.cash)
+   button.querySelector('small').textContent='✦  '+Number(ratio.toFixed(2))+'× bet  ✦'
+   shower(24+stages*5)
+   drum(0)
+   for(const [i,hz] of [147,294,441,588,740,882].entries())note(hz,i*.043,1.32,.126,'triangle')
+   if(motion())digits.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],530)
+   const until=performance.now()+(skip?460:stages>=3?2100:1100)
+   button.onclick=()=>{skip=true}
+   do{await wait(60)}while(performance.now()<until&&!skip)
+   if(skip)await wait(350)
+ }finally{
+   removeEventListener('keydown',finish,true)
+   banner.hidden=true
+   banner.replaceChildren()
+ }
+}
