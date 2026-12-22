@@ -4,7 +4,7 @@ const state={bet:5,free:0,total:0,volume:50,music:42,muted:false,board:[0,5,3,1,
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
-let busy=false
+let busy=false,automatic=false,autoTimer
 state.columns=[]
 function save(){
  const {bet,free,total,board,music,columns}=state
@@ -19,7 +19,7 @@ function restore(){
      if(!saved.rowsVersion&&state.free){
        for(let pos=0;pos<20;pos+=5){
          const row=state.board.slice(pos,pos+5),n=Temple.bugs(row)
-         if(n>1||n&&row.includes(7))state.board.fill(9,pos,pos+5)
+         if(n>1)state.board.fill(9,pos,pos+5)
          else if(n){state.free++;state.board[pos+row.indexOf(8)]=-1}
        }
        if(Temple.rows(state.board).length===4){
@@ -52,8 +52,7 @@ function restore(){
 function art(v){
  if(v===10)return '<span class="spent">✦</span>'
  if(v===-1)return '<span class="spent" aria-label="Jade collected">☥</span>'
- if(v===8)return '<span class="glyph jade" role="img" aria-label="Jade beetle"></span>'
- if(v===9)return '<span class="glyph guardian" role="img" aria-label="Anubis wild"></span>'
+ if(v===8||v===9)return '<span class="glyph jade" role="img" aria-label="'+Temple.names[v]+'"></span>'
  const x=[0,50,100][v%3],y=[0,49,100][Math.floor(v/3)]
  return '<span class="glyph" role="img" aria-label="'+Temple.names[v]+'" style="background-position:'+x+'% '+y+'%"></span>'
 }
@@ -62,28 +61,35 @@ function hud(){
  $('bet').textContent='$'+state.bet
  $('win').textContent=money(state.total)
  $('spin').textContent=state.free?'Free spin':'Spin'
- $('spin').disabled=busy||(!state.free&&state.cash<state.bet*100)
- $('less').disabled=busy||state.free||state.bet===1
- $('more').disabled=busy||state.free||state.bet===100
+ const short=!state.free&&state.cash<state.bet*100
+ if(!busy&&short)automatic=false
+ $('spin').disabled=busy||automatic||short
+ $('auto').disabled=!automatic&&short
+ $('auto').textContent=automatic?'■ Stop':'↻ Auto'
+ $('auto').setAttribute('aria-pressed',String(automatic))
+ $('halt').hidden=!automatic
+ $('less').disabled=busy||automatic||state.free||state.bet===1
+ $('more').disabled=busy||automatic||state.free||state.bet===100
  $('sound').textContent=state.muted||!state.volume?'♫ ×':'♫'
  $('volume').value=state.volume
  $('music').value=state.music
- if(!busy&&$('spin').disabled)$('status').textContent='Lower bet or refresh funds in Hub'
+ if(!busy&&short)$('status').textContent='Lower bet or refresh funds in Hub'
 }
 function heading(message,detail=''){
  const count=Temple.bugs(state.board)
  document.body.classList.toggle('swarm',!!state.free)
  $('boost').textContent=state.free?state.free+' left':'20 lines'
- $('status').textContent=message||(state.free?'Anubis awakens':'3+ jades awaken Anubis')
+ $('status').textContent=message||(state.free?'Anubis awakens':'3+ beetles awaken Anubis')
  $('bugs').innerHTML=state.free?Temple.rows(state.board).length+' / 4 rows':art(8).repeat(3)
  Array.from($('bugs').children).slice(count).forEach(el=>el.classList.add('dim'))
- $('feature').textContent=state.free?'Each jade adds 1 spin':'Full board pays +100×'
- $('result').textContent=detail||(state.free?'Pair jades or jade + Anubis':'Jade beetles are wild')
+ $('feature').textContent=state.free?'Each beetle adds 1 spin':'Full board pays +100×'
+ $('result').textContent=detail||(state.free?'Pair beetles to lock a row':'Stack 3 guardians vertically')
 }
 function cell(v){return '<div class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
 function refresh(){
  if(busy)return
  restore()
+ clearLines()
  $('board').innerHTML=state.board.map(cell).join('')
  renderColumns(state.columns)
  heading()
@@ -101,6 +107,7 @@ async function play(){
  busy=true
  try{
    hud()
+   clearLines()
    music(bonus)
    const r=Temple.spin(state)
    const cost=bonus?0:bet*100
@@ -121,7 +128,7 @@ async function play(){
      music(true)
      await awaken(r.added.length)
    }
-   if(bonus)await expandColumns(r)
+   await expandColumns(r)
    if(bonus||r.trigger)await collect(r)
    for(const h of r.hits)for(const i of h.cells)$('board').children[i].classList.add('hit')
    hud()
@@ -132,6 +139,7 @@ async function play(){
    heading(r.full?'Full board!':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
      lines?lines+' winning line'+(lines===1?'':'s'):'',bonus&&!r.free?'Total '+money(state.total):detail)
 
+   showLines(r.hits,bet)
    const ratio=r.win/(bet*100)
    if(r.full||ratio>=5){
      const tier=ratio>=25?3:ratio>=10?2:1
@@ -147,11 +155,35 @@ async function play(){
    Bank.sync('egypt',state)
    music(!!state.free)
    hud()
+   if(automatic)scheduleAuto(state.total?1050:500)
  }
 }
+function stopAuto(){
+ clearTimeout(autoTimer)
+ automatic=false
+ hud()
+}
+function scheduleAuto(delay){
+ clearTimeout(autoTimer)
+ autoTimer=setTimeout(()=>{
+   if(!automatic||document.hidden||panel.open)return stopAuto()
+   if(!busy)play().catch(err=>{stopAuto();console.error(err)})
+ },delay)
+}
+$('auto').onclick=()=>{
+ if(automatic)return stopAuto()
+ unlock()
+ automatic=true
+ hud()
+ if(!busy)scheduleAuto(0)
+}
+$('halt').onclick=stopAuto
+addEventListener('pagehide',stopAuto)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()})
 $('spin').onclick=play
 for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
  unlock()
+ clearLines()
  state.bet=bets[bets.indexOf(state.bet)+delta]
  save()
  bell(delta>0?4:2)
@@ -160,7 +192,7 @@ for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
 }
 $('rates').innerHTML='<tr><th>Symbol</th><th>3</th><th>4</th><th>5</th></tr>'+Temple.pays.map((row,i)=>'<tr><td>'+art(i)+Temple.names[i]+'</td>'+row.map(v=>'<td>'+v/100+'×</td>').join('')+'</tr>').join('')
 $('paths').innerHTML=Temple.lines.map(line=>'<svg viewBox="0 0 50 40"><polyline fill="none" stroke="#fcd26d" stroke-width="3" points="'+line.map(i=>[i%5*10+5,Math.floor(i/5)*10+5].join(',')).join(' ')+'"/></svg>').join('')
-$('help').onclick=()=>{unlock();bell(4);bell(7,.08);panel.showModal()}
+$('help').onclick=()=>{stopAuto();unlock();bell(4);bell(7,.08);panel.showModal()}
 panel.onclose=()=>bell(2)
 $('sound').onclick=()=>{
  unlock()
@@ -180,9 +212,11 @@ $('music').oninput=e=>{
  save()
 }
 addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&automatic)stopAuto()
  if(e.code==='Space'&&!panel.open&&!e.target.matches('button,a,input')){
    e.preventDefault()
    if(!e.repeat&&!$('spin').disabled)play()
  }
 })
+
 

@@ -1,4 +1,26 @@
-// Each reel has a shared symbol strip. Locked cells are windows over the stationary row.
+// One brake profile for the whole column. Position is in symbol heights.
+function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4)){
+ const speed=bonus?58:69
+ const brake=steps*speed+140
+ const stops=[
+   [[0,0]],
+   [[0,.10],[135,0]],
+   [[0,.16],[95,-.045],[170,.018],[215,0]],
+   [[0,.065],[75,-.025],[140,0]]
+ ][kind]
+ const duration=brake+stops.at(-1)[0]
+ const poses=[
+   [0,-steps,'ease-out'],
+   [50,-steps-.07,'ease-in'],
+   [150,1-steps,'linear'],
+   [brake-175,-1.65,'cubic-bezier(.32,.52,.64,1)'],
+   ...stops.map(([ms,pos])=>[brake+ms,pos])
+ ]
+ const frames=poses.map(([time,pos,easing='ease-in-out'])=>({
+   offset:time/duration,transform:'translateY('+((pos-1)*100)+'%)',easing
+ }))
+ return {frames,duration,brake,kind}
+}
 async function roll(r,old,bonus){
  const cells=$('board').children
  const retained=r.columns.filter(c=>c.left<3)
@@ -6,12 +28,14 @@ async function roll(r,old,bonus){
  const spinning=motion()
  await Promise.all(Array.from({length:5},async(_,x)=>{
    if(retained.some(c=>c.x===x))return
-   const steps=7+x*2, duration=(bonus?570:700)+x*135
-   const tape=Array.from({length:steps+4},()=>Math.floor(Math.random()*9))
+   const steps=8+x*3
+   const {frames,duration,brake,kind}=reelMotion(steps,bonus)
+   // Extra symbols above and below keep the window filled through the rebound.
+   const tape=Array.from({length:steps+6},()=>Math.floor(Math.random()*9))
    for(let y=0;y<4;y++){
      const i=x+5*y
-     tape[y]=r.landed[i]
-     tape[y+steps]=old[i]
+     tape[y+1]=r.landed[i]
+     tape[y+steps+1]=old[i]
    }
    const indexes=[]
    for(let y=0;y<4;y++){
@@ -21,14 +45,16 @@ async function roll(r,old,bonus){
      indexes.push(i)
      slot.className='cell rolling'
      if(!spinning)continue
-     slot.innerHTML='<div class="strip">'+tape.slice(y,y+steps+1).map(v=>'<div>'+art(v)+'</div>').join('')+'</div>'
-     slot.firstChild.animate([
-       {transform:'translateY(-'+steps*100+'%)'},
-       {transform:'translateY(6%)',offset:.93},
-       {transform:'none'}
-     ],{duration,easing:'cubic-bezier(.28,.05,.23,1)',fill:'forwards'})
+     slot.innerHTML='<div class="strip">'+tape.slice(y,y+steps+3).map(v=>'<div>'+art(v)+'</div>').join('')+'</div>'
+     slot.firstChild.animate(frames,{duration,fill:'forwards'})
    }
-   await wait(spinning?duration:120+x*55)
+   if(spinning&&x===0)for(let j=1;j<steps;j++)note(1300,j*.071,.034,.036,'triangle',360)
+   await wait(spinning?brake:120+x*55)
+   note(700+x*65,0,.064,.16,'triangle',90)
+   if(spinning&&kind){
+     note(1150,.075,.043,.062,'triangle',430)
+     await wait(duration-brake)
+   }
    for(const i of indexes)cells[i].outerHTML=cell(r.landed[i])
    note(300+x*50,0,.14,.17,'triangle',105+x*22)
    if(indexes.some(i=>r.landed[i]===8)){
@@ -47,7 +73,9 @@ function renderColumns(columns){
    const boundary='542 0 542 1240 490 1340 490 1536'
    const poly=anubis?'0 0 '+boundary+' 0 1536':'1024 0 '+boundary+' 1024 1536'
    return '<div class="pillar '+(anubis?'jackal':'queen')+'" data-x="'+x+'" style="grid-column:'+(x+1)+'">'+
-     '<span>'+name+'</span><svg role="img" aria-label="'+name+' full wild column" viewBox="'+(anubis?0:490)+' 0 542 1536" preserveAspectRatio="xMidYMid meet">'+
+     '<div class="sanctum" aria-hidden="true"><div class="solar"></div>'+
+     Array.from({length:15},(_,i)=>'<div class="mote" style="left:'+((i*37)%99)+'%;animation-delay:-'+(i*.53)+'s;animation-duration:'+(2+i%5*.65)+'s"></div>').join('')+
+     '</div><span>'+name+'</span><svg role="img" aria-label="'+name+' full wild column" viewBox="'+(anubis?-4:486)+' -14 552 1564" preserveAspectRatio="xMidYMid meet">'+
      '<clipPath id="'+id+'"><polygon points="'+poly+'"/></clipPath><image href="guardians.png" width="1024" height="1536" clip-path="url(#'+id+')"/></svg>'+
      '<b>WILD · '+left+(left===1?' turn':' turns')+'</b></div>'
  }).join('')
@@ -125,7 +153,7 @@ async function collect(r){
  for(const i of r.singles)cells[i].outerHTML=cell(-1)
  for(const [j,row] of r.promoted.entries()){
    const level=r.count-r.promoted.length+j
-   $('status').textContent='Anubis locks row '+(row+1)+'  •  +'+[1,2,5,100][level]+'×'
+   $('status').textContent='Beetles lock row '+(row+1)+'  •  +'+[1,2,5,100][level]+'×'
    $('frame').classList.add('summon')
    gust=1
    note(85,0,.72,.3,'triangle',390)
@@ -144,3 +172,41 @@ async function collect(r){
  }
 }
 
+let lineTimer
+function clearLines(){
+ clearTimeout(lineTimer)
+ $('wins').replaceChildren()
+}
+function showLines(hits,bet){
+ clearLines()
+ if(!hits.length)return
+ const colors=['#ffe069','#50fff2','#ff9ad3','#bcff75','#a8c7ff']
+ const svg=$('wins')
+ const summary=$('result').textContent
+ const point=i=>[10+i%5*20,10+Math.floor(i/5)*20]
+ function draw(group){
+   svg.innerHTML=group.map(({cells,line})=>{
+     const points=cells.map(point),color=colors[line%colors.length]
+     const path=points.map(p=>p.join(',')).join(' ')
+     return '<g data-line="'+(line+1)+'"><polyline points="'+path+'" stroke="#221222" stroke-width="1.45"/>'+
+       '<polyline points="'+path+'" stroke="'+color+'" stroke-width=".78"/>'+
+       points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.08" fill="'+color+'" stroke="#30140a" stroke-width=".32"/>').join('')+'</g>'
+   }).join('')
+ }
+ draw(hits)
+ if(hits.length===1||!motion())return
+ let i=0
+ function next(){
+   if(i===hits.length){
+     $('result').textContent=summary
+     draw(hits)
+     i=0
+   }else{
+     const hit=hits[i++]
+     draw([hit])
+     $('result').textContent='Line '+(hit.line+1)+'  •  '+money(hit.rate*bet)
+   }
+   lineTimer=setTimeout(next,1250)
+ }
+ lineTimer=setTimeout(next,1300)
+}

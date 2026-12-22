@@ -30,7 +30,7 @@ h1{filter:drop-shadow(0 3px #67270a) drop-shadow(0 1px 6px #361206)}
 .swarm #frame{box-shadow:0 0 40px #fff77b;background:linear-gradient(#ffdf66,#2affee,#008c81,#ffe588)}
 .swarm section,.swarm #ribbon{background:linear-gradient(#07504b,#042128)}
 .swarm .wild{background:radial-gradient(#9afffc,#036865,#072528)}
-.swarm .wild:after{content:'LOCKED';font-size:min(2.15vw,1.5svh)}
+.swarm .wild:after{content:'WILD';font-size:min(2.15vw,1.5svh)}
 .swarm #spin{background:linear-gradient(#fff9a3,#f49813,#c55606);font-size:1.4em}
 aside{z-index:3;background:#251122ee}
 i{z-index:4}
@@ -55,8 +55,8 @@ td .glyph{width:24px}
 .glyph[aria-label="Cleopatra"]{clip-path:inset(2% 0 0 0)}
 @media(orientation:portrait){body{background-size:auto 100%;background-position:7% center}}
 .glyph.jade{background:url(jade.png) center/contain no-repeat}
-.cell.wild .glyph.jade,.cell.locked .glyph.guardian{position:absolute;top:3%;height:71%;width:90%;animation:none}
-.cell.wild:after,.swarm .cell.wild:after,.cell.locked:after{content:'JADE';position:absolute;bottom:3%;border-radius:15px;border:1px solid #f9cf6b;background:#062e26;color:#94ffdc;font:900 min(2.25vw,1.45svh) Georgia;padding:0 7%}
+.cell.wild .glyph.jade,.cell.locked .glyph.jade{position:absolute;top:3%;height:71%;width:90%;animation:none}
+.cell.wild:after,.swarm .cell.wild:after,.cell.locked:after{content:'WILD';position:absolute;bottom:3%;border-radius:15px;border:1px solid #f9cf6b;background:#062e26;color:#94ffdc;font:900 min(2.25vw,1.45svh) Georgia;padding:0 7%}
 .cell.locked:after{content:'WILD';background:#331207;color:#fff699}
 .cell.locked{background:radial-gradient(#076770,#091825);box-shadow:inset 0 0 0 2px #ffdc78,inset 0 0 20px #00ebc3}
 .glyph.guardian{background:url(rise.png) 50% 100% / 300% 200%;border-radius:50%;clip-path:circle(46% at 50% 50%)}
@@ -92,3 +92,35 @@ td .glyph{width:24px}
 .cell.locked .glyph.guardian{background:url(royals.png) 50% 100% / 300% 300%;border-radius:0;clip-path:inset(0 5% 0 0)}
 .swarm #ribbon{font-size:min(3.25vw,2.4svh)}
 @media(max-width:700px) and (orientation:portrait){.swarm #ribbon{font-size:3.4vw}}
+
+.controls{display:flex;align-items:stretch;width:34%;gap:6px}
+.controls #spin{width:60%;min-width:0;margin:0;padding:3px}
+#auto{flex:1;min-width:0;padding:0 3px;color:#ffe796;font-size:1.22em;border-radius:40px;white-space:nowrap}
+#auto[aria-pressed=true],#halt{background:linear-gradient(#b93c29,#751a10);color:white}
+#halt{position:absolute;z-index:4;right:3vw;top:3vh}
+#halt[hidden]{display:none}
+.pillar{--aura:#05d3c8;--deep:#021b2c;isolation:isolate;background:var(--deep)}
+.pillar.queen{--aura:#e358f8;--deep:#360c58;background:var(--deep)}
+.sanctum{position:absolute;inset:2px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--aura),var(--deep) 69%);z-index:-1}
+.sanctum:before{content:'';position:absolute;inset:-45% -80%;background:repeating-linear-gradient(119deg,transparent 0 7%,#ffffb640 9%,transparent 12% 18%);animation:rays 5s ease-in-out infinite alternate}
+.solar{position:absolute;top:25%;left:50%;width:150%;aspect-ratio:1;translate:-50% -50%;border:4px double #ffdf7a;border-radius:50%;background:repeating-conic-gradient(#ffec99 0deg 2deg,transparent 2deg 12deg);mask:radial-gradient(circle,transparent 49%,black 50% 55%,transparent 56% 62%,black 63%);animation:wheel 21s linear infinite}
+.solar:after{content:'';position:absolute;inset:13%;border:2px solid #fff5b0;border-radius:50%}
+.mote{position:absolute;top:101%;width:3px;height:4px;border-radius:50%;background:#ffebad;box-shadow:0 0 4px 1px #ffc940;animation:lift linear infinite}
+.pillar svg{animation:shine 3.2s ease-in-out infinite alternate}
+.pillar span,.pillar b{background:linear-gradient(90deg,#050b11af,var(--deep),#050b11af);border-block:1px solid #ffc24d88;margin:2px;line-height:1.45}
+.pillar b{font-size:.9em}
+@keyframes rays{from{transform:translate(-16%,-13%)}to{transform:translate(16%,13%)}}
+@keyframes wheel{to{transform:rotate(360deg)}}
+@keyframes lift{0%{opacity:0}20%,75%{opacity:1}50%{transform:translateX(9px)}100%{top:-4%;opacity:0}}
+@keyframes shine{from{filter:drop-shadow(0 3px 3px #000a)}to{filter:drop-shadow(0 0 5px var(--aura)) brightness(1.12)}}
+@media(max-width:700px) and (orientation:portrait){
+ .controls{width:100%;margin-top:12px}
+ #auto{font-size:1.5em}
+}
+@media(max-height:520px) and (orientation:landscape){.controls{width:37%}#auto{font-size:1em}}
+#wins{position:absolute;inset:0;width:calc(96.8% - 8px);height:calc(100% - 8px);margin:auto;z-index:3;pointer-events:none;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 2px #210a18)}
+#wins:empty{display:none}
+aside{z-index:5}
+#board .rolling .glyph{filter:drop-shadow(0 2px 3px #0008)}
+@media(prefers-reduced-motion:reduce){.pillar svg,.mote,.solar,.sanctum:before{animation:none}}
+

@@ -3,43 +3,45 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" as="image" href="jade.png"><link rel="preload" as="image" href="rise.png"><link rel="preload" as="image" href="guardians.png"><title>Scarab Ascension</title>
 <link rel="preload" as="image" href="royals.png">
-<link rel="stylesheet" href="style.css?v=guardians">
-<link rel="stylesheet" href="dunes.css?v=guardians">
+<link rel="stylesheet" href="style.css?v=sentinels">
+<link rel="stylesheet" href="dunes.css?v=sentinels">
 </head><body>
 <canvas aria-hidden="true"></canvas>
 <header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
 <section><span id="boost">20 lines</span><span id="status" role="status"></span><span id="bugs"></span></section>
-<div id="frame"><div id="board"></div><div id="columns"></div><aside hidden></aside></div>
+<div id="frame"><div id="board"></div><div id="columns"></div><svg id="wins" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"></svg><aside hidden></aside></div>
 <div id="ribbon"><span id="feature"></span><span id="result"></span></div>
 <footer>
 <div>Balance<b id="cash"></b></div>
 <div class="bets"><button id="less" aria-label="Decrease bet">−</button><div>Bet<b id="bet"></b></div><button id="more" aria-label="Increase bet">+</button></div>
 <div>Win<b id="win">$0.00</b></div>
-<button id="spin">Spin</button>
+<div class="controls"><button id="spin">Spin</button><button id="auto" aria-pressed="false">↻ Auto</button></div>
 </footer>
 </main>
-<div id="awaken" hidden><div class="throne">
+<div id="awaken" hidden><button id="halt" hidden>■ Stop auto</button><div class="throne">
 <div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div>
 <div class="decree">Anubis awakens<b id="grant"></b></div>
 </div></div>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form>
 <h2>Scarab Ascension</h2>
 <p>One spin plays all 20 lines. Match three or more symbols from the left. Scarabs substitute for any symbol. Only the highest win on each line pays.</p>
-<h3>Anubis awakens</h3>
-<p>Land 3+ jade beetles anywhere to start the bonus. Each gives you a free spin. The triggering spin pays its original lines, then Anubis checks for combos.</p>
-<p>Every jade on a free spin adds another spin. Two jades, or one jade and Anubis, anywhere in the same horizontal row on the same pull turn all five spaces into Anubis wilds. Those wilds stay until the bonus ends. They never add spins.</p>
-<p>A lone jade counts as wild for that pull and disappears after scoring. Each new locked row awards a prize in order of completion — 1×, 2×, 5× and 100× your bet. Fill the board or run out of spins to finish.</p>
+<p>Auto repeats paid and free spins at your selected bet. Stop or Escape ends the run after the current spin. Opening help, leaving the tab or running out of play dollars stops Auto.</p><h3>Anubis awakens</h3>
+<p>Land 3+ wild beetles anywhere to start the bonus. Each gives you a free spin. All wild rows and columns expand before lines pay. Colored lines trace winning matches.</p>
+<p>Every new beetle on a free spin adds another spin. Two or more beetles in one horizontal row on the same pull turn all five spaces into wild beetles. Those wilds stay until the bonus ends. They never add spins.</p>
+<p>A lone beetle counts as wild for that pull and disappears after scoring. Each new locked row awards a prize in order of completion — 1×, 2×, 5× and 100× your bet. Fill the board or run out of spins to finish.</p>
 <h3>Guardian columns</h3>
-<p>During free spins, three or four consecutive Anubis or Cleopatra symbols on one reel slide into a full wild column. It pays on the landing spin and the next two free spins. Multiple columns can run together, each with its own timer.</p>
-<p>Columns block new symbols and row combos in their spaces. A jade covered as a column expands still grants a spin. Permanent wild rows remain underneath. All locks reset before the next paid spin.</p>
+<p>On any spin, three or four matching Anubis or Cleopatra symbols stacked vertically turn the whole reel wild. Guardians only expand vertically. Each lasts for the landing spin and two more spins. Multiple columns can run together, each with its own timer.</p>
+<p>Columns block new symbols and row combos in their spaces. A beetle covered as a column expands still grants a spin. Permanent wild rows remain underneath. Bonus rows and guardians that landed during free spins clear before the next paid spin.</p>
 <p>All 20 lines pay on free spins after rows expand. Three matches pay 0.05×, four pay 0.10× and five pay 0.25× your bet. Every locked row guarantees a five-symbol line.</p>
 <h3>Paid spin payouts × total bet</h3><table id="rates"></table>
 <h3>Paylines</h3><div id="paths"></div>
 <p><label>Music <input type="range" id="music"></label></p>
 <label>Master volume <input type="range" id="volume"></label>
 </dialog>
-<script src="../wallet.js"></script><script src="engine.js?v=guardians"></script><script src="sound.js?v=guardians"></script><script src="bonus.js?v=guardians"></script><script src="game.js?v=guardians"></script><script src="effects.js"></script>
+<script src="../wallet.js"></script><script src="engine.js?v=sentinels"></script><script src="sound.js?v=sentinels"></script><script src="bonus.js?v=sentinels"></script><script src="game.js?v=sentinels"></script><script src="effects.js"></script>
 </body></html>
+
+
 
 
