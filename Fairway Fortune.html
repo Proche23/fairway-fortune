@@ -540,6 +540,32 @@ dialog.acePreview{width:min(94vw,740px,132svh);aspect-ratio:1.65;background:#081
 .roundSummary{display:flex;justify-content:space-evenly;gap:8px;padding:9px 5px;margin:9px auto;background:#032e2c;border-radius:12px;color:#bbebd9;font:600 12px 'Segoe UI',sans-serif;text-align:center}
 .roundSummary b{display:block;font:clamp(15px,4.5vw,20px) score;color:#fff7cd;font-variant-numeric:tabular-nums}
 
+
+.sidelines{position:fixed;inset:0;z-index:9999;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;pointer-events:none;contain:strict}
+.sidelines::backdrop{background:transparent;pointer-events:none}
+.sidelines i{position:absolute;top:0;width:clamp(6px,.75vw,12px);height:clamp(11px,1.25vw,20px);border-radius:2px;box-shadow:inset 1px 2px #ffffff91,0 1px 3px #5b300745}
+.sidelines .starlet{width:clamp(14px,1.8vw,26px);height:auto;aspect-ratio:1;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 36%)}
+@keyframes matchLift{
+ 0%{transform:scale(1)}
+ 16%{transform:translateY(3%) scale(1.06,.92)}
+ 44%{transform:translateY(-7%) scale(1.06,1.11)}
+ 72%{transform:translateY(2%) scale(1.04,.96)}
+ 88%{transform:translateY(-1%) scale(1.02)}
+ 100%{transform:none}
+}
+@keyframes matchGlow{
+ 0%,100%{opacity:0}
+ 35%{opacity:.9}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motionOff) #grid .hit svg{animation:matchLift .42s var(--connect,0s) ease-out}
+ body:not(.motionOff) #grid .hit:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 1.6em .4em var(--line,#ffcd36);animation:matchGlow .56s var(--connect,0s)}
+ body:not(.motionOff) .bigWin.paid .majorCup{animation:matchLift .55s ease-out}
+}
+.motionOff .hit svg,.motionOff .majorCup,.motionOff .winRays{animation:none}
+.motionOff .sidelines{display:none}
+@media(prefers-reduced-motion:reduce){.sidelines{display:none}}
+
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -647,6 +673,49 @@ const worldTour=[
  ['Champions Club','2253a3 f29363 ffe8a0','oak','plain','club']
 ]
 const courses=worldTour.map(row=>row[0])
+// Use the same landmark geometry for still course cards and the live layer.
+function movingLandmark(d,mark,t){
+ const dark='#392836',cream='#fff1c8',red='#bc3928'
+ function box(x,y,w,h,color){d.fillStyle=color;d.fillRect(x,y,w,h)}
+ function oval(x,y,w,h,color){d.fillStyle=color;d.beginPath();d.ellipse(x,y,w,h,0,0,Math.PI*2);d.fill()}
+ d.save()
+ if(mark==='mill'){
+ d.translate(0,-193);d.rotate(.64+t*.53)
+ for(let i=0;i<4;i++){
+ d.rotate(Math.PI/2);box(0,-178,35,136,dark);box(4,-173,26,125,'#e6b573')
+ for(let j=0;j<6;j++)box(4,-162+j*20,26,3,'#925324')
+ box(-4,-180,8,180,dark)
+ }
+ oval(0,0,16,16,red);oval(0,0,7,7,cream)
+ }else if(mark==='wheel'){
+ d.translate(0,-209);d.rotate(t*.13)
+ for(let i=0;i<20;i++){
+ d.rotate(Math.PI/10);box(-2,-185,4,185,cream);oval(0,-191,13,12,i%2?'#5dffff':'#ffbf50')
+ }
+ oval(0,0,18,18,'#fd99ef');oval(0,0,10,10,cream)
+ }else if(mark==='balloons'){
+ for(const [x,y,s,col] of [[-103,-248,.63,'#36bce0'],[51,-345,1,red],[164,-142,.4,'#7049d4']]){
+ d.save();d.translate(x+14*Math.sin(t*.34+s),y+24*Math.sin(t*.56+x));d.scale(s,s)
+ oval(0,0,86,104,col);oval(0,0,58,104,cream);oval(0,0,29,104,col)
+ d.strokeStyle=dark;d.lineWidth=3;d.stroke(new Path2D('M-24 94L-12 132H12L24 94'))
+ box(-17,125,34,23,'#7d4929');d.restore()
+ }
+ }else if(mark==='light'){
+ d.translate(0,-338)
+ const sweep=Math.sin(t*.74),reach=600*sweep
+ const light=d.createLinearGradient(0,0,reach||1,0)
+ light.addColorStop(0,'#fff9acb8');light.addColorStop(1,'#fffbc000')
+ d.fillStyle=light;d.beginPath();d.moveTo(0,-11);d.lineTo(reach,-78);d.lineTo(reach,104);d.lineTo(0,10);d.fill()
+ oval(0,0,19+7*Math.cos(t*1.48),19,'#fffddd')
+ }else if(mark==='lava'){
+ for(let j=0;j<24;j++){
+ const u=(t*.48+j*.37)%1
+ d.globalAlpha=1-u
+ oval((j%2?1:-1)*(20+j%7*14)*u,-330-560*u*(1-u)-j%6*10,3,6,'#fff8a0')
+ }
+ }
+ d.restore()
+}
 let breeze
 function landscape(index=0){
  const c=document.querySelector('body>canvas')
@@ -675,7 +744,7 @@ function paintCourse(index,c,includePin=true){
  let y=185+95*Math.sin(i/235)+24*Math.cos(i/69)
  box(i,0,2,y,grad(0,y,'#ae60ea00','#28ffbf22','#5cffc0aa','#5cffbf00'))}
  let sx=1390+rand()*340,sy=night?153:110+rand()*177
- if(c===document.querySelector('body>canvas'))breeze={sx,sy}
+ if(c===document.querySelector('body>canvas'))breeze={sx,sy,shore:ocean?550:579}
  glow(sx,sy,385,'#fff5afad');oval(sx,sy,night?65:83,night?65:83,night?'#f4fcff':'#fff9cf')
  glow(sx,sy,148,'#fffbc983')
  for(let i=0;i<9;i++)place(rand()*2010,106+rand()*269,.38+rand()*.85,()=>{
@@ -762,10 +831,6 @@ function paintCourse(index,c,includePin=true){
  if(mark==='ship'){shape('#1b2130','M-7 -252H104L90 -225L104 -199H-7Z');oval(43,-229,15,14,cream);for(let x of [37,49])oval(x,-230,4,5,dark)
  for(let x=-100;x<111;x+=32)oval(x,-7,5,5,'#ffbe57')}
  break
- case 'balloons':
- for(let [x,y,s,col] of [[-103,-248,.63,'#36bce0'],[51,-345,1,red],[164,-142,.4,'#7049d4']])place(x,y,s,()=>{
- oval(0,0,86,104,col);oval(0,0,58,104,cream);oval(0,0,29,104,col);line('M-24 94L-12 132H12L24 94',dark);box(-17,125,34,23,'#7d4929')})
- break
  case 'observatory':
  oval(0,-120,122,122,'#9db5cd');line('M0 -186L108 -291',dark,57);line('M0 -195L109 -300',cream,12)
  box(-130,-120,260,120,'#577391');for(let i=-4;i<=4;i++)box(i*28-8,-100,15,29,'#ffe66d');break
@@ -790,9 +855,7 @@ function paintCourse(index,c,includePin=true){
  line('M-216 -40L-178 -191L-119 -247L58 -262L150 -240','#ffad52',13);break
  case 'mill':
  shape(cream,'M-83 0L-49 -205H49L83 0Z');shape(red,'M-73 -205L0 -277L73 -205Z')
- d.translate(0,-193);d.rotate(.64)
- for(let i=0;i<4;i++){d.rotate(Math.PI/2);box(0,-178,35,136,dark);box(4,-173,26,125,'#e6b573');line('M0 0V-180',dark,8)}
- oval(0,0,16,16,red);break
+ break
  case 'huts':case 'village':
  for(let i=-1;i<=1;i++){line('M-50 -30V14M50 -30V14',dark,8);house(i*136,-12,i?.69:.94,mark==='huts'?'#bd7931':'#99465a')}break
  case 'tower':
@@ -822,8 +885,7 @@ function paintCourse(index,c,includePin=true){
  glow(0,-331,204,'#ff7415');for(let j=0;j<92;j++)oval(rand()*188-94,-334-rand()*173,2,5,'#ffd578');break
  case 'wheel':
  line('M-77 0L0 -209L77 0',cream,11);oval(0,-209,193,193,'#fd99ef');oval(0,-209,186,186,'#282556')
- d.translate(0,-209)
- for(let i=0;i<20;i++){d.rotate(Math.PI/10);box(-2,-185,4,185,cream);oval(0,-191,13,12,i%2?'#5dffff':'#ffbf50')}break
+ break
  case 'ranch':house(0,0,1.28,dark);box(-98,-113,196,113,red);box(-47,-100,94,100,dark);line('M-47 0L47 -100M47 0L-47 -100',cream,7);break
  case 'temple':case 'club':
  for(let j=-3;j<=3;j++)box(44*j-10,-172,20,172,cream)
@@ -832,9 +894,15 @@ function paintCourse(index,c,includePin=true){
  if(mark==='club'){oval(0,-211,23,23,cream);line('M0 -229V-211H13',dark);for(let x of [-214,214])house(x,0,.84,'#245141')}break
  case 'lodge':house(0,0,1.33,'#794237');break
  }
+ if(c!==document.querySelector('body>canvas'))movingLandmark(d,mark,0)
  })
  box(0,580,1920,500,grad(580,1080,sand?'#ebbb45':'#b5de40','#60ac28','#174d20'))
- for(let x of [-4,78,1811,1910])tree(x,599,1+rand()*.77)
+ // Keep near trees outside the sweep of the moving landmarks.
+ for(let x of [-4,78,1811,1910]){
+ const scale=1+rand()*.77
+ if(x<100&&['mill','wheel','balloons'].includes(mark))tree(x-85,599,scale*.49)
+ else tree(x,599,scale)
+ }
  if(!mini)for(let i=0;i<190;i++)oval(rand()*1920,586+rand()*24,rand()*14,2,'#20391038')
  const pond='M0 617Q226 595 710 652L570 859Q320 731 0 808Z'
  d.save();d.clip(new Path2D(pond))
@@ -873,6 +941,8 @@ function paintCourse(index,c,includePin=true){
  glow(sx,sy,590,night?'#8fbaff30':'#fff6be4a')
 }
 let wildlifeFrame
+const courseMotion=matchMedia('(prefers-reduced-motion: reduce)')
+courseMotion.addEventListener('change',()=>wildlife(state.course))
 function wildlife(index){
  cancelAnimationFrame(wildlifeFrame)
  const layer=document.getElementById('wildlife'),d=layer.getContext('2d'),night=[3,9,20].includes(index)
@@ -949,6 +1019,9 @@ function wildlife(index){
  d.lineCap='round'
  const wind=.68*sin(t*2.5)+.32*sin(t*4.1)
  skyAndPin(t,wind)
+ const mark=worldTour[index][4]
+ d.save();d.translate(294,breeze.shore)
+ movingLandmark(d,mark,t);d.restore()
  for(let j=0;j<7;j++){
  const phase=(t*.56+j*.37)%1
  d.beginPath();d.ellipse(45+j*71,656+j*47%80,4+phase*45,1+phase*7,0,0,Math.PI*2)
@@ -982,7 +1055,7 @@ function wildlife(index){
  }
  foreground(t,wind)
  }
- const moving=!state.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const moving=!state.still&&!courseMotion.matches
  let last=0
  function animate(now){
  if(!document.hidden&&now-last>39){frame(now/1000);last=now}
@@ -2216,6 +2289,7 @@ $('sound').onclick=()=>{
 }
 $('motion').onclick=()=>{state.still=!state.still;wildlife(state.course);save();render()}
 function render(){
+ document.body.classList.toggle('motionOff',!!state.still)
  $('motion').textContent='Game motion '+(state.still?'off':'on')
  $('motion').setAttribute('aria-pressed',!state.still)
  const {index,cash,muted,win}=state
@@ -2404,6 +2478,7 @@ async function rotateReel(el,arr,i,run){
 }
 function showLines(lines,cells,bet,rise){
  let credited=0,cumulative=0
+ const bouncing=new Set()
  const colors=['#ffbd19','#21edcc','#ef89ff']
  const x=id=>50+100*Math.floor(id/3),y=id=>50+100*(id%3)
  $('grid').classList.add('hasLines')
@@ -2418,6 +2493,10 @@ function showLines(lines,cells,bet,rise){
  for(const id of group){
  const cx=x(id),cy=y(id)+dy
  cells[id].style.setProperty('--line',color)
+ if(!bouncing.has(id)){
+ cells[id].style.setProperty('--connect',beats[col]+'s')
+ bouncing.add(id)
+ }
  if(col<groups.length-1){
  nodes+='<circle cx="'+(cx+34)+'" cy="'+cy+'" r="4.2"/>'
  for(const next of groups[col+1]){
@@ -2470,6 +2549,44 @@ function bigWinTime(prize,bet){
  const multiple=prize/bet
  return multiple>=100?12000:multiple>=50?9000:multiple>=25?6500:multiple>=10?4000:0
 }
+// Emit from the sidelines. Keep the center clear even in portrait mode.
+function sidelines(multiplier){
+ if(state.still||reduced()||multiplier<5)return
+ document.querySelector('.sidelines')?.remove()
+ const layer=document.createElement('div')
+ layer.className='sidelines'
+ layer.setAttribute('aria-hidden','true')
+ document.body.append(layer)
+ if(layer.showPopover){
+ layer.popover='manual'
+ layer.showPopover()
+ }
+ const width=innerWidth,height=innerHeight
+ const reach=Math.min(width*.29,Math.max(width*.15,(width-$('window').offsetWidth)*.43))
+ const count=multiplier>=100?54:multiplier>=25?42:multiplier>=10?31:21
+ const colors=['#ffe059','#fff8dc','#4bf6bd','#ff9940','#65dcff','#ffd33e']
+ // Visual variation stays independent of game draws.
+ let seed=1+Math.floor(performance.now())%65536
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ for(const side of [-1,1]){
+ for(let j=0;j<count;j++){
+ const piece=document.createElement('i')
+ piece.style.left=side===1?'0':'100%'
+ piece.style.background=colors[j%colors.length]
+ if(j%6===0)piece.className='starlet'
+ layer.append(piece)
+ const dx=reach*(.18+.82*rand()),lift=height*(.27+rand()*.54)
+ const spin=(rand()-.5)*1020,phase=rand()*6.28,scale=.55+rand()*.65
+ const keys=Array.from({length:19},(_,k)=>{
+ const t=k/18,x=side*(-8+dx*(1-(1-t)**3)+Math.sin(t*11+phase)*12*t)
+ const y=height*.82-lift*4*t*(1-t)+height*.24*t*t
+ return {transform:'translate('+x+'px,'+y+'px) rotate('+(spin*t)+'deg) scale('+scale+','+scale*Math.cos(t*14+phase)+')',opacity:Math.min(1,7*(1-t))}
+ })
+ piece.animate(keys,{duration:1150+rand()*760,delay:rand()*220,fill:'both'})
+ }
+ }
+ setTimeout(()=>layer.remove(),2200)
+}
 // Display only. Settlement belongs to the spin or room that issued the win.
 async function bigWin(host,title,prize,bet,update,preview=false){
  const duration=bigWinTime(prize,bet)
@@ -2508,6 +2625,7 @@ async function bigWin(host,title,prize,bet,update,preview=false){
  }
  }
  fireworks()
+ sidelines(prize/bet)
  const start=performance.now()
  let frame,lastCoins=-1,lastChord=0,finished=false
  const paint=(value,t)=>{
@@ -2525,6 +2643,7 @@ async function bigWin(host,title,prize,bet,update,preview=false){
  paint(prize,1)
  hint.textContent=preview?'PREVIEW • NO PAYOUT':Number((prize/bet).toFixed(2))+'× BET'
  fireworks()
+ if(major&&performance.now()-start>2200)sidelines(prize/bet)
  panel.classList.add('paid')
  panel.setAttribute('aria-label',title+' '+money(prize))
  if(!state.still&&!reduced()){celebrate(panel);if(!preview)coins(amount,host===$('window')?$('win'):amount,9)}
@@ -2549,6 +2668,7 @@ async function bigWin(host,title,prize,bet,update,preview=false){
  }
  const chord=Math.floor(t*4)
  if(chord>lastChord){
+ if(golden&&chord===2)sidelines(prize/bet)
  fireworks()
  lastChord=chord
  const root=[0,392,494,587][chord]
@@ -2758,7 +2878,7 @@ async function spin(free=false,prizeBet=0){
  $('readout').style.visibility=''
  }else{
  $('flash').innerHTML=(path?'Free Gimme!':k===0&&!free?'Partial return':['Par','Par','Birdie!','Eagle!','Albatross!'][k])+'<b>'+money(base)+'</b>'
- if(k>=3){victoryMusic(rise.end+.055);if(!r.bonus)applause()}
+ if(k>=3){sidelines(base/bet);victoryMusic(rise.end+.055);if(!r.bonus)applause()}
  const start=state.cash-state.win
  const quick=state.fast&&k<3&&!free&&!path
  const duration=k>=3?1050:free||path?660:quick?300:460
@@ -2784,6 +2904,7 @@ async function spin(free=false,prizeBet=0){
  }else{
  if(prize)coins($('grid'),$('balance'),9)
  if(prize){
+ sidelines(prize/bet)
  $('flash').innerHTML='Hole in One<b></b>'
  countUp($('flash').querySelector('b'),0,prize,duration)
  coinRain(duration)
@@ -2870,7 +2991,7 @@ render()
  if(state.breakfastDue)spin(true)
  else if(state.pending)openFeature()
 function celebrate(host){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(state.still||reduced())return
  for(let i=0;i<26;i++){
  const el=document.createElement('i'),angle=i*2.4
  el.style.cssText='position:absolute;left:50%;top:50%;width:7px;height:11px;pointer-events:none;background:'+['#ffcb29','#ff493d','#7fe7ad','#fff'][i%4]
