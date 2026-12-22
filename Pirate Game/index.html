@@ -71,7 +71,7 @@ article:has(#movie){width:min(96vw,1120px,calc((100svh - var(--top) - 32px)*1.83
 #movie{position:relative;container-type:inline-size}
 #film{display:block;width:100%}
 #quick{position:absolute;bottom:2%;left:3%;font-size:clamp(13px,2vw,20px)}
-#reveal{position:absolute;opacity:0}
+#reveal{position:absolute}
 #reveal h2{font-size:6cqw;margin:0;color:#ffe199}#reveal b{font:9cqw Bold,B,serif;color:#fff6cd}
 #reveal.reveal{animation:reveal .42s cubic-bezier(.17,.76,.25,1) both}
 @keyframes reveal{from{transform:scale(.4) rotate(-5deg);opacity:0}to{opacity:1;transform:none}}
@@ -156,8 +156,6 @@ article:has(#raid){width:100%;max-height:none;padding:0;border:0;border-radius:0
 .enemy.ship2{width:min(42vw,34svh);bottom:42%}
 .enemy b{font-size:clamp(13px,2.2vmin,21px);bottom:101%;pointer-events:none}
 @keyframes sail{from{translate:-59% 0}to{translate:-41% 0}}
-.shot{position:absolute;pointer-events:none;top:0;left:0;width:18px;height:18px;border-radius:50%;translate:-50% -50%}
-.shot{background:#241608;border:2px solid #ffce76}
 @media(prefers-reduced-motion:reduce){.enemy{animation:none}}
 
 
@@ -257,8 +255,6 @@ body:is([data-port="2"],[data-port="3"]) #isles{background:linear-gradient(#0410
 @keyframes runCrew{from{left:-12%}to{left:112%}}
 @keyframes stepCrew{50%{background-position:100% 100%;transform:translateY(-3%)}}
 .battery{bottom:1%;justify-content:center;font-size:.8em}
-.shot{z-index:3}
-.shot{background:#231612;box-shadow:0 0 12px 4px #ff832c}
 @media(max-aspect-ratio:1/1){.mount{width:35vw;bottom:12%}.portGun{left:31%}.starGun{left:69%}.runner{bottom:18%}}
 @media(prefers-reduced-motion:reduce){.runner{display:none}.loader,.eight{animation:none}}
 
@@ -348,7 +344,7 @@ h1 span,h2{padding-block:.08em}
 #skipWin{position:fixed;z-index:65;right:3vw;bottom:max(14px,3svh);padding:.55em 1em;font-size:clamp(16px,2.2vw,22px);background:#112430;color:#ffe7a8;border-color:#ffca61}
 #skipWin:disabled{opacity:.9;color:#dfc696}
 .toastCrew{z-index:25}
-#movie .toastCrew{position:fixed;top:2svh;bottom:auto;height:min(15svh,28vw);z-index:3}
+#movie .toastCrew{bottom:calc(100% - 2px);height:min(17svh,27vw,170px);z-index:3}
 #movie:has(.toastCrew) #reveal{line-height:1.15}
 #movie:has(.toastCrew) #reveal h2{font-size:min(6vw,5svh)}
 #movie:has(.toastCrew) #counter{font-size:min(12vw,8svh)}
@@ -609,6 +605,7 @@ aside:has(#raid){background:transparent}
 .battery{font-size:clamp(12px,min(3.7vw,2.8svh),20px)}
 .battery span{padding:.32em 1em;background:#02101de3;border:1px solid #af844b88}
 .enemy{transform-origin:50% 83%}
+.enemy.targeted,.enemy.sinking{animation-play-state:paused}
 .enemy b{bottom:97%;font-size:clamp(11px,min(3.5vw,2.25svh),19px);line-height:1;padding:.32em .55em;border:1px solid #b48d57;color:#ffefcc}
 .enemy b em{color:#ffd35c;font-style:normal;margin-left:.18em}
 .enemy b i{height:3px;margin-top:.3em}
@@ -636,7 +633,6 @@ aside:has(#raid){background:transparent}
 #movie.treasureScene{background:linear-gradient(#030c1ab8,#04102033 61%,transparent)}
 #movie.treasureScene #reveal small{font-size:clamp(11px,min(3.9vw,2.85svh),24px);display:block;text-transform:uppercase;letter-spacing:.06em;color:#ffedbe}
 #movie.treasureScene #reveal h2{font-size:min(7vw,5.5svh);line-height:1.05;padding:.07em 0 .1em}
-#movie.treasureScene #counter{font-size:min(11vw,8svh)}
 @media(prefers-reduced-motion:reduce){.damaged:before{animation:none}}
 
 
@@ -710,6 +706,21 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  background:linear-gradient(90deg,transparent 4%,#07101ab3 31% 69%,transparent 96%)
 }
 #movie:is(.treasureScene,.merchantScene) #counter{display:block;line-height:1.05}
+#movie.treasureScene #reveal{
+ top:46%;width:min(92vw,72svh,680px);margin:auto;padding:min(1.05svh,10px) 8px;
+ background:linear-gradient(#071422e8,#061422bd),var(--wood);
+ border:2px solid #d6a04d;border-radius:10px;
+ box-shadow:inset 0 0 0 2px #3c1d0d,inset 0 0 16px #03070a,0 4px 12px #01050bb8
+}
+#movie.treasureScene #reveal:before{
+ content:"";position:absolute;inset:auto -2% calc(100% - 3px);height:clamp(7px,1.5svh,14px);
+ background:linear-gradient(90deg,#ac7527 1%,transparent 2% 98%,#ac7527 99%),var(--wood);
+ border:1px solid #ffce7c;border-radius:5px;box-shadow:0 2px 3px #000a;z-index:4
+}
+#movie.treasureScene #counter{white-space:nowrap;color:#ffe692;font-size:min(11vw,8svh,76px)}
+@media(min-aspect-ratio:1/1){
+ #movie.treasureScene #reveal{top:40%}
+}
 .songSpray{position:fixed;inset:0;pointer-events:none;z-index:54;contain:strict}
 @media(prefers-reduced-motion:reduce){#winFlash{animation:none}}
 </style>
@@ -1024,9 +1035,16 @@ function settleRound(state,bet,port,paidOut){
  delete state.dry
  return lockerPrize(dry.bet,port)
 }
+// null marks a pending course. Older saves can already contain a destination.
+const helmTrip=()=>({type:'wheel',dest:null})
+function chooseIsland(trip){
+ trip.dest??=1+random(3)
+ trip.w??=wheel()
+ return trip.dest
+}
 function paid(){
  const events=[{type:'spin',a:withFeature(0)}]
- if(random(tripOdds)===0)events.push({type:'wheel',dest:1+random(3),w:wheel()})
+ if(random(tripOdds)===0)events.push(helmTrip())
  return events
 }
 
@@ -1230,11 +1248,10 @@ async function count(c,title='',sounded=false){
  const tally=big||title?jackpot(c,title):null
  if(!tally)flashWin(c)
  const steps=title?17:8
- const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  let skipped=false
  if(big)skipped=await songTally(c,tally,true)
  else for(let i=1;i<=steps;i++){
- const value=still?c:Math.round(c*(1-(1-i/steps)**2))
+ const value=Math.round(c*(1-(1-i/steps)**2))
  if(tally)tally.textContent=gold(value)
  $('win').textContent=gold(S.last+value)
  if(i===1)coinSound()
@@ -1357,7 +1374,7 @@ $('rules').onclick=()=>{
 
 
 function crewToast(movie){
- const board=movie||document.querySelector('.wood'),header=document.querySelector('header')
+ const board=movie?movie.querySelector('#reveal'):document.querySelector('.wood'),header=document.querySelector('header')
  const crew=document.createElement('div')
  crew.className='toastCrew'
  crew.setAttribute('aria-hidden','true')
@@ -1401,7 +1418,7 @@ async function songTally(prize,counter,toast){
   const layer=counter.closest('#movie')||document.body
   layer.append(rain)
   powderSalute(rain)
-   songFountains(rain)
+  songFountains(rain)
   if(multiple>=100)victorySalute(rain,S.port,multiple)
  }
  const closeCrew=crewToast(counter.closest('#movie'))
@@ -1447,7 +1464,7 @@ async function songTally(prize,counter,toast){
     coinSound()
    }
    // Ease off toward the last dollars without displaying the final cent early.
-   const amount=still?prize:Math.floor(prize*progress*(1+(sections>1?.65:0)*(1-progress)))
+   const amount=Math.floor(prize*progress*(1+(sections>1?.65:0)*(1-progress)))
    if(amount!==lastAmount){
     counter.textContent=gold(amount)
     $('win').textContent=gold(S.last+amount)
@@ -1942,22 +1959,24 @@ function effectLayer(scene){
   if(!canvas.isConnected)scene.append(canvas)
   const b=at.getBoundingClientRect?.()
   const x=(b?b.left+b.width/2:at[0])-box.left,y=(b?b.top+b.height/2:at[1])-box.top
-  const broadside=kind==='salute',big=kind==='gun'||kind==='impact'||broadside,fuse=kind==='fuse'
+  const broadside=kind==='salute',big=kind==='impact'||broadside,fuse=kind==='fuse'
   const s=Math.min(1,Math.max(.46,Math.min(w,h)/660))
   const start=performance.now()+delay
   function emit(k,d,speed,drop,size,life,lag=0){
    events.push({kind:k,color,start:start+lag,x,y,a:d,life,spin:(Math.random()-.5)*20,
     vx:Math.cos(d)*speed*s,vy:Math.sin(d)*speed*s,drop:drop*s,size:size*s})
   }
-  if(big){
-   emit('fire',angle,200,0,kind==='gun'||broadside?108:71,.21)
+  if(kind==='impact'){
+   for(let i=0;i<12;i++)emit('splinter',angle+(Math.random()-.5)*2.5,130+random(260),445,3+random(8),.56+Math.random()*.22)
+  }
+  if(broadside){
+   emit('fire',angle,200,0,108,.21)
    for(let i=0;i<10;i++){
-    const d=angle+(Math.random()-.5)*(kind==='gun'?1.25:2.5)
+    const d=angle+(Math.random()-.5)*2.5
     if(i<4)emit('fire',d,280+random(360),0,24+random(36),.15,random(45))
     emit('smoke',d,48+random(88),-9,38+random(46),1.05+Math.random()*.68,i*15)
     const puff=events.at(-1)
     puff.vx+=s*40;puff.vy=Math.min(puff.vy,-s*20)
-    if(kind==='impact')emit('splinter',d,130+random(260),445,3+random(8),.56+Math.random()*.22)
    }
   }
   if(broadside){
@@ -1982,7 +2001,7 @@ function effectLayer(scene){
   }
   const count=kind==='fountain'?0:big?26:fuse?11:kind==='drop'?8:kind==='spray'?31:15
   for(let i=0;i<count;i++){
-   const d=angle+(Math.random()-.5)*(kind==='gun'?1.65:3.8)
+   const d=angle+(Math.random()-.5)*3.8
    if(kind==='spray')emit(kind,angle+(Math.random()-.5)*2.6,130+random(220),540,2+random(5),.33+Math.random()*.2,random(80))
    else if(kind==='drop')emit(kind,d,40+random(80),390,2+random(3),.29)
    else if(kind==='loot'&&i%3===0)emit('coin',d,180+random(120),440,12+random(7),.67)
@@ -2081,6 +2100,69 @@ function victorySalute(layer,port,multiple){
  requestAnimationFrame(paint)
 }
 
+// The harbor and the deck battle use the same flash, smoke, iron shot and spray.
+function cannonArt(c,particles=70){
+ const pi=Math.PI,sin=Math.sin,cos=Math.cos
+ const spray=many(particles,()=>[Math.random()*pi,Math.random()*190+40,Math.random()*.23])
+ const lights=new Map()
+ function light(x,y,r,color){
+  if(r<1)return
+  if(!lights.has(color)){
+   const spot=document.createElement('canvas')
+   spot.width=spot.height=128
+   const g=spot.getContext('2d'),fill=g.createRadialGradient(64,64,0,64,64,64)
+   fill.addColorStop(0,color);fill.addColorStop(1,'transparent')
+   g.fillStyle=fill;g.fillRect(0,0,128,128)
+   lights.set(color,spot)
+  }
+  c.drawImage(lights.get(color),x-r,y-r,2*r,2*r)
+ }
+ function puff(x,y,u,k){
+ if(u<0||u>2)return
+ c.save()
+ c.globalCompositeOperation='lighter'
+ light(x,y,155*Math.exp(-u*9),'#ff8a15')
+ light(x,y,75*Math.exp(-u*14),'#ffffdf')
+ c.globalCompositeOperation='source-over'
+ for(let j=0;j<13;j++){
+ c.globalAlpha=(1-u/2)*.46
+ light(x+(k+j%4)*u*13+sin(j*13)*u*80,y-u*(55+j*7)+cos(j)*14,16+u*(38+j*3),j%2?'#d2c6b4':'#454249')
+ }
+ c.restore()
+ }
+ function splash(x,y,u,fire){
+ if(u<0||u>1.6)return
+ c.save();c.globalCompositeOperation='lighter'
+ for(let [a,v,d] of spray){
+ let z=u-d;if(z<=0||z>1.12)continue
+ let py=y-sin(a)*v*z*2.3+340*z*z
+ if(py>y+5)continue
+ c.globalAlpha=1-z/1.12
+ let px=x+cos(a)*v*z
+ light(px,py,fire?10:6,fire?'#ff8312':'#a7e3ff')
+ c.fillStyle=fire?'#ffdf69':'#d7fcff';c.fillRect(px,py,2,5)
+ }
+ c.restore()
+ }
+ function muzzle(x,y,u,angle){
+ if(u<.18){
+  c.save();c.globalCompositeOperation='lighter'
+  c.translate(x,y);c.rotate(angle)
+  c.globalAlpha=(1-u/.18)**2
+  c.scale(2.6,.68)
+  light(32,0,54,'#ff7b10');light(17,0,33,'#fff7a4')
+  c.restore()
+ }
+ puff(x,y,u,3)
+ }
+ function shot(x,y,size=1){
+  light(x,y,15*size,'#ff8c2299')
+  c.fillStyle='#0b0d11';c.beginPath();c.arc(x,y,5*size,0,pi*2);c.fill()
+  c.fillStyle='#ffe1aa';c.beginPath();c.arc(x-2*size,y-2*size,size,0,pi*2);c.fill()
+ }
+ return {light,puff,splash,muzzle,shot}
+}
+
 // The port fills the stage. The trader approaches from the center channel,
  // then sinks through a moving waterline. All cues use the same clock.
 async function cinema(sink,prize,total=prize,raid){
@@ -2123,51 +2205,11 @@ async function cinema(sink,prize,total=prize,raid){
    shells[i].y=(top+bh*y/810-oy)/unit
   })
  }
- const spray=many(70,()=>[Math.random()*pi,Math.random()*190+40,Math.random()*.23])
+ const {light,puff,splash,muzzle,shot}=cannonArt(c)
  const rain=many(145,i=>({x:Math.random()*1440,y:Math.random()*1000,r:13+Math.random()*30,phase:i*1.43,v:420+Math.random()*530}))
  const shipX=t=>695+135*ease((t-.5)/2.95)
  const water=t=>554+68*ease((t-.5)/2.55)+4*sin(4*t)
  let start,frame,finished=false,impact=false,unlocked=false,coins=0
- const lights=new Map()
- function light(x,y,r,color){
-  if(r<1)return
-  if(!lights.has(color)){
-   const spot=document.createElement('canvas')
-   spot.width=spot.height=128
-   const g=spot.getContext('2d'),fill=g.createRadialGradient(64,64,0,64,64,64)
-   fill.addColorStop(0,color);fill.addColorStop(1,'transparent')
-   g.fillStyle=fill;g.fillRect(0,0,128,128)
-   lights.set(color,spot)
-  }
-  c.drawImage(lights.get(color),x-r,y-r,2*r,2*r)
- }
- function puff(x,y,u,k){
- if(u<0||u>2)return
- c.save()
- c.globalCompositeOperation='lighter'
- light(x,y,155*Math.exp(-u*9),'#ff8a15')
- light(x,y,75*Math.exp(-u*14),'#ffffdf')
- c.globalCompositeOperation='source-over'
- for(let j=0;j<13;j++){
- c.globalAlpha=(1-u/2)*.46
- light(x+(k+j%4)*u*13+sin(j*13)*u*80,y-u*(55+j*7)+cos(j)*14,16+u*(38+j*3),j%2?'#d2c6b4':'#454249')
- }
- c.restore()
- }
- function splash(x,y,u,fire){
- if(u<0||u>1.6)return
- c.save();c.globalCompositeOperation='lighter'
- for(let [a,v,d] of spray){
- let z=u-d;if(z<=0||z>1.12)continue
- let py=y-sin(a)*v*z*2.3+340*z*z
- if(py>y+5)continue
- c.globalAlpha=1-z/1.12
- let px=x+cos(a)*v*z
- light(px,py,fire?10:6,fire?'#ff8312':'#a7e3ff')
- c.fillStyle=fire?'#ffdf69':'#d7fcff';c.fillRect(px,py,2,5)
- }
- c.restore()
- }
  function harbor(){
   c.resetTransform()
   c.clearRect(0,0,c.canvas.width,c.canvas.height)
@@ -2207,19 +2249,11 @@ async function cinema(sink,prize,total=prize,raid){
   s.fired=true
   if(u<.32)play('boom',.74,[.91,1.03,.82][i],0,-.62+i*.09)
  }
- if(u<.18){
-  c.save();c.globalCompositeOperation='lighter'
-  c.translate(s.x,s.y);c.rotate(-.35)
-  c.globalAlpha=(1-u/.18)**2
-  c.scale(2.6,.68)
-  light(32,0,54,'#ff7b10');light(17,0,33,'#fff7a4')
-  c.restore()
- }
- puff(s.x,s.y,u,3)
+ muzzle(s.x,s.y,u,-.35)
  let f=u/.54,tx=shipX(s.t+.54)+[0,70,-54][i],ty=water(s.t+.54)-[54,76,38][i]
  if(f<=1){
  const x=s.x+(tx-s.x)*f,y=s.y+(ty-s.y)*f-85*sin(f*pi)
- light(x,y,15,'#ff8c2299');c.fillStyle='#0b0d11';c.beginPath();c.arc(x,y,5,0,pi*2);c.fill()
+ shot(x,y)
  }else{
  if(!s.hit){
   s.hit=true
@@ -2459,6 +2493,7 @@ async function cinema(sink,prize,total=prize,raid){
  if(!sink)treasure(t)
  if(win>=0){
  if($('reveal').hidden){
+ $('counter').textContent=gold(0)
  $('reveal').hidden=false;$('reveal').className='reveal'
  // A large merchant win gets its cannon on the reels with the powder salute.
  const cue=sink&&total>=500*S.bet?play('shipBell',.45):fanfare(total/(100*S.bet))
@@ -2510,7 +2545,7 @@ const vessels=[
  {name:'Ghost Brig',rect:[0,607,604,590],draft:520,bow:99,stern:314},
  {name:'Lionheart',rect:[605,584,649,618],draft:550,bow:79,stern:346}
 ]
-const seaLevel=.83
+const seaLevel=.83,sinkTime=1580
 function drawVessel(ship,type,side,motion){
  const {rect,draft,bow,stern}=vessels[type]
  const ctx=ship.lastChild.getContext('2d')
@@ -2522,15 +2557,22 @@ function drawVessel(ship,type,side,motion){
  const shade=ctx.createRadialGradient(0,0,0,0,0,173)
  shade.addColorStop(0,'#020a12ec');shade.addColorStop(.68,'#03111ab5');shade.addColorStop(1,'#01172500')
  let last=-100,lilac,swell
+ ship.submerge=()=>{
+  ship.classList.add('sinking')
+  ship.sinking=performance.now()
+  // A still ship has no ongoing draw loop. Wake it for the descent alone.
+  if(!motion)requestAnimationFrame(draw)
+ }
  function draw(now){
   if(!ship.isConnected||ship.hidden)return
   if(now-last<14){requestAnimationFrame(draw);return}
   last=now
   const t=motion?now*.001+phase:0
-  const sink=ship.sinking?Math.min(1,(now-ship.sinking)/970):0
-  const recoil=ship.impact?Math.max(0,1-(now-ship.impact)/460):0
-  const roll=.014*sin(t*2.8)+(side?1:-1)*.053*recoil-.52*sink
-  const y=sea+4*sin(t*3.3)+8*recoil+394*sink*sink
+  const sink=ship.sinking?Math.min(1,Math.max(0,(now-ship.sinking)/sinkTime)):0
+  const recoil=motion&&ship.impact?Math.max(0,1-(now-ship.impact)/460):0
+  // Let the bow go under first. The mast stays visible until the last swell.
+  const roll=.014*sin(t*2.8)+(side?1:-1)*.053*recoil-(motion?.76:.29)*sink
+  const y=sea+4*sin(t*3.3)+8*recoil+410*sink*(.23+.77*sink)
   const wave=x=>sea+2.9*sin(x*.071+t*3.4)+1.7*sin(x*.13-t*2.8)
   // Rock and sink the timber independently of the waves in front.
   paint.clearRect(0,0,400,400)
@@ -2574,13 +2616,84 @@ function drawVessel(ship,type,side,motion){
    ctx.fillRect(x,foam+6+(4+16*crest)*sin(x*3+t*4),4+2*sin(x*.62),1.3)
   }
   ctx.globalAlpha=1
-  if(motion&&sink<1)requestAnimationFrame(draw)
+  if(sink){
+   ctx.lineWidth=2
+   for(let i=0;i<4;i++){
+    const age=(sink+i*.25)%1
+    ctx.strokeStyle=i%2?'#87dada':'#e4ffff'
+    ctx.globalAlpha=.84*(1-age)*Math.sin(sink*Math.PI)
+    ctx.beginPath();ctx.ellipse(200,sea+4,40+155*age,3+23*age,0,0,2*Math.PI);ctx.stroke()
+   }
+   ctx.globalAlpha=1
+  }
+  if(sink===1)ship.hidden=true
+  else if(motion||ship.sinking)requestAnimationFrame(draw)
  }
  requestAnimationFrame(draw)
 }
 
 
 const factorText=n=>Number((n/100).toFixed(2)).toLocaleString('en-US')+'×'
+// Draw both broadsides and the return shot on the same clock and canvas.
+function battleGuns(stage,motion){
+ const canvas=document.createElement('canvas')
+ canvas.className='effects cannonFire'
+ canvas.setAttribute('aria-hidden','true');stage.append(canvas)
+ const c=canvas.getContext('2d'),art=cannonArt(c,motion?60:16)
+ let width,height,scale,frame=0,active=[]
+ function paint(now){
+  frame=0
+  if(!canvas.isConnected){active.forEach(clip=>clip.done());return}
+  if(width!==innerWidth||height!==innerHeight){
+   width=innerWidth;height=innerHeight
+   const density=Math.min(devicePixelRatio,1.5,1350/Math.max(width,height))
+   canvas.width=width*density;canvas.height=height*density
+   c.setTransform(density,0,0,density,0,0)
+   scale=Math.min(1.1,Math.max(.46,Math.min(width,height)/760))
+  }
+  c.clearRect(0,0,width,height)
+  active=active.filter(clip=>{
+   const ms=now-clip.start
+   if(ms<0)return true
+   if(ms>=clip.duration){clip.done();return false}
+   c.save();clip.draw(ms/1000,ms/clip.duration);c.restore()
+   return true
+  })
+  if(active.length)frame=requestAnimationFrame(paint)
+ }
+ function animate(duration,draw,delay=0){
+  return new Promise(done=>{
+   active.push({start:performance.now()+delay,duration,draw,done})
+   if(!frame)frame=requestAnimationFrame(paint)
+  })
+ }
+ function cloud(point,size,draw,delay){
+  animate(motion?1750:920,t=>{
+   const k=scale*size
+   c.translate(...point);c.scale(k,k)
+   c.globalAlpha=motion?1:.52
+   draw(t)
+  },delay)
+ }
+ function impact(point,water=false,delay=0){
+  cloud(point,water?.88:.76,t=>{
+   if(!water)art.puff(0,0,t,1)
+   art.splash(0,0,t,!water)
+  },delay)
+ }
+ function shell([x,y],[u,v],enemy){
+  const rise=Math.hypot(u-x,v-y)*(enemy?.2:.14)
+  const angle=Math.atan2(v-y-rise*Math.PI,u-x)
+  cloud([x,y],enemy?.6:1,t=>art.muzzle(0,0,t,angle))
+  play('boom',enemy?.43:.69,enemy?.81:.91+Math.random()*.15,0,x/innerWidth-.5)
+  return animate(enemy?595:540,(_,f)=>{
+   const size=(enemy?.78+f:1.8-f)*Math.sqrt(scale)
+   art.shot(x+(u-x)*f,y+(v-y)*f-rise*Math.sin(f*Math.PI),size)
+  })
+ }
+ return {shell,impact}
+}
+
 // A volley is the smallest saved unit. Replaying an interrupted volley uses
 // the same two targets, rewards and return shot. Credit only after the chest.
 async function navalBattle(r,stake,base=150){
@@ -2602,19 +2715,36 @@ async function navalBattle(r,stake,base=150){
  </div>`)
  const stage=$('raid'),guns=[...stage.querySelectorAll('.gun')],crew=stage.querySelectorAll('.loader'),orders=$('orders')
  const footer=stage.querySelector('.battery span'),effects=effectLayer(stage)
+ const cannon=battleGuns(stage,motion)
  const targets=[...$('targets').children]
  if(!r.port){
   const coast=$('harbor').cloneNode()
   coast.removeAttribute('id')
   stage.firstElementChild.append(coast)
  }
+ let shownHaul=tally.haul*stake,goal=shownHaul,haulFrame=0
+ const amount=$('spoils').lastChild
+ amount.textContent=gold(shownHaul)
  function status(){
   const hp=hullStrength-tally.damage
   $('hull').lastChild.innerHTML=hp+' / '+hullStrength+'<i style="--hp:'+hp*100/hullStrength+'%"></i>'
   $('hull').classList.toggle('critical',hp<=1)
   $('round').textContent=tally.sunk
   $('spoils').firstChild.textContent='Haul · '+factorText(tally.haul*stake/S.bet)
-  $('spoils').lastChild.textContent=gold(tally.haul*stake)
+  const target=tally.haul*stake
+  if(target===goal)return
+  goal=target
+  // A second sinking may arrive while the first multiplier is counting up.
+  cancelAnimationFrame(haulFrame)
+  const from=shownHaul,start=performance.now()
+  function update(now){
+   if(!stage.isConnected)return
+   const t=Math.max(0,Math.min(1,(now-start)/620))
+   shownHaul=from+Math.round((target-from)*t*(2-t))
+   amount.textContent=gold(shownHaul)
+   if(t<1)haulFrame=requestAnimationFrame(update)
+  }
+  haulFrame=requestAnimationFrame(update)
  }
  function center(el){
   const b=el.getBoundingClientRect()
@@ -2646,19 +2776,6 @@ async function navalBattle(r,stake,base=150){
    {transform:'none',opacity:1}
   ],{duration:900,easing:'cubic-bezier(.15,.6,.32,1)'})
  }
- async function shell([x,y],[u,v],enemy){
-  const ball=document.createElement('i')
-  ball.className='shot';stage.append(ball)
-  effects([x,y],'gun','#ffa737',Math.atan2(v-y,u-x))
-  play('boom',enemy?.37:.54,enemy?.81:1.03,0,x/innerWidth-.5)
-  const arc=Math.hypot(u-x,v-y)*(enemy?.2:.055)
-  if(motion)await ball.animate(many(15,j=>{
-   const t=j/14
-   return {transform:'translate('+(x+(u-x)*t)+'px,'+(y+(v-y)*t-arc*4*t*(1-t))+'px) scale('+(enemy?.43+t:1.36-t*.85)+')'}
-  }),enemy?560:335).finished
-  else{ball.hidden=true;await wait(enemy?560:335)}
-  ball.remove()
- }
  async function fire(ship,i){
   const gun=guns[i],el=targets[i],loader=crew[i]
   if(i)await wait(215)
@@ -2673,20 +2790,21 @@ async function navalBattle(r,stake,base=150){
   aim(i)
   const muzzle=center(gun.firstChild)
   if(motion)gun.animate([{transform:'none'},{transform:'translateY(10%)',offset:.15},{transform:'none'}],430)
-  await shell(muzzle,aimPoint(i),false)
   const hit=aimPoint(i)
+  await cannon.shell(muzzle,hit,false)
+  cannon.impact(hit)
   effects(hit,'impact')
   el.impact=performance.now()
   play('stop',.6,.74,0,i?.42:-.42)
+  play('creak',.26,.82,.045,i?.32:-.32)
   el.classList.remove('targeted')
   const left=ship.hp-1
   if(!left){
    tally.haul=afterSink(tally.haul,ship)
    tally.sunk++
    sink(el,ship)
-   if(!motion)el.hidden=true
    status()
-   if(motion)$('spoils').lastChild.animate([{scale:1.18,color:'#fff'},{scale:1}],370)
+   if(motion)amount.animate([{scale:1.18,color:'#fff'},{scale:1}],370)
   }else{
    el.firstChild.lastChild.style.setProperty('--hp',left*100/(shipTiers[ship.type]+1)+'%')
    el.classList.add('damaged')
@@ -2697,7 +2815,8 @@ async function navalBattle(r,stake,base=150){
   await wait(695)
   const [x,y]=aimPoint(i)
   const point=turn.hit?[innerWidth*(i?.82:.18),innerHeight*.81]:[innerWidth*(i?.56:.44),innerHeight*.57]
-  await shell([x,y],point,true)
+  await cannon.shell([x,y],point,true)
+  cannon.impact(point,!turn.hit)
   if(turn.hit){
    tally.damage++;status()
    effects(point,'impact');creak();play('stop',.53,.59)
@@ -2707,7 +2826,6 @@ async function navalBattle(r,stake,base=150){
    }
    orders.textContent=tally.damage===hullStrength?'Hull breached! Retreat!':tally.damage===2?'Hull hit! One hit left!':'Hull hit! Two hits left'
   }else{
-   effects(point,'spray','#bce8fa',-Math.PI/2)
    play('creak',.24,.82)
    orders.textContent='Their shot fell short!'
   }
@@ -2715,13 +2833,15 @@ async function navalBattle(r,stake,base=150){
  function sink(el,ship){
   el.classList.remove('damaged')
   el.firstChild.hidden=true;el.querySelector('.sight').hidden=true
-  el.sinking=performance.now()
+  el.submerge()
+  const hull=el.getBoundingClientRect(),x=hull.left+hull.width/2
+  const y=hull.top+hull.height*seaLevel
+  cannon.impact([x-hull.width*.2,y],true,360)
+  cannon.impact([x+hull.width*.16,y],true,770)
   if(motion){
-   const hull=el.getBoundingClientRect(),x=hull.left+hull.width/2
-   const y=hull.top+hull.height*seaLevel
    if(el.classList.contains('ship2')){
-    effects([x-hull.width*.23,y-hull.height*.15],'impact','#ffb14b',-2,130)
-    effects([x+hull.width*.23,y-hull.height*.1],'impact','#ffb14b',-1,300)
+    cannon.impact([x-hull.width*.23,y-hull.height*.12],false,130)
+    cannon.impact([x+hull.width*.23,y-hull.height*.15],false,300)
     play('boom',.41,.71,.27,.35)
    }
    // Spray rises from the waterline. Carry that ship's bounty to the logbook.
@@ -2744,7 +2864,6 @@ async function navalBattle(r,stake,base=150){
     {opacity:0,transform:'translate('+(log.left+log.width*.5-x)+'px,'+(log.top+log.height*.5-y)+'px) scale(.36)'}],
     {duration:1080,easing:'ease-in-out'}).onfinish=()=>tag.remove()
   }
-  if(motion)el.animate([{opacity:1},{opacity:1,offset:.82},{opacity:0}],{duration:1040,fill:'forwards'})
   creak();coinSound()
  }
 
@@ -2776,7 +2895,8 @@ async function navalBattle(r,stake,base=150){
    orders.textContent='Broadside!'
    await Promise.all([fire(turn.ships[0],0),fire(turn.ships[1],1),returnFire(turn)])
    r.step++;r.sunk=tally.sunk;save()
-   await wait(970)
+   // Let the last mast pass under the waterline before replacing a target.
+   await wait(Math.max(880,...targets.map(el=>el.sinking?el.sinking+sinkTime+130-performance.now():0)))
   }
   orders.textContent='Retreat · '+factorText(tally.haul*stake/S.bet)+' secured'
   footer.textContent='Returning to '+ports[r.port].name
@@ -2785,12 +2905,13 @@ async function navalBattle(r,stake,base=150){
   if(motion)await stage.animate([{opacity:1},{opacity:0}],410).finished
   r.done=true;save()
  }finally{
+  cancelAnimationFrame(haulFrame)
   window.removeEventListener('resize',align)
   hide()
  }
 }
 
-async function turnHelm(dest){
+async function turnHelm(destination){
  const here=S.port
  show(`<div class="helm"><h2>Set a course</h2>
  <div class="helmFrame"><div class="pawl"></div><div id="wheel">
@@ -2805,32 +2926,47 @@ async function turnHelm(dest){
  $('landing').textContent='Spinning the helm…'
  creak()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- // A quick shove at launch, then a long glide to the chosen bearing.
- const turns=(here-dest+4)%4+(reduced?0:fastMode?20:36)
- const duration=reduced?720:fastMode?2350:3860
- const angle=t=>bearing+90*turns*(1-(1-t)**3.05)
- const frames=many(121,i=>({transform:'rotate('+angle(i/120)+'deg)',offset:i*.95/120}))
- frames.push({transform:'rotate('+(angle(1)+1.8)+'deg)',offset:.97},{transform:'rotate('+angle(1)+'deg)',offset:1})
- const turn=wheel.animate(frames,{duration,fill:'forwards'})
+ const fast=fastMode,lap=reduced?1450:fast?680:900
  let last=0,lastTick=-100
- function tick(){
-  if(turn.playState==='finished'||!wheel.isConnected)return
-  const t=Math.min(1,(turn.currentTime||0)/(duration*.95)),degrees=angle(t)
-  const tooth=Math.round((degrees-bearing)/30)
-  if(tooth!==last&&turn.currentTime-lastTick>=55){
-   lastTick=turn.currentTime
-   last=tooth;play('tick',.24+.15*t,1.2-.37*t)
-   if(!reduced)pawl.animate([{rotate:'-15deg'},{rotate:'0deg'}],50+t*60)
+ async function rotate(ms,angle,settle=false){
+  // Explicit bearings keep browsers from taking the shortest route across 0°.
+  const glide=settle?.95:1
+  const frames=many(81,i=>({transform:'rotate('+angle(i/80)+'deg)',offset:i*glide/80}))
+  if(settle)frames.push({transform:'rotate('+(angle(1)+1.8)+'deg)',offset:.97},
+                        {transform:'rotate('+angle(1)+'deg)',offset:1})
+  const turn=wheel.animate(frames,{duration:ms/glide,fill:'forwards'})
+  function tick(now){
+   if(turn.playState==='finished'||!wheel.isConnected)return
+   const t=Math.min(1,(turn.currentTime||0)/ms)
+   const tooth=Math.round((angle(t)-bearing)/30)
+   if(tooth!==last&&now-lastTick>=55){
+    lastTick=now;last=tooth
+    const slow=settle?t:0
+    play('tick',.24+.15*slow,1.2-.37*slow)
+    if(!reduced)pawl.animate([{rotate:'-15deg'},{rotate:'0deg'}],50+slow*60)
+   }
+   requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
+  await turn.finished
  }
- requestAnimationFrame(tick)
- await turn.finished
+ // The first lap is independent of the map, even in Fast or reduced motion.
+ const push=reduced?0:.35
+ await new Promise(requestAnimationFrame)
+ await rotate(lap,t=>bearing+360*t*(1-push+push*t))
+ const dest=typeof destination==='function'?destination():destination
+ const distance=90*((here-dest+4)%4)+360*(reduced?0:fast?2:4)
+ if(distance){
+  // Match the opening speed, then ease to a complete stop under the pointer.
+  const ms=reduced?lap*distance/180:fast?1500:2650
+  const speed=360*(1+push)/lap
+  await rotate(ms,t=>bearing+360+distance*t*t*(3-2*t)+speed*ms*t*(1-t)**2,!reduced)
+ }
  wheel.children[dest].classList.add('landed')
  effectLayer(panel.querySelector('.helm'))(wheel.children[dest].firstChild,'spark')
  label(dest)
  play('stop',.52,.82);ding()
- await wait(fastMode?480:810);hide()
+ await wait(fast?480:810);hide()
 }
 
 
@@ -2941,7 +3077,11 @@ function portRules(){
 }
 async function sail(e){
  if(!e.arrived){
-  await turnHelm(e.dest)
+  await turnHelm(()=>{
+   const dest=chooseIsland(e)
+   save()
+   return dest
+  })
   await passage(e.dest)
   e.arrived=true
  }
@@ -2951,7 +3091,7 @@ async function sail(e){
 }
 $('sail').onclick=()=>{if(!busy&&ready&&overlay.hidden)ask('<h2>'+ports[S.port].name+'</h2><p>'+tripRules+'</p>',['Back to reels'])}
 const demos=[
- ['Helm + shore bonus',()=>({type:'wheel',dest:1+random(3),w:wheel()})],
+ ['Helm + shore bonus',helmTrip],
  ['Naval battle',()=>({type:'island',m:1,a:island(undefined,S.port)})],
  ['Merchant sinking',()=>({type:'merchantDemo'})],
  [()=>S.port?'10,000× chest':'5,000× chest',()=>({type:'island',m:1,a:{value:500000}})],
@@ -3005,6 +3145,7 @@ async function preview(i,dest){
  try{
   busy=true;hud()
   if(dest){
+   await turnHelm(dest)
    await passage(dest)
    S.queue.push(...islandSpin(dest))
   }else{
