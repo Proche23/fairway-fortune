@@ -191,7 +191,8 @@ body{--unit:1.47vw}
 #recap div{font-size:15px}
 #done{font-size:19px}
 }
-.wideView{position:absolute;inset:0}
+.wideView{position:absolute;inset:0;transform-origin:86.46% 74%}
+.aceLayer{position:absolute;inset:0;pointer-events:none}
 @media(max-aspect-ratio:1/1){.wideView{inset:22% 0}.wideView canvas{top:0;height:100%}}
 .reel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#39220756,transparent 18%,#fff2 45%,transparent 75%,#39220763)}
 nav{display:flex;justify-content:center;gap:1em;margin-top:1.4em;width:100%}
@@ -294,7 +295,7 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 .cupBall{position:absolute;width:5.5%;aspect-ratio:1;transform-origin:50% 100%;left:9%;top:84%;transform:translate(-50%,-100%)}
 .cupBall svg{width:100%;height:100%;display:block}
 @media(max-width:600px){.cupBall{width:9%}.cupRim{min-width:4.8%}}
-.cupRim{position:absolute;left:86.46%;top:74%;translate:-50% -50%;width:3.1%;height:1.65%;border-radius:50%;background:#11291c;box-shadow:0 2px #c4ee78,inset 0 2px #06180f}
+.cupRim{position:absolute;left:86.46%;top:74%;translate:-50% -50%;width:3.1%;height:1.65%;border-radius:50%;background:linear-gradient(#06180f 24%,#182e1a 66%,#354922);box-shadow:0 1px 0 #aadc59,0 2px 1px #51772d,inset 0 -1px #48622b}
 #grid{gap:.29em;background:#163d32}
 .reel{background:linear-gradient(90deg,#f0e8d3,#fffef8 11%,#fffef8 89%,#f0e8d3);box-shadow:inset 0 0 .8em #40270d20}
 .reel:after{background:linear-gradient(#36230540,transparent 13% 87%,#34200342)}
@@ -971,9 +972,86 @@ async function fairway(host,delta,duration){
  }
  sample('ball',0,.16,.85+Math.random()*.48)
 }
-async function aceDrop(){
+// Deal every shot once per set, without repeating at the boundary.
+const aceShots=['plop','tree','pin','roll','orbit']
+let aceBag=[],lastAce
+function nextAce(){
+ if(!aceBag.length)aceBag=aceShots.slice()
+ lastAce=pick(aceBag.filter(shot=>shot!==lastAce))
+ aceBag.splice(aceBag.indexOf(lastAce),1)
+ return lastAce
+}
+function aceFlight(shot,startY){
+ const frames=[],sounds=[]
+ let ms=0,x=-10,y=startY,size=2.2,turn=0
+ const point=()=>frames.push({ms,x,y,size,turn})
+ point()
+ function arc(duration,endX,endY,height,scale=.4,brake=0){
+ const steps=Math.ceil(duration/15)
+ const dx=endX-x,dy=endY-y,ds=scale-size
+ const first=frames.at(-1)
+ for(let i=1;i<=steps;i++){
+ const t=i/steps,u=t+brake*t*(1-t)
+ x=first.x+dx*u
+ y=first.y+dy*t-height*4*t*(1-t)
+ ms=first.ms+duration*t
+ size=first.size+ds*t
+ turn=first.turn+dx*u*(height?16:48)
+ point()
+ }
+ }
+ const impact=(id,gain,pitch)=>sounds.push([id,ms/1000,gain,pitch,x/50-1])
+ switch(shot){
+ case 'plop':
+ arc(695,77,32,12,.57)
+ arc(318,86.46,74,4)
+ break
+ case 'tree':
+ arc(758,93.25,49,9,.48)
+ impact('bark',.45,1.02);impact('twig',.24,1.28)
+ arc(525,88.8,74,9)
+ impact('ball',.22,1.48)
+ arc(265,86.46,74,6)
+ break
+ case 'pin':
+ arc(760,85.1,48,12,.46)
+ impact('ping',.29,1.04)
+ arc(420,84,74,4)
+ impact('ball',.18,1.4)
+ arc(270,85.45,74,5)
+ impact('ball',.09,1.8)
+ arc(200,86.46,74,0,.4,.22)
+ break
+ case 'roll':
+ arc(496,49,74,8)
+ impact('ball',.22,1.48)
+ arc(420,66,74,20)
+ impact('ball',.14,1.68)
+ arc(281,74,74,7)
+ impact('ball',.08,1.9)
+ arc(1390,86.46,74,0,.4,.82)
+ break
+ case 'orbit':
+ arc(610,70,74,11)
+ impact('ball',.21,1.53)
+ arc(436,84.6,74,12)
+ impact('ball',.14,1.78)
+ const start=ms
+ for(let i=1;i<=80;i++){
+ const t=i/80,a=2*Math.PI*t,r=1.86-.59*t
+ ms=start+780*t
+ x=86.46-r*Math.cos(a);y=74+1.04*Math.sin(a)
+ turn+=5;point()
+ }
+ arc(165,86.46,74,0)
+ break
+ }
+ return {frames,sounds,duration:ms}
+}
+async function aceDrop(shot=nextAce()){
  const scene=document.createElement('dialog')
  scene.className='cutaway aceScene'
+ scene.dataset.shot=shot
  scene.setAttribute('aria-label','Hole in one')
  scene.oncancel=e=>e.preventDefault()
  scene.innerHTML='<div class="wideView"></div>'
@@ -981,65 +1059,57 @@ async function aceDrop(){
  scene.showModal()
  const view=scene.firstChild
  courseView(view)
+ const course=document.querySelector('body>canvas')
+ const backdrop=view.firstChild
+ backdrop.width=course.width;backdrop.height=course.height
+ backdrop.getContext('2d').drawImage(course,0,0)
  const ball=document.createElement('div')
  ball.className='cupBall'
  ball.innerHTML=icon(9)
  ball.firstChild.setAttribute('viewBox','24 9 72 72')
  ball.querySelector('use').setAttribute('width','120')
  ball.querySelector('use').setAttribute('height','120')
+ // The mask stays fixed on the green. The lower half of the ellipse
+ // shares its exact size with the opening, including on narrow screens.
  const rim=document.createElement('div')
  rim.className='cupRim'
- view.append(rim,ball)
- // The cup is at (1660,799) on the 1920 × 1080 course.
+ const layer=document.createElement('div')
+ layer.className='aceLayer'
  const shadow=document.createElement('span')
  shadow.className='greenShadow'
- view.insertBefore(shadow,rim)
- const frame=(left,top,scale,offset)=>({
- left:left+'%',top:top+'%',transform:'translate(-50%,-100%) scale('+scale+')',offset
- })
+ view.append(shadow,rim,layer)
+ layer.append(ball)
+ const radius=rim.offsetWidth/2/view.clientWidth
+ const edge=rim.getBoundingClientRect().height/2/view.getBoundingClientRect().height
+ const cx=.8646,cy=.74
+ layer.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute"><defs>
+ <clipPath id="grassLip" clipPathUnits="objectBoundingBox">
+ <path d="M0 0H1V${cy}H${cx+radius}A${radius} ${edge} 0 0 1 ${cx-radius} ${cy}H0Z"/>
+ </clipPath></defs></svg>`)
+ const pose=(x,y,s,offset)=>({left:x+'%',top:y+'%',transform:'translate(-50%,-100%) scale('+s+')',offset})
  if(!state.still){
- const duration=2110,frames=[],shade=[],turns=[]
  const startY=-100*view.getBoundingClientRect().top/view.clientHeight
- function point(ms,x,y,size){
- const t=ms/duration
- frames.push(frame(x,y,size,t))
- shade.push({left:x+'%',opacity:Math.max(0,.48-(74-y)*.026),offset:t})
- turns.push({transform:'rotate('+x*46+'deg)',offset:t})
- }
- for(let j=0;j<=36;j++){
- const t=j/36
- point(450*t,-9+59*t,startY+(74-startY)*(.63*t+.37*t*t),2.25-1.85*t)
- }
- // Two decreasing arcs followed by a decelerating roll to the lip.
- for(const [start,ms,x,dx,height] of [[450,440,50,17,22],[890,265,67,8,8]]){
- for(let j=1;j<=22;j++){
- const t=j/22
- point(start+ms*t,x+dx*t,74-height*4*t*(1-t),.4)
- }
- }
- for(let j=1;j<=46;j++){
- const t=j/46
- point(1155+955*t,75+11.46*(1.58*t-.58*t*t),74,.4)
- }
+ const {duration,frames,sounds}=aceFlight(shot,startY)
  const timing={duration,fill:'forwards'}
- ball.firstChild.animate(turns,timing)
- shadow.animate(shade,timing)
+ ball.firstChild.animate(frames.map(f=>({transform:'rotate('+f.turn+'deg)',offset:f.ms/duration})),timing)
+ shadow.animate(frames.map(f=>({left:f.x+'%',top:Math.max(74,f.y)+'%',opacity:Math.max(0,.44-(74-f.y)*.026),offset:f.ms/duration})),timing)
+ view.animate([{transform:'scale(1)',offset:0},{transform:'scale(1)',offset:Math.max(.37,1-820/duration)},{transform:'scale(2.15)'}],{...timing,easing:'linear'})
  sample('rustle',0,.22,1.65,-.75,560)
  sample('slash',.13,.14,1.42,-.35,640)
- sample('ball',.44,.22,1.48,0,430)
- sample('ball',.88,.14,1.68,.3,430)
- sample('ball',1.145,.075,1.9,.4,430)
- await ball.animate(frames,timing).finished
+ for(const sound of sounds)sample(...sound)
+ if(shot==='orbit')note(475,1.05,.72,.042,1120)
+ await ball.animate(frames.map(f=>pose(f.x,f.y,f.size,f.ms/duration)),timing).finished
  }else{
- const {left,top,transform}=frame(86.46,74,.4,1)
+ const {left,top,transform}=pose(86.46,74,.4,1)
  Object.assign(ball.style,{left,top,transform})
  await sleep(250)
  }
  shadow.remove()
+ layer.style.clipPath='url(#grassLip)'
  cup()
- await ball.animate([{clipPath:'inset(0 0 0% 0)',translate:'0 0'},
- {clipPath:'inset(0 0 100% 0)',translate:'0 40%'}],{duration:160,easing:'ease-in',fill:'forwards'}).finished
- await sleep(380)
+ await ball.animate([{translate:'0 0'},{translate:'0 82%'}],{duration:shot==='plop'?125:195,easing:shot==='plop'?'linear':'ease-in',fill:'forwards'}).finished
+ ball.remove()
+ await sleep(240)
  sample('cheer',0,.33,1.03)
  applause()
  const caption=document.createElement('strong')
