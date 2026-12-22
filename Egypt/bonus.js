@@ -31,7 +31,7 @@ function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4),stopAt,focus=fa
  return {frames,duration,brake,kind}
 }
 function reelPlan(r,old,bonus){
- const open=[0,1,2,3,4].filter(x=>!r.columns.some(c=>c.x===x&&c.left<3))
+ const open=[0,1,2,3,4].filter(x=>!r.columns.some(c=>c.x===x&&!r.arrivals.includes(c)))
  const lateBonus=bonus&&Temple.rows(old).length>=2
  let seen=0,end=0
  return open.map((x,index)=>{
@@ -64,15 +64,28 @@ function rowTravel(plan,lead){
  }
  return {frames:poses,duration:total}
 }
-function updateGuardians(retained,lead){
+function guardianLabel(left){
+ return 'WILD · '+left+(left===1?' turn':' turns')
+}
+function updateGuardians(retained,lead,reset){
  const exits=[]
  for(const pillar of Array.from($('columns').children)){
    const col=retained.find(c=>c.x===Number(pillar.dataset.x))
    if(col){
-     pillar.querySelector('b').textContent='WILD · '+col.left+(col.left===1?' turn':' turns')
+     if(!reset)pillar.querySelector('b').textContent=guardianLabel(col.left)
    }else{
-     const out=pillar.animate([{transform:'none'},{transform:'translateY(101%)'}],
-       {duration:lead,easing:'cubic-bezier(.42,0,.68,.50)',fill:'forwards'})
+     pillar.classList.add('departing')
+     const queen=pillar.classList.contains('queen')
+     if(motion()){
+       sparks(pillar,22)
+       note(queen?780:220,0,.42,.075,'triangle',queen?294:55)
+     }
+     const out=pillar.animate(motion()?[
+       {transform:'none',opacity:1},
+       {transform:'translateY(4%) scale(.97)',opacity:1,offset:.32},
+       {transform:'translateY(101%) scale(.86)',opacity:0}
+     ]:[{opacity:1},{opacity:0}],
+       {duration:motion()?lead+210:120,easing:'ease-in',fill:'forwards'})
      exits.push(out.finished.then(()=>pillar.remove()))
    }
  }
@@ -104,7 +117,11 @@ function spotlight(x,indexes,plan,bonus,reel){
 }
 async function roll(r,old,bonus){
  const cells=$('board').children
- const retained=r.columns.filter(c=>c.left<3)
+ const retained=r.columns.filter(c=>!r.arrivals.includes(c))
+ // A guardian can outlast the bonus row underneath it.
+ if(!bonus)for(const {x} of retained){
+   for(let i=x;i<20;i+=5)if(old[i]===9)cells[i].outerHTML=cell(10)
+ }
 
  const factor=fast ? .38 : .66
  const lead=bonus?340:400
@@ -116,7 +133,7 @@ async function roll(r,old,bonus){
  drums.className='drums'
  drums.setAttribute('aria-hidden','true')
  $('board').append(drums)
- const guardians=updateGuardians(retained,lead*factor)
+ const guardians=updateGuardians(retained,lead*factor,r.arrivals.length)
  await Promise.all([...guardians,...reelPlan(r,old,bonus).map(async plan=>{
    const {x,steps,brake,kind,focus}=plan
    const {frames,duration:baseDuration}=rowTravel(plan,lead)
@@ -150,6 +167,18 @@ async function roll(r,old,bonus){
    reel.append(makeStrip(tape,x,width,pitch))
    drums.append(reel)
    const travel=reel.firstChild.animate(frames,{duration,fill:'both'})
+   // Follow the final four tiles through the stop and rebound as a single block.
+   const arrival=r.arrivals.find(c=>c.x===x)
+   if(arrival){
+     renderColumns([arrival],true)
+     const pillar=$('columns').lastElementChild
+     const poses=frames.map(({transform,...frame})=>{
+       const rows=parseFloat(transform.slice(11))/100+1
+       return {...frame,transform:'translateY('+(rows*pitch)+'px)'}
+     })
+     const drop=pillar.animate(poses,{duration,fill:'backwards'})
+     drop.startTime=travel.startTime=document.timeline.currentTime
+   }
    if(motion()&&focus)spotlight(x,indexes,{...plan,start:(plan.start+lead)*factor,duration},bonus,reel)
    else if(x===0)for(let j=1;j<steps+4;j++)note(1300,j*(brake+lead)*factor/(steps+4)/1000,.034,.036,'triangle',360)
    await wait((brake+lead)*factor)
@@ -196,23 +225,26 @@ function renderColumns(columns,append=false){
      '<div class="sanctum" aria-hidden="true">'+guardianSky(anubis)+
      Array.from({length:15},(_,i)=>'<div class="mote" style="left:'+((i*37)%99)+'%;animation-delay:-'+(i*.53)+'s;animation-duration:'+(2+i%5*.65)+'s"></div>').join('')+
      '</div><span>'+name+'</span><div class="portrait" role="img" aria-label="'+name+' full wild column"><div></div></div>'+
-     '<b>WILD · '+left+(left===1?' turn':' turns')+'</b></div>'
+     '<b>'+guardianLabel(left)+'</b></div>'
  }).join('')
  if(!append)$('columns').replaceChildren()
  $('columns').insertAdjacentHTML('beforeend',html)
 }
 async function expandColumns(r){
  if(!r.arrivals.length)return
- await wait(280)
- renderColumns(r.arrivals,true)
- $('status').textContent=r.arrivals.map(c=>Temple.names[c.person]).join(' + ')+' • 3 turns'
+ gust=1
+ const held=r.columns.filter(c=>!r.arrivals.includes(c))
+ $('status').textContent=held.length?'Guardian timers restored':r.arrivals.length>1?'Guardians arrive':Temple.names[r.arrivals[0].person]+' • '+r.arrivals[0].left+' turns'
+ for(const c of held){
+   const label=$('columns').querySelector('[data-x="'+c.x+'"] b')
+   label.textContent=guardianLabel(c.left)
+   if(motion())label.animate([{background:'#076855',color:'#fff799'},{background:'#090815d9',color:'#70ffe0'}],{duration:800})
+ }
  for(const c of r.arrivals){
    const pillar=$('columns').querySelector('[data-x="'+c.x+'"]')
-   if(motion())pillar.animate([
-     {transform:'translateY('+(c.offset?25:-25)+'%)',opacity:.15},
-     {transform:'translateY('+(c.offset?-2:2)+'%)',opacity:1,offset:.82},
-     {transform:'none'}
-   ],{duration:630,easing:'ease-out'})
+   if(motion())pillar.querySelector('.sanctum').animate([
+     {filter:'brightness(2.2)'},{filter:'brightness(1)'}
+   ],{duration:650,easing:'ease-out'})
    sparks(pillar,26)
  }
  note(140,0,.64,.19,'triangle',590)
@@ -244,12 +276,14 @@ async function awaken(spins){
    if(i===4){note(150,0,.6,.14,'triangle',1000);sparks(scene,48)}
    if(i===5){
      scene.classList.add('stare')
+     document.body.classList.add('eclipsed')
      drum(0);drum(.16);note(98,0,1.3,.4,'triangle',37)
      for(let k=0;k<6;k++)bell(k+3,k*.07)
      sparks(scene,100)
    }
    await wait([540,290,260,500,400,1330][i])
  }
+ if(motion())await scene.animate([{opacity:1},{opacity:0,transform:'scale(1.13)',transformOrigin:'center bottom'}],{duration:580,easing:'ease-in'}).finished
  scene.hidden=true
  scene.classList.remove('stare')
  frames.forEach(frame=>{frame.style.opacity=0;frame.getAnimations().forEach(a=>a.cancel())})
@@ -262,7 +296,13 @@ async function collect(r){
      const tip=document.createElement('strong')
      tip.className='oneUp'
      tip.textContent='+1'
-     cells[i].append(tip)
+     const pillar=$('columns').querySelector('[data-x="'+i%5+'"]')
+     if(pillar){
+       tip.style.bottom=(78-25*Math.floor(i/5))+'%'
+       tip.innerHTML=art(8)+'+1'
+       pillar.append(tip)
+       setTimeout(()=>tip.remove(),650)
+     }else cells[i].append(tip)
    }
    bell(10)
    await wait(610)
@@ -274,7 +314,7 @@ async function collect(r){
  for(const i of r.singles)cells[i].outerHTML=cell(-1)
  for(const [j,row] of r.promoted.entries()){
    const level=r.count-r.promoted.length+j
-   $('status').textContent='Beetles lock row '+(row+1)+'  •  +'+[1,2,5,100][level]+'×'
+   $('status').textContent=level===3?'Sun Gate opens':'Beetles lock row '+(row+1)+'  •  +'+Temple.rowAwards[level]/100+'×'
    $('frame').classList.add('summon')
    gust=1
    note(85,0,.72,.3,'triangle',390)
@@ -296,6 +336,9 @@ async function collect(r){
 let lineTimer
 function clearLines(){
  clearTimeout(lineTimer)
+ $('result').disabled=true
+ $('result').onclick=null
+ $('result').removeAttribute('title')
  $('wins').replaceChildren()
 }
 function showLines(hits,bet){
@@ -311,25 +354,32 @@ function showLines(hits,bet){
      const path=points.map(p=>p.join(',')).join(' ')
      return '<g data-line="'+(line+1)+'"><polyline points="'+path+'" stroke="#221222" stroke-width="1.45"/>'+
        '<polyline points="'+path+'" stroke="'+color+'" stroke-width=".78"/>'+
-       points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.08" fill="'+color+'" stroke="#30140a" stroke-width=".32"/>').join('')+'</g>'
+       (group.length<=4?'<polyline class="runner" points="'+path+'" pathLength="100" stroke="#fffbe1" stroke-width="1.1"/>':'')+
+       points.map(([x,y],j)=>'<circle style="animation-delay:'+j*85+'ms" cx="'+x+'" cy="'+y+'" r="1.08" fill="'+color+'" stroke="#30140a" stroke-width=".32"/>').join('')+'</g>'
    }).join('')
  }
- draw(hits)
- if(hits.length===1||!motion())return
+ if(hits.length<=4)draw(hits)
+ else draw([hits[0]])
+ if(hits.length===1)return
+ const result=$('result')
+ result.disabled=false
+ result.title='Show next winning line'
  let i=0
- function next(){
-   if(i===hits.length){
+ function next(cycle=true){
+   if(i===hits.length&&hits.length<=4){
      $('result').textContent=summary
      draw(hits)
      i=0
    }else{
-     const hit=hits[i++]
+     const hit=hits[i++%hits.length]
      draw([hit])
      $('result').textContent='Line '+(hit.line+1)+'  •  '+money(hit.rate*bet)
    }
-   lineTimer=setTimeout(next,1250)
+   if(cycle)lineTimer=setTimeout(next,1800)
  }
- lineTimer=setTimeout(next,1300)
+ result.onclick=()=>{clearTimeout(lineTimer);next(false)}
+ if(hits.length>4)next(motion())
+ else if(motion())lineTimer=setTimeout(next,1800)
 }
 
 

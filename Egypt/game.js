@@ -8,9 +8,11 @@ let busy=false,automatic=false,autoTimer,remaining=0,fast=false
 const picker=$('picker')
 try{fast=localStorage.getItem('scarab.fast')==='1'}catch{}
 state.columns=[]
+const starter=state.board.slice()
+state.savedReels={}
 function save(){
- const {bet,free,total,board,music,columns}=state
- try{localStorage.setItem(key,JSON.stringify({bet,free,total,board,music,columns,rowsVersion:1}))}catch{}
+ const {bet,free,total,board,music,columns,savedReels,receipt}=state
+ try{localStorage.setItem(key,JSON.stringify({bet,free,total,board,music,columns,savedReels,receipt,rowsVersion:1}))}catch{}
 }
 function restore(){
  Bank.sync('egypt',state)
@@ -53,21 +55,23 @@ function restore(){
 }
 function art(v){
  if(v===10)return '<span class="spent">✦</span>'
- if(v===-1)return '<span class="spent" aria-label="Jade collected">☥</span>'
+ if(v===-1)return '<span class="spent collected" role="img" aria-label="Beetle collected"></span>'
  if(v===8||v===9)return '<span class="glyph jade" role="img" aria-label="'+Temple.names[v]+'"></span>'
  const x=[0,50,100][v%3],y=[0,49,100][Math.floor(v/3)]
  return '<span class="glyph" role="img" aria-label="'+Temple.names[v]+'" style="background-position:'+x+'% '+y+'%"></span>'
 }
 function hud(){
+ $('feature').disabled=busy
  $('cash').textContent=money(state.cash)
  $('bet').textContent='$'+state.bet
  $('win').textContent=money(state.total)
+ $('winLabel').textContent=state.free?'Round total':'Payout'
  $('spin').textContent=state.free?'Free spin':'Spin'
  const short=!state.free&&state.cash<state.bet*100
  if(!busy&&short)automatic=false
  $('spin').disabled=busy||automatic||short
  $('auto').disabled=!automatic&&(short||busy)
- $('auto').textContent=automatic?'■ Stop '+remaining:'↻ Auto'
+ $('auto').textContent=automatic?'■ Stop'+(remaining?' '+remaining:''):'↻ Auto'
  $('fast').setAttribute('aria-pressed',String(fast))
  $('auto').setAttribute('aria-pressed',String(automatic))
  $('halt').hidden=!automatic
@@ -82,12 +86,17 @@ function hud(){
 function heading(message,detail=''){
  const count=Temple.bugs(state.board)
  document.body.classList.toggle('swarm',!!state.free)
- $('boost').textContent=state.free?state.free+' left':'20 lines'
- $('status').textContent=message||(state.free?'Anubis awakens':'3+ beetles awaken Anubis')
- $('bugs').innerHTML=state.free?Temple.rows(state.board).length+' / 4 rows':art(8).repeat(3)
+ document.body.classList.toggle('eclipsed',!!state.free)
+ $('boost').textContent=state.free?state.free+' free':'20 lines'
+ $('status').textContent=message||(state.free?'Pair beetles in one row':'3+ beetles start free spins')
+ const rows=Temple.rows(state.board).length
+ $('bugs').style.setProperty('--progress',rows*25+'%')
+ $('bugs').classList.toggle('charged',rows===3)
+ $('bugs').innerHTML=state.free||rows===4?rows+' / 4 rows':art(8).repeat(3)
  Array.from($('bugs').children).slice(count).forEach(el=>el.classList.add('dim'))
- $('feature').textContent=state.free?'Each beetle adds 1 spin':'Full board pays +100×'
- $('result').textContent=detail||(state.free?'Pair beetles to lock a row':'Stack 3 guardians vertically')
+ $('feature').textContent='Round details'
+ $('result').textContent=detail||(state.free?(rows<3?'Next row +'+Temple.rowAwards[rows]/100+'×':'4th row → 1,000×'):'Sun Gate · 1,000×')
+ if(state.columns.length>=3)$('boost').textContent=state.free?state.free+' free · 2×':'2× lines'
 }
 function cell(v){return '<div class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
 function refresh(){
@@ -100,11 +109,17 @@ function refresh(){
  hud()
 }
 Bank.connect('egypt',state,refresh)
-state.volume=50
+try{
+ const audio=JSON.parse(localStorage.getItem('slotHub.sound'))
+ if(audio&&Number.isFinite(audio.volume)){
+   state.volume=Math.min(100,Math.max(0,audio.volume))
+   state.muted=!!audio.muted
+ }
+}catch{}
 addEventListener('storage',e=>{if(e.key===key)refresh()})
 refresh()
 async function play(){
- if(busy||panel.open||picker.open)return
+ if(busy||document.querySelector('dialog[open]'))return
  unlock()
  restore()
  const {bet,free,board}=state,bonus=free>0
@@ -117,15 +132,17 @@ async function play(){
  try{
    hud()
    clearLines()
+   for(const slot of $('board').querySelectorAll('.hit'))slot.classList.remove('hit')
    music(bonus)
    const r=Temple.spin(state)
    const cost=bonus?0:bet*100
    state.cash+=r.win-cost
    Bank.commit(state)
+   recordRound(r,bet,bonus)
    state.board=r.board
    state.columns=r.columns
    state.free=r.free
-   state.total=(bonus?state.total:0)+r.win
+   state.total=r.total
    save()
    $('cash').textContent=money(state.cash-r.win)
    $('win').textContent=money(state.total-r.win)
@@ -139,26 +156,41 @@ async function play(){
    }
    await expandColumns(r)
    if(bonus||r.trigger)await collect(r)
+   if(r.capped){
+     automatic=false
+     clearTimeout(autoTimer)
+     await spectacle('sun')
+   }else if(r.twinStarted)await spectacle('twin')
    for(const h of r.hits)for(const i of h.cells)$('board').children[i].classList.add('hit')
+   if(r.hits.length&&motion()){
+     gust=Math.max(gust,.55)
+     for(const i of new Set(r.hits.flatMap(h=>h.cells))){
+       const tile=$('board').children[i]
+       if(tile.classList.contains('locked')||r.columns.some(c=>c.x===i%5))continue
+       tile.firstElementChild?.animate([
+         {transform:'scale(1)'},{transform:'scale(1.09) rotate(3deg)',offset:.35},{transform:'scale(1)'}
+       ],{duration:520,delay:i%5*85})
+     }
+   }
    const n=r.added.length
    const lines=r.hits.length
    const gained='+'+n+' free spin'+(n===1?'':'s')
    const summary=bonus&&!r.free
    const prize=summary?state.total:r.win
    if(prize>=5*bet*100){
-     heading(r.full?'Full board!':summary?'Bonus complete':'Counting winnings…','✦')
-     await countWin(prize,bet,r.full,summary)
+     heading(r.capped?'Sun Gate · 1,000×':summary?'Bonus complete':'Counting winnings…','✦')
+     await countWin(prize,bet,r.capped,summary)
    }
    hud()
-   const detail=r.win?'Won '+money(r.win):''
-   heading(r.full?'Full board!':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
-     lines?lines+' winning line'+(lines===1?'':'s'):'',bonus&&!r.free?'Total '+money(state.total):detail)
+   const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
+   heading(r.capped?'Sun Gate · 1,000×':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
+     lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'Pair beetles in one row':'No win this spin',bonus&&!r.free?'Total '+money(state.total):detail)
 
-   showLines(r.hits,bet)
+   if(!r.capped)showLines(r.hits,bet)
    if(prize>=5*bet*100)return
    if(bonus&&!r.free){
      await celebrate('Bonus total<br>'+money(state.total),1)
-   }else if(r.win){
+   }else if(r.win&&(bonus||r.win>cost)){
      flourish(0)
      if(bonus)shower(4*n)
    }else if(!r.free)note(220,0,.2,.075,'triangle',147)
@@ -218,14 +250,24 @@ $('spin').onclick=play
 for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
  unlock()
  clearLines()
+ // Keep active guardians at the stake that earned them.
+ state.savedReels[state.bet]={board:state.board,columns:state.columns,total:state.total}
  state.bet=bets[bets.indexOf(state.bet)+delta]
+ Object.assign(state,state.savedReels[state.bet]||{columns:[],board:starter.slice(),total:0})
  save()
  bell(delta>0?4:2)
- heading()
- hud()
+ refresh()
 }
 $('rates').innerHTML='<tr><th>Symbol</th><th>3</th><th>4</th><th>5</th></tr>'+Temple.pays.map((row,i)=>'<tr><td>'+art(i)+Temple.names[i]+'</td>'+row.map(v=>'<td>'+v/100+'×</td>').join('')+'</tr>').join('')
-$('paths').innerHTML=Temple.lines.map(line=>'<svg viewBox="0 0 50 40"><polyline fill="none" stroke="#fcd26d" stroke-width="3" points="'+line.map(i=>[i%5*10+5,Math.floor(i/5)*10+5].join(',')).join(' ')+'"/></svg>').join('')
+function lineMap(line){
+ return '<svg viewBox="0 0 50 40" aria-hidden="true"><polyline fill="none" stroke="#fcd26d" stroke-width="3" points="'+line.map(i=>[i%5*10+5,Math.floor(i/5)*10+5].join(',')).join(' ')+'"/></svg>'
+}
+$('paths').innerHTML=Temple.lines.map((line,i)=>'<div>'+lineMap(line)+(i+1)+'</div>').join('')
+$('guideBeetles').innerHTML=art(8).repeat(3)
+for(const grid of panel.querySelectorAll('.sample')){
+ const row=grid.classList.contains('rowSample')
+ grid.innerHTML=Array.from({length:20},(_,i)=>'<span class="'+((row?Math.floor(i/5)===1:i%5===2)?'lit':'')+'"></span>').join('')
+}
 $('help').onclick=()=>{stopAuto();unlock();bell(4);bell(7,.08);panel.showModal()}
 panel.onclose=()=>bell(2)
 $('sound').onclick=()=>{
@@ -252,5 +294,3 @@ addEventListener('keydown',e=>{
    if(!e.repeat&&!$('spin').disabled)play()
  }
 })
-
-

@@ -1,0 +1,54 @@
+/* The whole wild is one moving reel face. Keep the crown and ears inside the nameplate. */
+.pillar .portrait{position:relative;overflow:hidden;mask-image:linear-gradient(#000 80%,transparent 100%)}
+.pillar .portrait>div{position:absolute;top:-3%;left:50%;width:250%;translate:-53% 0;filter:drop-shadow(0 2px 5px #120810)}
+.pillar.queen .portrait>div{width:288%;top:-8%;translate:-48% 0}
+.pillar.jackal{--deep:#31101b;--aura:#ff8a1b}
+.jackal .sanctum{background:radial-gradient(ellipse at 50% 44%,#fffade 4%,#ffb735 40%,#9e3608 63%,#210e23 85%)}
+.jackal .sanctum .orb{background:#4a1112;box-shadow:0 0 0 3px #ffffb5,0 0 14px 7px #ffc501}
+.jackal .bolt{stroke:#ffef90}
+.jackal .sanctum:after,.pillar .portrait:after{content:"";position:absolute;inset:0;pointer-events:none}
+.jackal .sanctum:after,.jackal .portrait:after{inset:-15% -110%;background:
+ radial-gradient(ellipse at 50% 110%,#611813 47%,#ee7419 49%,#ffdf86aa 50%,transparent 55%) 0 0/39% 15%,
+ repeating-linear-gradient(-21deg,transparent 0 4%,#ffdc8366 4.6%,transparent 5% 6%);animation:sirocco 2.3s linear infinite;opacity:.7}
+.jackal .portrait:after{mask-image:linear-gradient(transparent 60%,black 84%);animation-duration:3.7s}
+.queen .sanctum{background:radial-gradient(ellipse at 50% 40%,#fff4b9 5%,#eb68ff 30%,#920dae 50%,#180948 80%)}
+.queen .sanctum:after{content:"";position:absolute;top:33%;left:50%;translate:-50% -50%;width:238%;aspect-ratio:1;background:repeating-conic-gradient(#ffe48c99 0deg,transparent 4deg 12deg,#ffdeffab 16deg,transparent 18deg 24deg);animation:wheel 14s linear infinite;mask-image:radial-gradient(black 25%,transparent 70%)}
+.queen .portrait:after{background:repeating-radial-gradient(ellipse at 100% 135%,transparent 0 7%,#ffd3fe88 8%,#f720c9a8 9%,transparent 11% 16%);mask-image:linear-gradient(transparent 60%,black);animation:veil 3s ease-in-out infinite alternate}
+.pillar.jackal .mote{background:#ffe894;box-shadow:0 0 6px 2px #ff9a00}
+.pillar.queen .mote{box-shadow:0 0 6px 2px #f565fb}
+@keyframes sirocco{to{transform:translate(39%,-15%)}}
+@keyframes veil{to{transform:translateY(-8%) scale(1.28)}}
+#wins .runner{stroke-dasharray:8 102;animation:chase 1.15s linear infinite}
+#wins g:only-child circle{animation:contact 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cell.hit:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff6b673 50%,transparent 65%);animation:glint 1.7s ease-in-out 2;pointer-events:none}
+@keyframes chase{from{stroke-dashoffset:9}to{stroke-dashoffset:-101}}
+@keyframes contact{25%{transform:scale(1.65);fill:white}}
+@keyframes glint{from{transform:translateX(-100%)}65%,to{transform:translateX(100%)}}
+/* The second sky sweeps across the temple behind the reels. */
+#horizon{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.night{position:absolute;inset:0;background:url(gates.png) center/100% 100%;filter:hue-rotate(153deg) saturate(1.25) brightness(.73);opacity:0;transition:opacity 1.4s}
+.eclipsed .night{opacity:1;animation:revealSky 2.8s cubic-bezier(.2,.7,.3,1) both}
+.sunDisc{position:absolute;left:16%;top:24%;width:min(10vw,16svh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 65% 35%,#151130,#020d20 68%,#ffbd57 71%);border:2px solid #fff9bf;box-shadow:0 0 10px 3px #ffc56a,0 0 32px 9px #ff9e41,0 0 90px 20px #1eefff;opacity:0;transition:opacity .8s}
+.sunDisc:before,.sunDisc:after{content:"";position:absolute;inset:-25%;border:1px solid #ffe88f99;border-radius:50%;background:repeating-conic-gradient(#fff6b899 0deg 1deg,transparent 1deg 10deg);mask-image:radial-gradient(transparent 55%,black 56%);animation:wheel 50s linear infinite}
+.sunDisc:after{inset:-110%;border:0;mask-image:radial-gradient(transparent 34%,black 36%,transparent 70%);animation-direction:reverse;animation-duration:35s}
+.eclipsed .sunDisc{opacity:1;animation:moonRise 3.2s ease-out both}
+.shafts{position:absolute;inset:-30%;background:repeating-conic-gradient(from 120deg at 42% 0%,transparent 0deg 6deg,#ffd67c38 8deg,transparent 10deg 13deg);mask-image:linear-gradient(black,transparent 80%);animation:skyWind 12s ease-in-out infinite alternate}
+.eclipsed .shafts{background:repeating-conic-gradient(from 120deg at 72% 0%,transparent 0deg 4deg,#6bfff763 7deg,transparent 10deg 14deg);animation-duration:6s}
+@keyframes moonRise{from{transform:translateY(45vh) scale(.4)}}
+@keyframes revealSky{from{transform:scale(1.32);clip-path:circle(0 at 50% 50%)}to{transform:scale(1);clip-path:circle(75% at 50% 50%)}}
+@keyframes skyWind{from{transform:translateX(-6%) rotate(-6deg)}to{transform:translateX(6%) rotate(4deg)}}
+@media(orientation:portrait){.night{background-size:auto 100%;background-position:7% center}.sunDisc{left:50%;top:95%;width:min(8svh,17vw)}}
+@media(prefers-reduced-motion:reduce){#horizon *,#horizon *:before,#horizon *:after,.pillar *,.pillar *:after,.cell.hit:after,#wins g:only-child circle{animation:none!important;transition:none}.runner{display:none}}
+.pillar .oneUp{display:flex;align-items:center;left:5%;width:90%;background:#061d25d9;z-index:4;border-radius:40px;justify-content:center}
+.pillar .oneUp .jade{width:38%;height:auto;aspect-ratio:1;background-color:transparent;border:0}
+
+@media(prefers-reduced-motion:no-preference){
+ #awaken:before{content:"";position:absolute;inset:-70%;background:repeating-conic-gradient(#ffdf8352,transparent 3deg 10deg,#5bffec55 12deg,transparent 14deg 18deg);animation:wheel 23s linear infinite}
+ #awaken.stare .throne{transform-origin:center bottom;animation:impact 1.8s ease-out forwards}
+ @keyframes impact{to{transform:scale(1.15);box-shadow:0 0 120px 40px #1bfce891}}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pillar.departing:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(transparent 15%,var(--aura),#fff3ba,transparent 85%);animation:departure .42s ease-in both}
+ .pillar.departing .ember{z-index:4;background:white;box-shadow:0 0 7px 3px var(--aura)}
+ @keyframes departure{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+}

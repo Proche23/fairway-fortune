@@ -14,21 +14,39 @@ function desert(){
  let t=0,last=-100
  function sweep(now){
    if(motion())requestAnimationFrame(sweep)
-   if(now-last<32||$("board").classList.contains("inMotion"))return
+   const rolling=$('board').classList.contains('inMotion')
+   if(now-last<(rolling?48:32))return
+   const night=document.body.classList.contains('eclipsed')
    last=now
-   const w=innerWidth,h=innerHeight
+   const scale=Math.min(1,1440/innerWidth)
+   const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale)
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    c.clearRect(0,0,w,h)
-   t+=.0012+gust*.004
+   t+=.0016+gust*.004+(night ? .0015 : 0)
    gust*=.94
-   for(let i=0;i<10;i++){
-     c.globalAlpha=.4+gust*.26
+   for(let i=0;i<(rolling?5:10);i++){
+     c.globalAlpha=(night ? .22 : .4)+gust*.26
      c.drawImage(cloud,((t*(1+i%3*.2)+i*.37)%2-1)*w,(.23+.06*i+.04*Math.sin(t*12+i))*h,w,h*.3)
    }
-   c.fillStyle='#ffe5a2'
+   c.fillStyle=night?'#aafffb':'#ffe5a2'
    for(const [x,y,z] of grains){
      c.globalAlpha=.2+z*.6
-     c.fillRect(((x+t*(1+z*2))%1)*w,(y+.04*Math.sin(27*t+x*66))*h,1+z*2+gust*8,1+z)
+     const drift=Math.sin(27*t+x*66)
+     if(night){
+       const u=(x+.06*drift+1)%1,v=1-(1-y+t*(.3+z))%1
+       c.fillRect(u*w,v*h,1+z,2+z*4+gust*10)
+     }else c.fillRect(((x+t*(1+z*2))%1)*w,(y+.04*drift)*h,1+z*2+gust*8,1+z)
+   }
+   // Gold embers spiral up through the turquoise storm on both sides.
+   if(night){
+     c.fillStyle='#ffe38f'
+     for(let i=0;i<140;i++){
+       const f=(t*1.3+i*.377)%1
+       const a=f*10+i%3*2.1+t*17
+       const u=.12+Math.sin(a)*(.04+.085*f)
+       c.globalAlpha=(.45+.4*Math.cos(a))*Math.sin(f*Math.PI)
+       c.fillRect((i%2?u:1-u)*w,h*(1-f),2+i%5,2)
+     }
    }
  }
  sweep(0)
@@ -59,7 +77,7 @@ async function countWin(amount,bet,full,summary){
  const duration=ratio>=100?14000:ratio>=50?11000:ratio>=25?8000:ratio>=10?4600:2500
  const stages=ratio>=100?5:ratio>=50?4:ratio>=25?3:ratio>=10?2:1
  const names=['Big win','Mega win','Massive win','Royal treasure','Pharaoh’s fortune']
- const title=full?'Full board!':summary?'Bonus total':names[stages-1]
+ const title=full?'Sun Gate · 1,000×':summary?'Bonus total':names[stages-1]
  banner.innerHTML='<button id="countPrize" aria-label="Finish counting"><span></span><strong></strong><small>Tap to finish</small></button>'
  banner.hidden=false
  const button=$('countPrize'),label=button.querySelector('span'),digits=button.querySelector('strong')

@@ -3,19 +3,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" as="image" href="jade.png"><link rel="preload" as="image" href="rise.png"><link rel="preload" as="image" href="guardians.png"><title>Scarab Ascension</title>
 <link rel="preload" as="image" href="royals.png">
-<link rel="stylesheet" href="style.css?v=swift">
-<link rel="stylesheet" href="dunes.css?v=swift">
-</head><body>
-<canvas aria-hidden="true"></canvas>
+<link rel="stylesheet" href="style.css?v=temple1">
+<link rel="stylesheet" href="dunes.css?v=temple1">
+<link rel="stylesheet" href="eclipse.css?v=temple1"><link rel="stylesheet" href="storm.css?v=temple1"><link rel="stylesheet" href="play.css?v=temple1"></head><body>
+<div id="horizon" aria-hidden="true"><div class="night"></div><div class="sunDisc"></div><div class="shafts"></div></div><canvas aria-hidden="true"></canvas>
 <header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div class="audio"><label><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="50"><output id="level" for="volume">50%</output></label><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
 <section><span id="boost">20 lines</span><span id="status" role="status"></span><span id="bugs"></span></section>
 <div id="frame"><div id="board"></div><div id="columns"></div><svg id="wins" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"></svg><aside hidden></aside></div>
-<div id="ribbon"><button id="fast" aria-label="Fast mode" aria-pressed="false">» Fast</button><span id="feature"></span><span id="result"></span></div>
+<div id="ribbon"><button id="fast" aria-label="Fast mode" aria-pressed="false">» Fast</button><button id="feature" aria-haspopup="dialog" title="Feature previews and round details"></button><button id="result" disabled></button></div>
 <footer>
 <div>Balance<b id="cash"></b></div>
 <div class="bets"><button id="less" aria-label="Decrease bet">−</button><div>Bet<b id="bet"></b></div><button id="more" aria-label="Increase bet">+</button></div>
-<div>Win<b id="win">$0.00</b></div>
+<div><span id="winLabel">Payout</span><b id="win">$0.00</b></div>
 <div class="controls"><button id="spin">Spin</button><button id="auto" aria-pressed="false">↻ Auto</button></div>
 </footer>
 </main>
@@ -23,19 +23,17 @@
 <div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div>
 <div class="decree">Anubis awakens<b id="grant"></b></div>
 </div></div>
-<dialog><form method="dialog"><button aria-label="Close">×</button></form>
-<h2>Scarab Ascension</h2>
-<p>One spin plays all 20 lines. Match three or more symbols from the left. Scarabs substitute for any symbol. Only the highest win on each line pays.</p>
-<p>Auto runs your selected number of paid spins, plus any free spins you earn. Fast shortens reel travel and the pause between pulls. Stop or Escape ends the run after the current spin. Opening help, leaving the tab or running out of play dollars stops Auto.</p><h3>Anubis awakens</h3>
-<p>Land 3+ wild beetles anywhere to start the bonus. Each gives you a free spin. All wild rows and columns expand before lines pay. Colored lines trace winning matches.</p>
-<p>Every new beetle on a free spin adds another spin. Two or more beetles in one horizontal row on the same pull turn all five spaces into wild beetles. Those wilds stay until the bonus ends. They never add spins.</p>
-<p>A lone beetle counts as wild for that pull and disappears after scoring. Each new locked row awards a prize in order of completion — 1×, 2×, 5× and 100× your bet. Fill the board or run out of spins to finish.</p>
-<h3>Guardian columns</h3>
-<p>On any spin, three or four matching Anubis or Cleopatra symbols stacked vertically turn the whole reel wild. Guardians only expand vertically. Each lasts for the landing spin and two more spins. Multiple columns can run together, each with its own timer.</p>
-<p>Columns block new symbols and row combos in their spaces. A beetle covered as a column expands still grants a spin. Permanent wild rows remain underneath. Bonus rows and guardians that landed during free spins clear before the next paid spin.</p>
-<p>All 20 lines pay on free spins after rows expand. Three matches pay 0.05×, four pay 0.10× and five pay 0.25× your bet. Every locked row guarantees a five-symbol line.</p>
-<h3>Paid spin payouts × total bet</h3><table id="rates"></table>
-<h3>Paylines</h3><div id="paths"></div>
+<dialog id="guide" aria-labelledby="guideTitle"><form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="guideTitle">How to play</h2>
+<p>Each bet covers 20 lines. Match at least three symbols from the left. Beetles are wild. Only the best match on each line pays.</p>
+<div class="lesson"><div id="guideBeetles"></div><div><h3>3+ beetles start free spins</h3>Get one spin per beetle. During free spins, each new beetle adds another spin, then fades unless it locks.</div></div>
+<div class="lesson"><div class="sample rowSample"></div><div><h3>Pair beetles across a row</h3>When the bonus starts or during free spins, two beetles in one row lock it wild for the bonus. Locked beetles add no spins.</div></div>
+<div class="lesson"><div class="sample colSample"></div><div><h3>Stack guardians vertically</h3>Stack 3 or 4 of the same guardian to turn a reel wild for 3–5 spins, including this one. A new guardian resets every active timer.</div></div>
+<p>Twin Guardians doubles line payouts with 3 or more guardian reels. Guardians block new symbols and keep their remaining spins at the same bet, even after the bonus. A beetle covered on arrival still gives its free spin during the bonus.</p>
+<details><summary>Row prizes and the Sun Gate</summary><p>The first three locked rows pay 1×, 2× and 5× your bet. The fourth brings the entire round to 1,000×, including previous payouts. Reaching the cap ends the round and stops Auto.</p></details>
+<details><summary>Fast mode and Auto</summary><p>Fast shortens reel travel. Auto counts paid spins and includes any free spins you earn. Stop or Escape finishes the current spin. Opening help or leaving the tab stops Auto.</p></details>
+<details><summary>Payouts and all 20 lines</summary><p>Paid spins pay the multiples of your bet below. On free spins, any 3, 4 or 5 matches pay 0.05×, 0.10× or 0.25× respectively.</p><table id="rates"></table>
+<h3>Paylines</h3><div id="paths"></div></details>
 <p><label>Music <input type="range" id="music"></label></p>
 
 </dialog>
@@ -46,7 +44,25 @@
 <div id="counts"></div>
 <p>Choose a count to start. Press Stop anytime.</p>
 </dialog>
-<script src="../wallet.js"></script><script src="engine.js?v=swift"></script><script src="sound.js?v=swift"></script><script src="drums.js?v=swift"></script><script src="bonus.js?v=swift"></script><script src="game.js?v=swift"></script><script src="effects.js?v=swift"></script>
+<script src="../wallet.js"></script><script src="engine.js?v=temple1"></script><script src="sound.js?v=temple1"></script><script src="drums.js?v=temple1"></script><script src="bonus.js?v=temple1"></script><script src="game.js?v=temple1"></script><script src="effects.js?v=temple1"></script>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="vaultTitle">Round details</h2><h3 id="ledgerTitle"></h3><div id="ledger"></div><details id="lineReview" hidden><summary>Last spin · Winning lines</summary><div id="lineList"></div></details><h3>Feature previews</h3>
+<p>Lock all four beetle rows to bring the whole round to <b>1,000×</b>. With 3 or more guardians active, line wins pay <b>2×</b>.</p>
+<div class="previews"><button data-scene="sun">▶ Sun Gate</button><button data-scene="twin">▶ Twin guardians</button></div>
+<small>Preview only · No wager or payout</small>
+<h3>20 million simulated rounds</h3>
+<p>96.25% returned overall. 41.95% paid something and 13.26% finished ahead. Bonuses appeared about once in 60 rounds. 429 rounds reached the maximum.</p>
+<small>Play dollars only. These estimates include free spins at a fixed bet size. Individual results vary.</small>
+</dialog>
+<dialog id="vision" aria-labelledby="omen">
+<div class="jackal"><div class="portrait"><div></div></div></div>
+<div class="queen"><div class="portrait"><div></div></div></div>
+<div class="halo"><div class="rays"></div><img src="jade.png" alt=""></div>
+<div class="oracle"><span id="omen"></span><strong></strong></div>
+<button id="dismiss"></button>
+</dialog>
+<script src="eclipse.js?v=temple1"></script>
 </body></html>
 
 
