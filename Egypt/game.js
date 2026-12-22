@@ -101,6 +101,7 @@ function heading(message,detail=''){
 function cell(v){return '<div class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
 function refresh(){
  if(busy)return
+ $('payout')?.remove()
  restore()
  clearLines()
  $('board').innerHTML=state.board.map(cell).join('')
@@ -132,6 +133,7 @@ async function play(){
  try{
    hud()
    clearLines()
+   $('payout')?.remove()
    for(const slot of $('board').querySelectorAll('.hit'))slot.classList.remove('hit')
    music(bonus)
    const r=Temple.spin(state)
@@ -177,6 +179,10 @@ async function play(){
    const gained='+'+n+' free spin'+(n===1?'':'s')
    const summary=bonus&&!r.free
    const prize=summary?state.total:r.win
+   if(summary&&r.win&&!r.capped){
+     showPayout(r.win,'Final free spin',950)
+     await wait(950)
+   }
    if(prize>=5*bet*100){
      heading(r.capped?'Sun Gate · 1,000×':summary?'Bonus complete':'Counting winnings…','✦')
      await countWin(prize,bet,r.capped,summary)
@@ -188,10 +194,14 @@ async function play(){
 
    if(!r.capped)showLines(r.hits,bet)
    if(prize>=5*bet*100)return
-   if(bonus&&!r.free){
-     await celebrate('Bonus total<br>'+money(state.total),1)
-   }else if(r.win&&(bonus||r.win>cost)){
-     flourish(0)
+   if(summary&&prize){
+     showPayout(prize,'Bonus total',1600)
+     shower(24)
+     flourish(1)
+     await wait(1600)
+   }else if(r.win){
+     showPayout(r.win,bonus?'Free spin payout':r.win>cost?'Win':'Payout',fast?760:1350)
+     if(bonus||r.win>cost)flourish(0)
      if(bonus)shower(4*n)
    }else if(!r.free)note(220,0,.2,.075,'triangle',147)
  }finally{

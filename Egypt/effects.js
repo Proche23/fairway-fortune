@@ -63,12 +63,20 @@ function shower(count){
      {duration:950,delay:j*24,fill:'both'}).onfinish=()=>coin.remove()
  }
 }
-async function celebrate(title,tier){
- banner.innerHTML=title
- banner.hidden=false
- shower(tier*24)
- await wait(flourish(tier))
- banner.hidden=true
+function showPayout(amount,label,duration){
+ const panel=document.createElement('div')
+ panel.id='payout'
+ panel.setAttribute('role','status')
+ panel.innerHTML='<span>'+label+'</span><strong>'+money(amount)+'</strong>'
+ $('frame').append(panel)
+ if(motion())panel.animate([
+   {opacity:0,transform:'scale(.85)'},
+   {opacity:1,transform:'scale(1.05)',offset:.16},
+   {opacity:1,transform:'scale(1)',offset:.27},
+   {opacity:1,transform:'scale(1)',offset:.83},
+   {opacity:0,transform:'scale(.98)'}
+ ],{duration,easing:'ease-out'})
+ setTimeout(()=>panel.remove(),duration)
 }
 
 // All winnings have already settled in the wallet. Only the display counts up.

@@ -2,7 +2,7 @@ const Temple=(()=>{
  const names=['Ruby','Lotus','Cobra','Gold ankh','Eye of Horus','Falcon','Cleopatra','Anubis','Wild beetle','Locked beetle']
  const lines=['00000','11111','22222','33333','01210','12321','21012','32123','10101','23232','01010','32323','00100','33233','11211','22122','01110','32223','12221','21112'].map(s=>Array.from(s,(r,i)=>5*Number(r)+i))
  // Cents per dollar of total bet. Pay only the best left-aligned match per line.
- const pays=[[24,55,135],[27,68,170],[31,82,220],[38,100,275],[41,120,325],[51,145,410],[68,205,580],[89,275,855]]
+ const pays=[[25,58,140],[28,71,178],[33,86,230],[40,105,288],[43,125,340],[53,152,430],[71,215,607],[93,288,895]]
  const maxWin=1000
  const rowAwards=[100,200,500]
  const samples=new Uint32Array(256)

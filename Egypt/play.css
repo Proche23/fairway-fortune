@@ -70,3 +70,6 @@ summary:hover{color:white}
  .bets{gap:.55svh}
  footer b{font-size:1.26em}
 }
+#payout{position:absolute;z-index:5;top:50%;left:50%;translate:-50% -50%;width:max-content;min-width:49%;max-width:96%;pointer-events:none;padding:1.6% 5% 2.2%;border:3px double #ffe69b;border-radius:14px;background:radial-gradient(ellipse at top,#20554e,#071b24 74%);box-shadow:0 7px 24px #080416aa,inset 0 0 0 3px #372113;line-height:1}
+#payout span{display:block;text-transform:uppercase;font:min(4vw,3.2svh) Bold;letter-spacing:.08em;color:#87ffec}
+#payout strong{display:block;font:min(11vw,10svh,104px)/1 Bold;color:#fff2b3;text-shadow:0 3px #8a4713,0 5px 8px #030917;white-space:nowrap}
