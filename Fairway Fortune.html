@@ -1829,6 +1829,8 @@ function scoreHole(player){
  state.scores[i].push(r<.625?5:r<.87?4:r<.94?3:r<.98?2:1)
  }
 }
+// Temporary 100% playtest target. Preserve fractions across holes and rounds.
+function potRateBps(){return 589}
 function advanceCourse(bet,result){
  // Sample without replacement so no two Breakfast Balls land on the same hole.
  if(Math.random()*(18-state.played)<state.breakfastLeft){
@@ -1838,7 +1840,9 @@ function advanceCourse(bet,result){
  scoreHole(result.bonus||result.rate>=1000?1:result.rate>=500?2:result.rate>=200?3:result.rate?4:5)
  state.played++
  state.staked+=bet
- state.pot+=bet/100
+ const contribution=bet*potRateBps()+(state.potRemainder??0)
+ state.pot+=Math.floor(contribution/10000)
+ state.potRemainder=contribution%10000
  if(state.played===state.cartAt){state.pending='cart';state.cartBet=bet}
  if(state.played===18)state.pending='tour'
  return Math.random()<.09?Math.round(bet*pick([.1,.2,.3,.5])):0
@@ -3218,8 +3222,8 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <tr><td>5× to under 10×</td><td>Eagle</td><td>2</td></tr>
 <tr><td>10× or more, or 3 flags</td><td>Ace</td><td>1</td></tr></table>
 <h3>Clubhouse pot</h3>
-<p>Each stroke saved below 6 per hole is worth 2.5% of the average bet. First place including ties pays 4× that value plus the pot. Each paid spin adds 1% to the pot until won or reset. Press Play to move to the next course.</p>
-<p><b>Estimated return</b> • About 95.1% over 5.4 million simulated paid spins at a fixed $5 bet, finishing every round and using the caddie. The model includes free spins, wheel prizes and the pot. Timing your shots or changing bets can change the return. This is an estimate across many games, not a promise for one round.</p>
+<p>Each stroke saved below 6 per hole is worth 2.5% of the average bet. First place including ties pays 4× that value plus the pot. Each paid spin adds ${potRateBps()/100}% of your bet to the pot. Fractions of a cent carry forward. Press Play to move to the next course.</p>
+<p><b>Playtest return target · 100%</b> • Estimated over 5.4 million paid spins at a fixed $5 bet, finishing every round and using the caddie. This includes free spins, wheel prizes and the pot. Manual shots and changing bets can affect returns. You can still lose play money in any session.</p>
 <p>Play money only. Individual results vary. Space spins when no button has focus.</p>
 </div>`
 function guide(page){
