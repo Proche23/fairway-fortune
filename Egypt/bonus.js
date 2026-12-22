@@ -1,7 +1,7 @@
 // One brake profile for the whole column. Position is in symbol heights.
-function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4)){
+function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4),stopAt){
  const speed=bonus?58:69
- const brake=steps*speed+140
+ const brake=stopAt??steps*speed+140
  const stops=[
    [[0,0]],
    [[0,.10],[135,0]],
@@ -21,15 +21,67 @@ function reelMotion(steps,bonus,kind=Math.floor(Math.random()*4)){
  }))
  return {frames,duration,brake,kind}
 }
+// Build the stop order from the symbols visible before each reel stops.
+function reelPlan(r,old,bonus){
+ const open=[0,1,2,3,4].filter(x=>!r.columns.some(c=>c.x===x&&c.left<3))
+ const lateBonus=bonus&&Temple.rows(old).length>=2
+ let seen=0,end=0
+ return open.map((x,index)=>{
+   const quick=lateBonus||(!bonus&&seen===2)
+   const focus=quick&&x===open.at(-1)
+   const steps=quick?(focus?28:10+index*3):8+index*3
+   const start=lateBonus?Math.max(220,end):end
+   const timing=reelMotion(steps,bonus,quick&&!focus?0:undefined,
+      quick?start+(focus?1180:92):undefined)
+   if(focus){
+     // Keep the drum racing under the spotlight, then coast through its last four symbols.
+     timing.frames.splice(3,1,
+       {offset:(start+370)/timing.duration,transform:'translateY(-540%)',easing:'cubic-bezier(.18,.66,.56,.99)'})
+   }else if(quick){
+     timing.frames.splice(1,3,
+       {offset:.19,transform:'translateY(-'+steps*100+'%)',easing:'linear'},
+       {offset:.87,transform:'translateY(-230%)',easing:'ease-out'})
+   }
+   end=timing.duration
+   seen+=r.added.filter(i=>i%5===x).length
+   return {x,steps,focus,start,...timing}
+ })
+}
+function spotlight(x,indexes,plan,bonus){
+ const board=$('board')
+ const length=plan.duration-plan.start
+ const opts={delay:plan.start,duration:length+240,easing:'ease-out'}
+ const origin=(x*20+10)+'% '+(indexes.length===1?(Math.floor(indexes[0]/5)*25+12.5):50)+'%'
+ const zoom='scale('+Math.min(1.065,1+(innerWidth/$('frame').offsetWidth-1)/2)+')'
+ $('frame').animate([{transform:'none',transformOrigin:origin},{transform:zoom,transformOrigin:origin,offset:.23},
+   {transform:zoom,transformOrigin:origin,offset:.84},{transform:'none',transformOrigin:origin}],opts)
+ for(let i=0;i<20;i++){
+   const slot=board.children[i]
+   if(indexes.includes(i)){
+     slot.style.transformOrigin=(x===4?'right':x===0?'left':'center')+' center'
+     slot.animate([{transform:'none',zIndex:2},{transform:'scaleX(1.15)',filter:'brightness(1.35)',zIndex:2,offset:.21},
+       {transform:'scaleX(1.15)',filter:'brightness(1.22)',zIndex:2}],{...opts,duration:length})
+   }
+ }
+ const t=plan.start/1000
+ for(let j=0;j<6;j++){
+   note(95+j*21,t+j*.16,.18,.18,'triangle',55)
+   bell(3+j,t+j*.16)
+ }
+ setTimeout(()=>{
+   gust=1
+   $('status').textContent=bonus?'Last reel…':'2 of 3 beetles…'
+   if(!bonus)$('bugs').innerHTML=art(8)+art(8)+'<span class="glyph jade dim"></span>'
+   for(const i of indexes)board.children[i].classList.add('spotlit')
+ },plan.start)
+}
 async function roll(r,old,bonus){
  const cells=$('board').children
  const retained=r.columns.filter(c=>c.left<3)
  renderColumns(retained)
  const spinning=motion()
- await Promise.all(Array.from({length:5},async(_,x)=>{
-   if(retained.some(c=>c.x===x))return
-   const steps=8+x*3
-   const {frames,duration,brake,kind}=reelMotion(steps,bonus)
+ await Promise.all(reelPlan(r,old,bonus).map(async plan=>{
+   const {x,steps,frames,duration,brake,kind,focus}=plan
    // Extra symbols above and below keep the window filled through the rebound.
    const tape=Array.from({length:steps+6},()=>Math.floor(Math.random()*9))
    for(let y=0;y<4;y++){
@@ -48,7 +100,8 @@ async function roll(r,old,bonus){
      slot.innerHTML='<div class="strip">'+tape.slice(y,y+steps+3).map(v=>'<div>'+art(v)+'</div>').join('')+'</div>'
      slot.firstChild.animate(frames,{duration,fill:'forwards'})
    }
-   if(spinning&&x===0)for(let j=1;j<steps;j++)note(1300,j*.071,.034,.036,'triangle',360)
+   if(spinning&&focus)spotlight(x,indexes,plan,bonus)
+   else if(spinning&&x===0)for(let j=1;j<steps;j++)note(1300,j*brake/steps/1000,.034,.036,'triangle',360)
    await wait(spinning?brake:120+x*55)
    note(700+x*65,0,.064,.16,'triangle',90)
    if(spinning&&kind){
