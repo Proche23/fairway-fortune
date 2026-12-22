@@ -41,6 +41,9 @@ section{margin-top:12px}
 .funds p{margin:0}
 #refresh{color:#ffe4a4;border-color:#ab9869}
 footer small{max-width:55%}
+main{width:min(94vw,1160px)}
+#egypt h2{font:bold clamp(23px,2.9vw,34px)/1 Georgia;text-transform:uppercase;color:#ffdc77}
+@media(min-width:681px) and (max-width:930px){section{gap:10px}.cover,footer{padding-inline:10px}article a{min-width:66px}.cover small{font-size:16px}}
 </style>
 <main>
 <header><h1>Game Hub</h1><div><small>Shared play balance</small><b id="wallet"></b></div></header>
@@ -50,8 +53,10 @@ footer small{max-width:55%}
 <footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=funds2">Play</a></footer></article>
 <article id="pirate"><div class="cover" style="--art:url('Pirate Game/assets/0.jpg')"><h2>Blackwake Bounty</h2><small>243 ways • Naval battles</small></div>
 <footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=salvo8">Play</a></footer></article>
+<article id="egypt"><div class="cover" style="--art:url('Egypt/nile.svg');background-position:17% center"><h2>Scarab Ascension</h2><small>Cascades • Wild scarab free spins</small></div>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html">Play</a></footer></article>
 </section>
-<p id="message" role="status">Both games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
+<p id="message" role="status">All games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
 </main>
 <script src="wallet.js?v=funds2"></script>
 <script>

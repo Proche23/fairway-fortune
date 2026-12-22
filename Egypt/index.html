@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scarab Ascension</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
+<main>
+<section><span id="boost">1×</span><span id="status" role="status">3 wild scarabs unlock 5 free spins</span><span id="bugs"></span></section>
+<div id="frame"><div id="board"></div><aside hidden></aside></div>
+<footer>
+<div>Balance<b id="cash"></b></div>
+<div class="bets"><button id="less" aria-label="Decrease bet">−</button><div>Bet<b id="bet"></b></div><button id="more" aria-label="Increase bet">+</button></div>
+<div>Win<b id="win">$0.00</b></div>
+<button id="spin">Spin</button>
+</footer>
+</main>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form>
+<h2>Scarab Ascension</h2>
+<p>Connect 5 or more matching symbols horizontally or vertically. Winning groups vanish and new symbols fall. Each cascade raises the multiplier by 1 up to 10×.</p>
+<div id="rates"></div>
+<p>Five symbols pay the amount shown times your bet. For larger groups multiply by (group size − 4)². Six pays 4 times as much, seven pays 9 times.</p>
+<p>Wild scarabs join any group, even several at once. Three or more anywhere together award 5 free spins, or 2 extra during free spins, once per spin. Free spins keep your multiplier at 2× or higher. Press Free spin for each turn.</p>
+<label>Volume <input type="range" id="volume"></label>
+</dialog>
+<script src="../wallet.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="game.js"></script>
+</body></html>
