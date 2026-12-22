@@ -515,6 +515,14 @@ dialog.aceScene strong small{display:block;margin:.6em auto 0;padding:.12em 1.1e
 .bigWin.paid strong{color:#fff9cb}
 @media(max-aspect-ratio:1/1){.bigWin strong{font-size:min(26cqh,17cqw)}.bigWin .winTitle{font-size:14cqh}}
 
+
+#fast[aria-pressed=true],#autoFast[aria-pressed=true]{background:var(--gold);color:#052e25;border-color:#ffe496;box-shadow:0 0 10px #ffcb4955}
+.choices.presets{display:grid;grid-template-columns:repeat(6,1fr);margin:16px 0 12px}
+.presets button{grid-column:span 2;padding:12px 2px}
+.presets button:nth-child(n+4){grid-column:span 3}
+#autoFast,#stopAtClub{border-radius:24px;font:bold 15px 'Segoe UI',sans-serif;padding:10px 18px;background:#074636;color:white;border:1px solid #afd4b7}
+@media(max-width:440px){#feature .presets small{font-size:11px}.presets button{font-size:18px}}
+
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -547,7 +555,7 @@ dialog.aceScene strong small{display:block;margin:.6em auto 0;padding:.12em 1.1e
 <button id="spin"><svg viewBox="0 0 32 32" width="32"><path d="M27 14A11 11 0 1 0 26 21M27 5V14H18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>SPIN</button>
 <button id="auto">AUTO</button>
 </footer>
-<nav><button id="scores"></button><button id="duel">Duel</button><button id="finish">Finish course</button></nav>
+<nav><button id="scores"></button><button id="duel">Duel</button><button id="fast" title="Fast Mode for manual and automatic spins" aria-label="Fast Mode" aria-pressed="false">⚡ Fast</button><button id="finish">Finish course</button></nav>
 <div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite">“Just a nice, easy swing.”</div></div>
 </main>
 <dialog id="info"></dialog><dialog id="bonus"></dialog><dialog id="feature"></dialog>
@@ -1380,7 +1388,7 @@ function shotTrace(host,delay){
  const t=j/60,pt=line.getPointAtLength(t*length)
  keys.push({left:pt.x/6+'%',top:pt.y/44*100+'%',transform:'translate(-50%,-50%) scale('+(1.3-.54*t)+')'})
  }
- const timing={delay:delay*1000,duration:670,easing:'cubic-bezier(.18,.33,.51,.99)',fill:'both'}
+ const timing={delay:delay*1000,duration:state.fast&&host.id==='track'?330:670,easing:'cubic-bezier(.18,.33,.51,.99)',fill:'both'}
  line.animate([{strokeDashoffset:'.2'},{strokeDashoffset:'-.8'}],timing)
  orb.animate(keys,timing)
  trace.animate([{opacity:0},{opacity:1,offset:.045},{opacity:1,offset:.78},{opacity:0}],timing).onfinish=()=>trace.remove()
@@ -1396,6 +1404,8 @@ function newCourse(){
  return {group:drawGroup(),played:0,staked:0,cartAt:4+Math.floor(Math.random()*9),cartChoice:null,cartBet:0,pending:null,scores:[[],[],[],[]],breakfastLeft:Math.random()<.5?1:2,breakfastDue:false}
 }
 function showCourse(){
+ showSpeed()
+ if($('stopAtClub'))$('stopAtClub').hidden=!autoLeft
  const n=Math.min(18,state.played+1)
  $('hole').textContent='⚑  Hole '+n+' / 18'
  $('track').innerHTML=Array.from({length:18},(_,i)=>'<i class="'+(i<state.played?'played':i===state.played?'current':'')+'"></i>').join('')
@@ -1422,8 +1432,21 @@ function scheduleAuto(){
  if(document.hidden||state.cash<bets[state.index]||state.played>=18)return stopAuto()
  autoLeft--
  spin()
- },650)
+ },state.fast?160:650)
 }
+function showSpeed(){
+ $('fast').setAttribute('aria-pressed',String(!!state.fast))
+ if($('autoFast')){
+ $('autoFast').setAttribute('aria-pressed',String(!!state.fast))
+ $('autoFast').textContent='⚡ Fast Mode · '+(state.fast?'On':'Off')
+ }
+}
+function toggleSpeed(){
+ state.fast=!state.fast
+ showSpeed()
+ save()
+}
+document.getElementById('fast').onclick=toggleSpeed
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(autoLeft||finishing))stopAuto()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&autoLeft)stopAuto()})
 function panel(content){
@@ -1435,7 +1458,9 @@ function panel(content){
 }
 document.getElementById('auto').onclick=()=>{
  if(autoLeft)return stopAuto()
- const dlg=panel('<h2>Auto Spin</h2><p>Choose a maximum number of paid spins at '+money(bets[state.index])+' each. Stop anytime with Stop or Escape. Auto ends at a bonus, Pro Shop wheel, clubhouse, low balance or when you leave the tab.</p><div class="choices">'+[5,10,18].map(n=>'<button data-n="'+n+'">'+n+' spins <small>'+money(bets[state.index]*n)+' max</small></button>').join('')+'</div><button class="action" id="cancel">Cancel</button>')
+ const dlg=panel('<h2>Auto Spin</h2><p>'+money(bets[state.index])+' per paid spin. Free spins don’t count.</p><div class="choices presets">'+[5,10,25,50,100].map(n=>'<button data-n="'+n+'">'+n+' spins <small>'+money(bets[state.index]*n)+' max</small></button>').join('')+'</div><button id="autoFast" aria-label="Fast Mode"></button><p>Resume after a Hole in One or press Play at the clubhouse. Stop with Stop or Escape. Leaving the tab or running low on funds ends Auto Spin.</p><button class="action" id="cancel">Cancel</button>')
+ $('autoFast').onclick=toggleSpeed
+ showSpeed()
  dlg.oncancel=null
  $('cancel').onclick=()=>dlg.close()
  dlg.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{
@@ -1588,6 +1613,13 @@ async function clubhouse(){
  }
  const next=(state.course+1)%courses.length
  $('fastCheck').textContent='Play • '+courses[next]
+ if(autoLeft){
+ const stop=document.createElement('button')
+ stop.id='stopAtClub'
+ stop.textContent='Stop Auto Spin · '+autoLeft+' left'
+ stop.onclick=stopAuto
+ $('fastCheck').after(stop)
+ }
  dlg.oncancel=e=>e.preventDefault()
  await new Promise(resolve=>{$('fastCheck').onclick=resolve})
  if(won)state.pot=0
@@ -1599,6 +1631,7 @@ async function clubhouse(){
  dlg.close();dlg.classList.remove('leaderboard');render()
  $('quip').textContent='Welcome to '+courses[state.course]+' • Hole 1'
  if(award)coins($('grid'),$('balance'),10)
+ if(autoLeft)scheduleAuto()
 }
 function connectPath(cols){
  const id=cols[0].find(v=>v!==8)
@@ -2058,7 +2091,7 @@ async function rollReels(cols){
  // affect how long the remaining reels take or what they pay.
  let flags=0
  const trigger=cols.findIndex(col=>(flags+=col.filter(s=>s===8).length)>=2)
- const run={skip:false,start:performance.now(),still:state.still,
+ const run={skip:false,start:performance.now(),still:state.still,pace:state.fast?.45:1,
  trigger:flags===2&&trigger<4?trigger:5,landed:0,pulse:0,nextBeat:0}
  run.signal=new Promise(resolve=>run.finish=resolve)
  reelRun=run
@@ -2108,14 +2141,14 @@ function flagStop(run,el,i){
  }
 }
 async function rotateReel(el,arr,i,run){
- if(run.still)await Promise.race([sleep(110+i*32),run.signal])
+ if(run.still)await Promise.race([sleep((110+i*32)*run.pace),run.signal])
  else{
  // Feed the strip down one symbol at a time. Five cells cover the three
  // visible rows and both edges, even while the machine is settling.
- const normal=780+i*125,triggerAt=780+run.trigger*125
+ const normal=(780+i*125)*run.pace,triggerAt=(780+run.trigger*125)*run.pace
  // The fast strip runs independently of the final symbols. Give the fifth
  // reel its own beat, even when flag two arrives on the fourth reel.
- const boosted=i>run.trigger,tail=(i-run.trigger)*410+(i===4?550:0)
+ const boosted=i>run.trigger,tail=((i-run.trigger)*410+(i===4?550:0))*Math.max(.6,run.pace)
  const duration=boosted?triggerAt+tail:normal
  const startRow=boosted?stripDistance(triggerAt/normal,7+i):0
  const brake=54,settle=35,cruise=tail-settle-brake/2
@@ -2175,7 +2208,7 @@ async function rotateReel(el,arr,i,run){
  if(!run.skip||i===4)reelSound(i,arr.includes(8))
  if(i===4&&!run.skip&&$('window').classList.contains('lastChance')&&!reduced()){
  $('window').classList.remove('lastChance')
- await Promise.race([sleep(175),run.signal])
+ await Promise.race([sleep(175*run.pace),run.signal])
  }
 }
 function showLines(lines,cells,bet,rise){
@@ -2429,9 +2462,9 @@ async function playBonus(holes,bet){
  $('done').disabled=false
  }
  if(sum>=5*bet)victoryMusic()
- const ask=finishing&&autoLeft>0
+ const ask=autoLeft>0&&state.pending!=='tour'
  if(skip&&!ask){dlg.close();return}
- $('done').textContent=ask?'Continue • '+autoLeft+' holes left':'Return now'
+ $('done').textContent=ask?'Continue • '+autoLeft+(finishing?' holes left':' spins left'):'Return now'
  dlg.oncancel=()=>{if(ask)stopAuto()}
  if(ask){
  $('done').insertAdjacentHTML('afterend','<button id="pause">Stop autoplay</button>')
@@ -2471,7 +2504,7 @@ async function spin(free=false,prizeBet=0){
  if(path)state.dry=0
  const r=path?evaluate(path.final):initial,base=Math.round(r.rate*bet/100),holes=r.bonus?round(bet):[]
  const extra=free?0:advanceCourse(bet,r)
- if(state.pending==='tour'||(!finishing&&(r.bonus||state.pending)))stopAuto()
+ if(state.pending==='tour')finishing=false
  state.win=base+holes.reduce((a,h)=>a+h.pay,0)+extra;state.cash+=state.win;save()
  const club=swing(undefined,state.win>(free?0:bet))
  if(!free)shotTrace($('track'),contactTime)
@@ -2502,14 +2535,15 @@ async function spin(free=false,prizeBet=0){
  $('flash').innerHTML=(path?'Free Gimme!':k===0&&!free?'Partial return':['Par','Par','Birdie!','Eagle!','Albatross!'][k])+'<b>'+money(base)+'</b>'
  if(k>=3){victoryMusic(rise.end+.055);if(!r.bonus)applause()}
  const start=state.cash-state.win
- const duration=k>=3?1050:free||path?660:460
+ const quick=state.fast&&k<3&&!free&&!path
+ const duration=k>=3?1050:free||path?660:quick?300:460
  if(k>=3)coinRain(duration)
  if(k>=3||free||path)countUp($('flash').querySelector('b'),0,base,duration)
  countUp($('win'),0,base,duration)
  countUp($('balance'),start,start+base,duration)
  coins($('flash'),$('win'),3+2*k)
  if(k||free)celebrate($('flash'))
- await sleep(k>=3?duration+350:790+100*k);$('flash').textContent=''
+ await sleep(k>=3?duration+350:quick?Math.max(440+50*k,rise.end*1000):790+100*k);$('flash').textContent=''
  }
  }
  if(r.bonus){
@@ -2580,7 +2614,8 @@ $('info').innerHTML=`<button class="close" aria-label="Close">×</button><h2>Pay
 <p><b>Back nine</b> • Hole payouts double. Complete all nine to guarantee a playoff, whatever your score.</p>
 <p><b>Playoff</b> • One final hole pays 10× for bogey, 15× for par, 25× for birdie, 50× for eagle or 100× for an ace.</p>
 <p><b>Breakfast Ball</b> • One surprise free spin per round, with a 50% chance of a second on a different hole. Each uses the average paid bet so far this round. Free spins leave your hole number and pot unchanged.</p>
-<p><b>Finish course</b> • Play the remaining paid holes at your current bet. Breakfast Balls run automatically. The Pro Shop pauses for a prize spin. After a Hole in One bonus, choose whether to continue. Stop with either Stop button or Escape. Leaving the tab, running low on funds or reaching the clubhouse ends autoplay.</p>
+<p><b>Auto Spin</b> • Choose 5, 10, 25, 50 or 100 paid spins. Free spins are extra. At the clubhouse, press Play to continue any remaining spins or stop the run. Fast Mode speeds up manual and automatic reels and shortens the wait between spins.</p>
+<p><b>Finish course</b> • Play just the remaining holes at your current bet. Both modes run Breakfast Balls automatically, pause for Pro Shop prize spins and ask before resuming after a Hole in One. Stop with Stop or Escape. Leaving the tab or running low on funds ends autoplay.</p>
 <p><b>Pro Shop</b> • Once on holes 4–12 the wheel awards one of three games with equal chances. Five Free Spins pays 0.25× per pair or 2× per triple on three independent four-symbol reels. Club Raffle draws a club worth 0.25×, 0.5×, 1×, 2× or 3× with equal chances. In Goose Heist one of five caps hides a free spin at 5× your bet. Press the prize button to spin.</p>
 <p><b>Found a ball</b> • Each paid spin has a 9% chance to add 10%, 20%, 30% or 50% of your bet at random.</p>
 <p><b>Free Gimme</b> • After four straight paid misses, matching symbols drop onto reels two and three wherever needed to connect a win. Standard payouts apply.</p>
