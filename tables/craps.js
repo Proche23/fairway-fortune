@@ -1,9 +1,9 @@
 (()=>{
 const $=s=>document.querySelector(s), key='slotHub.craps.1'
-const fmt=v=>'$'+(v%1?v.toFixed(2):v)
+const fmt=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})
 const places={4:[9,5],5:[7,5],6:[7,6],8:[7,6],9:[7,5],10:[9,5]}
 for(const [n,pay] of Object.entries(places)){
- $('#places').insertAdjacentHTML('beforeend','<button data-id="'+n+'">'+n+'<small>'+pay.join(':')+'</small></button>')
+ $('#places').insertAdjacentHTML('beforeend','<button data-id="'+n+'"><span class="label">'+n+'<small>'+pay.join(':')+'</small></span></button>')
 }
 const buttons=[...document.querySelectorAll('#layout button')]
 const cubes=[0,1].map(i=>new CasinoDie($('#dice'),i))
@@ -238,31 +238,132 @@ function result(id,n,p){
  return pass===null?null:id==='pass'?pass:-pass
 }
 let state={point:0,bets:{},history:[]},pending=[],chip=1,busy=false
+const names={pass:'Pass Line',dont:'Don’t Pass',field:'Field',craps:'Any Craps',seven:'Any 7',yo:'Eleven'}
+const nameOf=id=>places[id]?'Place '+id:names[id]
+const isLine=id=>id==='pass'||id==='dont'
 const sum=bets=>Object.values(bets).reduce((s,v)=>s+v,0)
+const newTotal=()=>pending.reduce((s,[,v])=>s+v,0)
+const money=n=>Math.round(n*100)/100
+const signed=n=>n>0?'+'+fmt(n):n<0?'−'+fmt(-n):'$0'
+const touch=matchMedia('(pointer: coarse)')
 function bets(){
  const all={...state.bets}
  for(const [id,v] of pending)all[id]=(all[id]||0)+v
  return all
 }
-function say(title,text){Table.say(title+(state.point?" · Point "+state.point:""));$('#call').textContent=title;$('#outcome').textContent=text}
+function instructions(id,stake=chip){
+ const p=state.point
+ if(places[id])return 'Roll '+id+' before 7 to win '+fmt(money(stake*result(id,+id,p)))+' on '+fmt(stake)+'.'
+ if(id==='field')return 'Win on 2, 3, 4, 9, 10, 11 or 12. A 2 or 12 pays double.'
+ if(id==='pass')return '7 or 11 wins. 2, 3 or 12 loses. Any other total sets the point.'
+ if(id==='dont')return '2 or 3 wins. 7 or 11 loses. A 12 returns your bet.'
+ const n={craps:2,seven:7,yo:11}[id]
+ return 'Roll '+(id==='craps'?'2, 3 or 12':n)+' next to win '+fmt(stake*result(id,n,p))+' on '+fmt(stake)+'.'
+}
+function guide(){
+ const p=state.point,{pass,dont}=state.bets
+ if(newTotal()>Table.cash())return 'Use Undo or Clear to reduce your bets before rolling.'
+ if(pending.length){
+  const id=pending.at(-1)[0]
+  return instructions(id,bets()[id])
+ }
+ if(p){
+  if(pass&&dont)return 'A '+p+' wins Pass Line. A 7 wins Don’t Pass. Other rolls keep both in play.'
+  if(pass)return 'Roll '+p+' before 7 to win Pass Line. No extra bet needed.'
+  if(dont)return 'Roll 7 before '+p+' to win Don’t Pass. No extra bet needed.'
+  if(!sum(state.bets))return 'Line bets reopen on '+p+' or 7. You can roll for free.'
+ }
+ const active=Object.keys(state.bets)
+ if(active.length){
+  if(active.length===1)return 'Roll '+active[0]+' before 7 to win. Your bet is still in play.'
+  return 'Your place bets stay in play until their number or 7 rolls.'
+ }
+ if(Table.cash()<1)return 'Minimum bet is $1. Use Refresh Funds in the Hub to reset your balance.'
+ if(state.history.length)return 'Line bets are open. Choose a chip and tap a bet.'
+ return 'Start with Pass Line. A 7 or 11 wins on the first roll.'
+}
+function say(title,detail,hint=guide()){
+ $('#call').textContent=title
+ $('#outcome').textContent=detail
+ Table.say(hint)
+}
+function shortFunds(){
+ const available=money(Table.cash()-newTotal())
+ if(available<0)return say('Balance changed','New bets exceed your balance by '+fmt(-available)+'.')
+ if(newTotal()||sum(state.bets)||state.point){
+  return say('Chip too large',fmt(available)+' available to add.','You can still roll. Only new bets come out of your balance.')
+ }
+ if(available<1)return say('Low balance','Minimum bet is $1.','Use Refresh Funds in the Hub to reset your play balance.')
+ say('Chip too large',fmt(available)+' available.','Choose a smaller chip to place a bet.')
+}
+function ready(){
+ const all=bets(),last=pending.at(-1)
+ if(newTotal()>Table.cash()||(!state.history.length&&Table.cash()<1))return shortFunds()
+ if(last){
+  const id=last[0]
+  const active=state.bets[id]||0
+  say('Ready to roll',active?nameOf(id)+' · '+fmt(active)+' in play + '+fmt(all[id]-active)+' new':fmt(all[id])+' on '+nameOf(id))
+ }else if(state.history.length){
+  say(state.title||'Last roll · '+state.history[0],state.text||'')
+ }else say('Place a bet',fmt(chip)+' chip selected. Tap a space on the felt.')
+}
+function showHistory(){
+ const history=state.history
+ $('#removeTip').hidden=!!history.length
+ $('#removeTip').textContent=touch.matches?'Hold a bet to remove a chip':'Right-click a bet to remove a chip'
+ $('#history').hidden=!history.length
+ $('#history').setAttribute('aria-label','Roll details, newest first. '+history.join(', '))
+ $('.totals').replaceChildren(...history.map(n=>{
+  const item=document.createElement('span')
+  item.textContent=n
+  return item
+ }))
+}
 function draw(){
- const all=bets(),p=state.point
+ const all=bets(),p=state.point,cost=newTotal(),active=sum(state.bets)
  $('#puck b').classList.toggle('on',!!p)
- $('#puck b').textContent=p||'OFF'
+ $('#puck b').textContent=p?'ON':'OFF'
  $('#puck span').textContent=p?'Point is '+p:'Come-out roll'
- $('#stakes b').textContent=fmt(sum(all))
+ $('#lineTitle').textContent=p?'Line bets locked until '+p+' or 7':'Line bets'
+ $('[data-id=pass] small').textContent=p?p+' before 7':'1:1'
+ $('[data-id=dont] small').textContent=p?'7 before '+p:'1:1 · Bar 12'
+ $('#newBets').hidden=!!active&&!cost
+ $('#newBets b').textContent=fmt(cost)
+ $('#activeBets').hidden=!active
+ $('#activeBets b').textContent=fmt(active)
  $('#undo').disabled=$('#clear').disabled=busy||!pending.length
- $('#roll').disabled=!busy&&(!p&&!sum(all))
- $('#roll').textContent=busy?'Skip roll':p&&!sum(all)?'Free roll':'Roll dice'
- $('#trail').innerHTML='Last rolls '+Array.from({length:6},(_,i)=>'<span>'+(state.history[i]||'–')+'</span>').join('')
+ $('#roll').disabled=!busy&&((!p&&!sum(all))||cost>Table.cash())
+ $('#roll span').textContent=busy?'Skip roll':!cost&&p&&!active?'Free roll':!cost&&active?'Roll again':'Roll dice'
+ $('#roll').classList.toggle('skip',busy)
+ $('#history').disabled=busy
  for(const b of buttons){
-  const id=b.dataset.id
-  b.disabled=busy||!!(p&&['pass','dont'].includes(id))
+  const id=b.dataset.id,locked=p&&isLine(id),v=all[id]||0,committed=state.bets[id]||0
+  b.disabled=busy||!!locked
   b.classList.toggle('point',+id===p)
-  if(all[id])b.dataset.bet=fmt(all[id])
-  else delete b.dataset.bet
+  b.classList.toggle('activeBet',!!committed&&!busy)
+  let label=nameOf(id)
+  if(locked)label+=', locked until '+p+' or 7'
+  if(v){
+   b.dataset.bet=fmt(v)
+   const token=b.querySelector('.token')
+   token.textContent=fmt(v)
+   token.classList.toggle('wide',v>=1000)
+   token.style.setProperty('--chip-color',colors.get(v)||'#9b2843')
+   token.classList.toggle('stack',!colors.has(v)||v>committed&&committed>0)
+   if(committed)label+=', '+fmt(committed)+' in play'
+   if(v>committed)label+=', '+fmt(v-committed)+' new'
+  }else delete b.dataset.bet
+  b.setAttribute('aria-label',label)
+  b.setAttribute('aria-description',locked?b.querySelector('small').textContent:instructions(id,v||chip))
  }
  Table.lock(busy)
+ if(busy)say('Dice out','Bets locked','Skip roll shows the same result immediately.')
+ else ready()
+}
+function editBet(){
+ Table.click()
+ buttons.forEach(b=>b.classList.remove('mark'))
+ draw()
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function read(){try{return JSON.parse(localStorage.getItem(key))||state}catch{return state}}
@@ -271,14 +372,12 @@ function load(){
  const latest=read()
  if(state.id!==latest.id)pending=[]
  state=latest
- if(state.rolling){
-  busy=true;draw();say('Dice out','Bets locked')
+ busy=!!state.rolling
+ if(busy){
+  showDice(state.receipts?.[0]?.pair||[5,3])
   scheduleSettlement()
-  return
- }
- busy=false
- showDice(state.pair||[5,3])
- if(state.title)say(state.title,state.text)
+ }else showDice(state.pair||[5,3])
+ showHistory()
  draw()
 }
 function scheduleSettlement(){
@@ -290,33 +389,62 @@ function scheduleSettlement(){
   settle()
  }),Math.max(0,state.until-Date.now()))
 }
+function rollName(pair,p){
+ const n=pair[0]+pair[1]
+ if(p&&n===7)return 'Seven out'
+ if(p===n)return 'Point made'
+ if(!p&&places[n])return 'Point set'
+ if(n===2)return 'Snake eyes'
+ if(n===12)return 'Boxcars'
+ if(!p&&(n===7||n===11))return 'Natural'
+ return pair[0]===pair[1]?'Doubles':'Point stays'
+}
+function summary(entries,net,left){
+ if(!entries.length)return 'Free roll · No bets'
+ if(entries.length===1){
+  const {id,change}=entries[0]
+  if(change===null)return nameOf(id)+' · '+fmt(left)+' in play'
+  if(!change)return 'Push · '+fmt(entries[0].stake)+' returned'
+  return nameOf(id)+(change>0?' won ':' lost ')+fmt(Math.abs(change))
+ }
+ if(entries.every(e=>e.change===null))return fmt(left)+' still in play'
+ return (net?'Net '+signed(net):'Broke even')+(left?' · '+fmt(left)+' in play':'')
+}
 function settle(){
  const {pair,point:p}=state,n=pair[0]+pair[1]
- let net=0,paid=0,resolved=0
- for(const [id,v] of Object.entries(state.bets)){
-  const r=result(id,n,p)
-  if(r===null)continue
-  const profit=Math.round(r*v*100)/100
-  resolved+=v;net+=profit;paid+=v+profit
+ let profitCents=0,resolved=0
+ const entries=[]
+ for(const [id,stake] of Object.entries(state.bets)){
+  const rate=result(id,n,p)
+  const cents=rate===null?null:Math.round(rate*stake*100)
+  entries.push({id,stake,change:cents===null?null:cents/100})
+  if(cents===null)continue
+  resolved+=stake
+  profitCents+=cents
   delete state.bets[id]
-  if(r>0)$('#layout [data-id="'+id+'"]').classList.add('mark')
+  if(cents>0)$('#layout [data-id="'+id+'"]').classList.add('mark')
  }
- net=Math.round(net*100)/100
+ const net=profitCents/100,paid=money(resolved+net)
+ const receipt={pair,point:p,entries,net,paid,cost:state.cost}
+ state.receipts=[receipt,...(state.receipts||[]).slice(0,5)]
  state.history=[n,...state.history.slice(0,5)]
  state.point=p?(n===7||n===p?0:p):places[n]?n:0
- state.title=n+' · '+(p&&n===7?'Seven out':p===n?'Point made':!p&&state.point?'Point set':n===2?'Snake eyes':n===12?'Boxcars':n===11?'Yo eleven':n===7?'Natural':pair[0]===pair[1]?'Doubles':pair.join(' + '))
- const left=sum(state.bets)
- state.text=(net>0?'Won +'+fmt(net):net<0?'Lost '+fmt(-net):resolved?'Broke even':'No bets settled')+(left?' · '+fmt(left)+' in play':'')
+ state.title=n+' · '+rollName(pair,p)
+ state.text=summary(entries,net,sum(state.bets))
  state.rolling=false;save()
- if(paid)Table.credit(Math.round(paid*100)/100)
- showDice(pair);say(state.title,state.text);busy=false;draw()
+ if(paid)Table.credit(paid)
+ showDice(pair)
+ busy=false
+ showHistory()
+ draw()
  if(net>0)Table.win(net,net>=resolved*4)
 }
 function roll(){
  if(busy||(!state.point&&!sum(bets())))return
  if(read().id!==state.id){load();return}
- const cost=sum(bets())-sum(state.bets)
- if(cost&&!Table.pay(cost)){say('Not enough funds','Clear or reduce your new bets.');return}
+ const cost=newTotal()
+ if(cost&&!Table.pay(cost)){draw();shortFunds();return}
+ state.cost=cost
  state.bets=bets();pending=[];busy=true
  state.pair=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]
  state.id=crypto.getRandomValues(new Uint32Array(2)).join('-')
@@ -324,18 +452,111 @@ function roll(){
  state.until=Date.now()+(style?.duration??250)
  state.rolling=true;save();scheduleSettlement()
  buttons.forEach(b=>b.classList.remove('mark'))
- draw();say('Dice out','Bets locked')
+ draw()
  if(style)throwDice(state.pair,style)
  rattle(style)
 }
-for(const b of buttons)b.onclick=()=>{
- if(sum(bets())-sum(state.bets)+chip>Table.cash()){say('Not enough funds','Choose a smaller chip or clear new bets.');return}
- pending.push([b.dataset.id,chip]);Table.click()
- buttons.forEach(b=>b.classList.remove('mark'))
- say('Bets open','Roll when ready.');draw()
+// A receipt uses the point and stakes as they were before the throw.
+function reason({id,change},n,p){
+ if(change===null){
+  if(isLine(id)&&!p)return 'Point set at '+n
+  return 'Waiting for '+(isLine(id)?p:id)+' or 7'
+ }
+ if(change===0)return '12 returns this bet'
+ if(isLine(id))return p?(n===7?'7 before '+p:'Point '+p+' made'):'First roll of '+n
+ if(places[id])return n===7?'7 before '+id:id+' before 7'
+ if(id==='field'&&[2,12].includes(n))return 'Double payout on '+n
+ return (change>0?'Wins on ':'Misses on ')+n
 }
-$('#undo').onclick=()=>{pending.pop();Table.click();draw()}
-$('#clear').onclick=()=>{pending=[];Table.click();draw()}
+function add(parent,tag,text,style){
+ const el=document.createElement(tag)
+ if(style)el.className=style
+ el.textContent=text
+ parent.append(el)
+ return el
+}
+function receiptAt(index){
+ const el=$('#receipt'),n=state.history[index],item=state.receipts?.[index]
+ el.replaceChildren()
+ Array.from($('#rollList').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ if(!item){
+  add(el,'h3','Rolled '+n)
+  add(el,'p','Only the total was saved for this earlier roll.')
+  return
+ }
+ const {pair,point,entries,net,paid,cost}=item
+ add(el,'h3',pair.join(' + ')+' = '+n+' · '+rollName(pair,point))
+ if(!entries.length){
+  add(el,'p','Free roll. No chips were at stake.')
+  return
+ }
+ const table=add(el,'table',''),head=table.createTHead().insertRow()
+ for(const title of ['Bet','Stake','Net result'])add(head,'th',title)
+ const body=table.createTBody()
+ for(const entry of entries){
+  const {id,stake,change}=entry
+  const row=body.insertRow()
+  const cell=add(row,'td',nameOf(id))
+  add(cell,'small',reason(entry,n,point))
+  add(row,'td',fmt(stake))
+  add(row,'td',change===null?'In play':change===0?'Push':signed(change),change>0?'profit':'')
+ }
+ const row=table.createTFoot().insertRow()
+ add(row,'th','Net result').colSpan=2
+ add(row,'td',signed(net),net>0?'profit':'')
+ const balance=add(el,'p','')
+ if(cost!=null)add(balance,'span','New bets charged '+fmt(cost)+'. ')
+ add(balance,'span',paid?'Returned to balance '+fmt(paid)+' including stakes.':'No chips returned this roll.')
+ if(entries.some(e=>e.change===null))add(balance,'span','The net result excludes bets still in play.')
+}
+$('#history').onclick=event=>{
+ const list=$('#rollList')
+ list.replaceChildren()
+ state.history.forEach((n,i)=>{
+  const b=add(list,'button',n)
+  b.setAttribute('aria-label',(i?i+' '+(i===1?'roll':'rolls')+' ago':'Latest roll')+', '+n)
+  b.onclick=()=>receiptAt(i)
+ })
+ const selected=Array.from($('.totals').children).indexOf(event.target)
+ receiptAt(Math.max(0,selected))
+ $('#breakdown').scrollTop=0
+ $('#breakdown').showModal()
+}
+const values=[1,5,10,25,100]
+Table.chips(values,v=>{
+ chip=v
+ draw()
+ if(Table.cash()-newTotal()>=chip)Table.say(fmt(chip)+' chip selected. Tap a bet to add it.')
+})
+const colors=new Map(values.map((v,i)=>[v,$('#chips').children[i].style.getPropertyValue('--ink')]))
+for(const b of buttons){
+ const id=b.dataset.id
+ const token=add(b,'span','','token')
+ token.setAttribute('aria-hidden','true')
+ const preview=()=>{
+  if(!b.disabled)Table.say(nameOf(id)+' · '+instructions(id,bets()[id]||chip))
+ }
+ b.onpointerenter=e=>{if(e.pointerType==='mouse')preview()}
+ b.onfocus=()=>{if(b.matches(':focus-visible'))preview()}
+ b.onpointerleave=b.onblur=()=>{if(!busy)Table.say(guide())}
+ b.onclick=()=>{
+  if(newTotal()+chip>Table.cash()){shortFunds();return}
+  pending.push([id,chip])
+  editBet()
+ }
+ Table.onUndo(b,()=>{
+  if(busy)return
+  const i=pending.findLastIndex(([spot])=>id===spot)
+  if(i<0){
+   if(state.bets[id])Table.say(nameOf(id)+' is already in play. Only new chips can be removed.')
+   return
+  }
+  pending.splice(i,1)
+  editBet()
+ })
+}
+$('#undo').onclick=()=>{pending.pop();editBet()}
+$('#clear').onclick=()=>{pending=[];editBet()}
 $('#roll').onclick=()=>exclusive(()=>{
  if(!busy)return roll()
  const latest=read()
@@ -343,14 +564,12 @@ $('#roll').onclick=()=>exclusive(()=>{
  for(const source of contacts)source.stop()
  settle()
 })
-for(const b of buttons)Table.onUndo(b,()=>{
- if(busy)return
- const i=pending.findLastIndex(([id])=>id===b.dataset.id)
- if(i<0)return
- pending.splice(i,1);Table.click();draw();say('Chip removed','Bets open')
+addEventListener('balancechange',()=>{if(!busy)draw()})
+addEventListener('storage',e=>{
+ if(e.key!==key)return
+ $('#breakdown').close()
+ load()
 })
-Table.chips([1,5,10,25,100],v=>chip=v)
-addEventListener('storage',e=>{if(e.key===key)load()})
 addEventListener('pageshow',e=>{if(e.persisted)load()})
 load()
 })()

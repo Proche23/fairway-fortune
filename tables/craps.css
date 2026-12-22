@@ -26,25 +26,38 @@
 .die{width:var(--die);height:var(--die);position:relative}
 .die:before{content:"";position:absolute;inset:0;background:#00101fc9;filter:blur(var(--softness,calc(var(--die)*.037)));transform:translate(calc(var(--die)*.018),calc(var(--die)*.043 + var(--shadow,0px))) rotate(var(--heading));border-radius:3%}
 .die canvas{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}
-#call{font:clamp(27px,3vw,38px)/1 DiceBold;color:var(--gold);text-shadow:0 3px 2px #021327aa}
-#outcome{font:600 15px/1.4 system-ui;min-height:2.8em;margin-top:7px;text-wrap:balance}
-#trail{display:flex;gap:5px;align-items:center;font:17px DiceBold;color:#cae8ff}
-#trail span{display:block;width:30px;border-radius:50%;line-height:30px;background:#062641a8}
-#trail span:first-of-type{color:#112a3d;background:var(--gold)}
-#layout{font:22px DiceBold;text-transform:uppercase}
+/* The dealer stays put when guidance changes from bet to bet. */
+.dealer-bar .call{flex:0 1 550px;max-width:none;font:550 16px/1.4 system-ui;color:#faedce;text-wrap:pretty}
+.dealer-bar .dealer{flex-shrink:0}
+::selection{color:#082133;background:#ffdc8a}
 #craps button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
 #craps button:disabled{cursor:default}
-#layout button{position:relative;background:#06294524;border:none;box-shadow:0 0 0 1px var(--line);text-transform:uppercase;line-height:1.08;padding:8px 0}
-#layout small{display:block;font:16px DiceBold;color:#c3e6ff}
-#places,.props,.lines{display:grid;grid-template-columns:repeat(6,1fr);gap:1px}
-#places button{font:38px/1 DiceBold}
-#places button.point{background:#ffd57433;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+#craps svg{width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#result{width:100%;text-wrap:balance}
+#call{font:clamp(26px,3vw,38px)/1 DiceBold;color:var(--gold);text-shadow:0 2px 3px #021327aa}
+#outcome{font:600 15px/1.37 system-ui;min-height:2.74em;margin-top:7px;text-shadow:0 1px 2px #02132788}
+#trail{display:grid;place-items:center;min-height:40px;width:100%;font:17px DiceBold;color:#cce9fe}
+#removeTip{font:500 13px/1.35 system-ui;text-wrap:balance}
+#history{padding:5px 4px;border:0;background:none;border-radius:8px}
+#history:not([hidden]),.totals{display:flex;align-items:center;justify-content:center;gap:5px}
+#history:enabled:hover{background:#01172555;color:white}
+#history svg:last-child{width:14px}
+.totals span{display:block;width:clamp(21px,2.1vw,28px);border-radius:50%;line-height:clamp(21px,2.1vw,28px);background:#032239a8;font-variant-numeric:tabular-nums}
+.totals span:first-child{color:#102538;background:var(--gold)}
+/* Felt layout */
+#layout{font:22px DiceBold;text-transform:uppercase;min-width:0;--pad:9px}
+#layout button{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;background:#03204033;border:none;box-shadow:0 0 0 1px var(--line);text-transform:uppercase;line-height:1.08;padding:var(--pad) 0;user-select:none;-webkit-touch-callout:none;transition:background-color .12s}
+#layout small{display:block;font:16px/1.18 DiceBold;letter-spacing:0;color:#c6e7fd}
+#places,.props,.lines{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
+#places button{font:38px/1 DiceBold;min-height:calc(57px + var(--pad)*2)}
+#places button.point{background:#ffd57433;color:#ffdf8c;box-shadow:inset 0 0 0 2px var(--gold)}
 #places button:first-child,.lines button:first-child{border-radius:12px 0 0 12px}
 #places button:last-child,.lines button:last-child{border-radius:0 12px 12px 0}
-#layout .group{font:14px DiceBold;letter-spacing:3px;color:#b6dbf5;display:flex;align-items:center;gap:12px;margin:7px 0}
+#layout .group{font:14px/1.2 DiceBold;letter-spacing:2.4px;color:#bfdef4;display:flex;align-items:center;gap:12px;margin:7px 0}
 #layout .group:first-child{margin-top:0}
 .group:before,.group:after{content:"";height:1px;background:#cfe6ff55;flex:1}
 #layout [data-id=field]{width:100%;border-radius:12px 12px 0 0;margin-bottom:1px}
+[data-id=field] .label{width:100%}
 #layout [data-id=field] small{display:inline;margin-left:8px}
 .numbers{display:flex;justify-content:center;align-items:center;gap:4%;font:30px DiceBold;margin-bottom:3px}
 .numbers em{font:24px/34px DiceBold;width:36px;border:1px solid;border-radius:50%;color:var(--gold)}
@@ -52,86 +65,324 @@
 #layout [data-id=seven]{color:#ffdfaf;background:#73082644}
 #layout .props button:first-child{border-radius:0 0 0 12px}
 #layout .props button:last-child{border-radius:0 0 12px 0}
-.lines button{grid-column:span 3;font-size:26px!important;letter-spacing:.06em}
-#layout [data-id=pass]{background:#ffcf6726;color:#ffe1a2}
-#layout .lines button:disabled{background:#05172e66;color:#abbdc8}
-#layout button.mark{animation:hit 1.5s ease-out}
-@keyframes hit{0%,45%{background:#ffe48d6b;box-shadow:inset 0 0 0 3px #ffeb9c}}
-#layout button:focus-visible{outline:3px solid white;z-index:2}
-@media(hover:hover){#layout button:enabled:hover{background:#d2eaff33}#actions button:enabled:hover{filter:brightness(1.17)}}
-#layout button:enabled:active{background:#fff3}
-#layout button[data-bet]:after{content:attr(data-bet);position:absolute;right:3%;bottom:4%;min-width:36px;height:36px;padding:0 2px;box-sizing:border-box;line-height:30px;border-radius:50%;background:#a11228;border:3px dashed white;box-shadow:0 3px #670313,0 5px 9px #021328aa;letter-spacing:0;color:white;font-family:DiceBold;font-size:15px;animation:bet .16s ease-out}
-@keyframes bet{from{transform:translateY(8px) scale(1.12)}}
-#rail,#actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#rail{padding:20px 2%}
-#stakes{display:grid;font:26px DiceBold;line-height:1.1}
-#stakes span{font:14px system-ui;color:#c0d4d9}
-#actions button{background:#10292f;border:1px solid #739094;border-radius:10px;font:20px DiceBold;height:50px;padding:0 18px}
+.lines button{grid-column:span 3}
+.lines .label{font-size:26px;letter-spacing:.05em}
+#layout [data-id=pass]{background:#fcca5833;color:#ffe09a}
+#layout .lines button:disabled{background:#05172e66;color:#b4cada}
+#layout .lines button.activeBet{background:#142f4099;color:#fff3c4}
+#layout button.mark{animation:hit 1.25s ease-out}
+@keyframes hit{0%,42%{background:#ffe48d55;box-shadow:inset 0 0 0 3px #ffeb9c}}
+#layout button:focus-visible{outline:3px solid white;outline-offset:-3px;z-index:2}
+@media(hover:hover){
+ #layout button:enabled:hover{background-color:#d2eaff33}
+ #actions button:enabled:hover{filter:brightness(1.14)}
+}
+#layout button:enabled:active{background-color:#fff3}
+/* Keep the chip and bet label in separate spaces, even for mixed stacks. */
+.token{display:none}
+[data-bet] .token{
+ --size:37px;display:grid;place-items:center;position:absolute;right:6%;bottom:50%;transform:translateY(50%);
+ border-radius:50%;height:var(--size);min-width:var(--size);padding:0 4px;border:3px dashed #fff1d4;
+ background:linear-gradient(140deg,#ffffff25,#0002),var(--chip-color);color:white;letter-spacing:0;
+ box-shadow:0 2px 1px #080e1cbb,0 4px 7px #031326aa,inset 0 0 0 2px #0002;text-shadow:0 1px 2px #0009;
+ font:16px/1 DiceBold;animation:bet .18s ease-out
+}
+.token.stack{border-radius:24px;box-shadow:0 2px 1px #03142f99,0 4px 1px var(--chip-color),0 6px 8px #031326aa}
+@keyframes bet{from{translate:0 -6px;scale:1.12}}
+#layout button[data-bet]{background-color:#03274699}
+#layout .activeBet:before,#activeBets span:before{
+ content:"";display:inline-block;width:13px;height:14px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M4 8V6a4 4 0 0 1 8 0v2' stroke='%23ffdf99' fill='none' stroke-width='2'/%3E%3Crect x='1.5' y='7' width='13' height='10' rx='2' fill='%23ffdf99'/%3E%3Cpath d='M8 11v2' stroke='%230e354a' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E")
+}
+#layout .activeBet:before{position:absolute;left:6px;top:6px}
+#activeBets span:before{vertical-align:-1px;margin-right:4px}
+#places button[data-bet],.props button[data-bet],.lines button[data-bet]{gap:7%;padding-inline:3px}
+#places .token,.props .token,.lines .token{position:static;transform:none}
+#places [data-bet] .token{--size:34px;font-size:15px;padding-inline:2px}
+#places [data-bet] .label{font-size:32px;line-height:1.19}
+#layout .props [data-bet] .label{white-space:nowrap}
+/* The rail separates chips that will be charged from bets already paid for. */
+#rail,#actions,#stakes{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rail{padding:22px 2%}
+#stakes{gap:20px;font:26px/1.08 DiceBold;font-variant-numeric:tabular-nums}
+#stakes span{display:block;font:14px system-ui;color:#c1dadd;white-space:nowrap}
+#actions button{display:flex;align-items:center;justify-content:center;gap:7px;background:#10292f;border:1px solid #66868a;border-radius:10px;font:20px DiceBold;height:50px;padding:0 16px}
 #actions button:disabled{opacity:.56}
-#actions #roll{background:linear-gradient(#ffebac,#dba24b);color:#301d06;border:1px solid #ffe797;min-width:156px;box-shadow:0 4px #875521;text-transform:uppercase;font-size:24px}
+#actions #roll{background:linear-gradient(#ffebac,#dba24b);color:#301d06;border:1px solid #ffe797;min-width:164px;box-shadow:0 3px 1px #875521,0 5px 9px #0004;text-transform:uppercase;font-size:24px}
+#roll.skip svg{display:none}
+#actions button:enabled:active{transform:translateY(2px)}
+/* Rules and itemized rolls */
+#rules,#breakdown{width:min(94vw,520px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#628782 #0e2a2e;background:#0e2a2e;color:#fff1cd;border:1px solid #bd9758;border-radius:16px;padding:0 24px 20px;line-height:1.48;box-shadow:0 15px 60px #0009}
+#breakdown::backdrop{background:#01090acc}
+#rules h2,.dialogHead{position:sticky;top:0;background:#0e2a2e;padding:18px 0 12px;margin:0;border-bottom:1px solid #55706d}
+.dialogHead{display:flex;align-items:center;justify-content:space-between}
+#rules h2,#breakdown h2{font:32px/40px DiceBold;color:var(--gold);margin:0}
+#rules .dismiss{position:sticky;top:18px;margin:18px 0 0 6px;z-index:1}
+#breakdown button{font:19px DiceBold;background:#143738;color:inherit;border:1px solid #52736f;min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer}
+#breakdown button:hover{border-color:var(--gold)}
+#rollList{display:flex;gap:8px;margin:18px 0}
+#rollList button{flex:0 1 44px;padding:0;min-width:32px;aspect-ratio:1;border-radius:50%;font-size:22px}
+#rollList button[aria-pressed=true]{color:#0e2a2e;background:var(--gold);border-color:var(--gold)}
+#rules h3,#receipt h3{margin:22px 0 8px;font:24px/1.15 DiceBold;color:#ffda8b}
+#rules p,#receipt p{margin:12px 0;color:#e2edeb}
+#rules strong{color:#fff1ce}
+dialog table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;text-align:left}
+dialog :is(th,td){padding:9px 0;border-bottom:1px solid #486563}
+dialog th,#receipt small{font-size:13px;color:#c0d7d7}
+dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
+#receipt small{display:block;font-weight:400}
+#receipt table td:first-child,#receipt table td:last-child{font-weight:650}
+#receipt tfoot :is(td,th){border:0;font-size:17px}
+#receipt .profit{color:#94ebbd}
+#receipt p{font-size:14px}
+#receipt p span{display:block}
+@media(min-width:841px) and (min-height:700px){
+ #craps{margin-top:clamp(14px,calc(15svh - 95px),60px)}
+ #layout{--pad:clamp(9px,1.6svh,20px)}
+ #rail{padding-block:28px}
+}
+@media(min-width:841px) and (max-width:1050px){
+ #rail{padding-inline:0}
+ #actions button{padding-inline:11px}
+ #actions #roll{min-width:140px}
+ #rail #chips{gap:7px}
+ #chips button{width:46px}
+ #stakes{gap:12px;font-size:22px}
+ #trail{font-size:15px}
+ #history:not([hidden]),.totals{gap:3px}
+ #puck{font-size:21px;letter-spacing:1px}
+ #removeTip{font-size:12px}
+}
+@media(min-width:841px) and (max-height:699px){
+ .table-header{height:54px}
+ .portrait{width:40px;height:56px}
+ #craps{margin-block:10px;--die:clamp(54px,5.75vw,72px)}
+ #layout{--pad:7px}
+ #rail{padding-block:18px}
+}
 @media(max-width:840px){
- #craps{--die:50px;margin-top:10px}
- #pit{grid-template-columns:1fr;gap:12px;padding:17px;border-radius:26px;--wall:28px}
+ .dealer-bar .call{font-size:15px}
+ #craps{--die:50px;margin:10px auto 0}
+ #pit{grid-template-columns:minmax(0,1fr);gap:11px;padding:17px 17px calc(var(--wall) + 10px);border-radius:26px;--wall:28px}
  #backWall{inset:auto 0 0;width:100%;height:var(--wall);--across:180deg;box-shadow:0 -4px 8px #00111d96;border-radius:0 0 22px 22px}
  #pit:after{border-radius:18px;inset:5px}
- #throw{display:grid;grid-template-columns:45% 55%;row-gap:5px}
+ #throw{display:grid;grid-template-columns:45% 55%;row-gap:3px}
  #puck{font-size:16px;letter-spacing:.5px;gap:7px;justify-content:center}
  #puck b{width:32px;font:14px/26px DiceBold}
  #dice{grid-row:1/3;height:100px;gap:min(19%,var(--die)*.72)}
  #outcome{font-size:12px;margin-top:3px}
  #call{font-size:22px}
- #trail{grid-column:1/-1;justify-content:center;font-size:14px}
- #trail span{width:23px;line-height:23px}
- #layout{font-size:18px}
+ #trail{grid-column:1/-1;min-height:34px;font-size:15px}
+ #history{padding-block:4px}
+ #removeTip{font-size:12px}
+ .totals span{width:23px;line-height:23px}
+ #layout{font-size:18px;--pad:5px}
  #layout small{font-size:13px}
- #layout button{padding:5px 0}
  #layout .group{margin:5px 0;font-size:12px}
  #places button{font-size:28px}
  .numbers{font-size:23px}
  .numbers em{font:20px/26px DiceBold;width:28px}
- .lines button{font-size:20px!important}
- #rail{flex-wrap:wrap;padding:12px 1%}
+ .lines .label{font-size:20px}
+ [data-bet] .token{--size:30px;font:14px/1 DiceBold;padding:0 2px;border-width:2px}
+ #rail{padding:12px 1%;gap:8px}
+ #rail #chips{gap:9px}
+ #chips button{width:42px}
  #actions{flex:1;gap:5px}
- #actions button{padding:0 12px;height:44px;font-size:17px}
+ #actions button{padding:0 10px;height:44px;font-size:17px}
  #actions #roll{flex:1;min-width:90px;font-size:20px}
- #layout button[data-bet]:after{min-width:28px;height:28px;font:13px/24px DiceBold;border-width:2px}
+ #stakes{gap:12px;font-size:22px}
+ #stakes span{font-size:12px}
 }
-@media(max-width:660px){#rail #chips{width:100%;justify-content:center}}
-@media(max-width:380px){#craps{--die:39px}#actions button{padding:0 7px}#puck{font-size:14px}}
-@media(prefers-reduced-motion:reduce){#layout button,#layout button:after{animation:none!important}}
-
-@media(min-width:841px) and (min-height:700px){
- #craps{margin-top:clamp(16px,calc(15svh - 95px),60px)}
- #layout button{padding-block:clamp(9px,1.65vh,20px)}
- #rail{padding-block:30px}
+@media(min-width:841px) and (max-width:1120px),(max-width:620px){
+ #places button[data-bet]{flex-direction:column;gap:3px}
+ #places [data-bet] .label{font-size:26px;line-height:1}
+ #places [data-bet] .token{--size:28px;font:14px/1 DiceBold;border-width:2px}
+ #places [data-bet] small{display:none}
+ #layout .props [data-bet],#layout .lines [data-bet]{gap:4%}
+ #layout .activeBet:before{width:10px;height:12px;left:3px;top:3px}
 }
-@media(min-width:381px) and (max-width:410px){#craps{--die:43px}}
-@media(max-width:840px) and (min-height:775px){
- #pit{padding-block:26px;gap:18px}
- #dice{height:120px}
- #layout button{padding-block:8px}
- #rail{gap:19px;padding-block:21px}
+@media(max-width:680px){
+ .dealer-bar{min-height:67px}
+ .dealer-bar .call{font:550 13px/1.32 system-ui}
+ #rail{flex-wrap:wrap;gap:12px}
+ #rail #chips{width:100%;justify-content:center}
+ #actions #roll{max-width:236px}
+ #rules,#breakdown{padding:0 16px 14px;font-size:15px}
+ #rules h2,#breakdown h2{font-size:26px}
+ dialog table{font-size:14px}
+ #receipt small{font-size:12px;max-width:15ch}
 }
-@media(max-width:660px) and (max-height:735px){
- #pit{padding:12px;row-gap:8px}
+@media(max-width:620px){
+ #places button{min-height:0;height:calc(44px + var(--pad)*2)}
+ #places button[data-bet]{padding-block:0}
+ #places [data-bet] .label{font-size:20px}
+ #places [data-bet] .token{--size:23px;font-size:13px}
+ #layout .props [data-bet] .label{font-size:16px}
+ #layout .props [data-bet] small{font-size:12px}
+ #layout .props button{height:calc(35px + var(--pad)*2)}
+ #layout [data-id=field][data-bet] .label{padding-right:13%}
+ [data-id=field] .token{right:3%}
+}
+@media(max-width:480px){
+ #actions #undo svg{display:none}
+ #stakes:has(>div:not([hidden])+div:not([hidden]))~#actions #roll svg{display:none}
+ #rail{gap:10px}
+ #activeBets span:before{width:9px;height:11px;margin-right:2px}
+ #actions button{padding-inline:8px}
+ #layout .props [data-bet] .token{--size:25px;font-size:13px}
+ #layout .lines [data-bet] .label{font-size:18px}
+ .lines button{height:calc(37px + var(--pad)*2)}
+ #layout [data-id=field][data-bet] .numbers{gap:3.5%}
+ #layout .props [data-bet] .label{font-size:15px}
+ .props [data-bet] small{letter-spacing:-.02em}
+}
+@media(max-width:410px){
+ #craps{--die:43px}
+ #stakes{gap:8px;font-size:21px}
+ #stakes span{font-size:11px}
+ #rail{gap:8px}
+ #actions button{padding-inline:7px}
+ #layout .props [data-bet] small span{display:none}
+ #layout .props [data-bet] .label{font-size:14px}
+ #layout .props [data-bet] .token.wide{font-size:11px}
+ #layout .lines button.activeBet{padding-left:12px}
+ #places .token.wide,.props .token.wide{padding-inline:1px;font-size:11px}
+}
+@media(max-width:380px){
+ #craps{--die:39px}
+ #puck{font-size:14px;gap:4px}
+ #actions #roll{min-width:78px;font-size:18px}
+ #actions #roll svg{display:none}
+ #rail{padding-inline:0}
+ #layout .group{letter-spacing:1.45px}
+ #layout .lines [data-bet] .label{font-size:16px}
+ .numbers{gap:3%}
+ #trail{font-size:14px}
+ #history:not([hidden]),.totals{gap:3px}
+}
+@media(max-width:350px){
+ .dealer-bar .call{font:16px/1.1 DiceBold}
+ #actions button{padding:0 5px;font-size:16px}
+ #stakes{font-size:18px;gap:5px}
+ #stakes span{font-size:10px}
+ #call{font-size:20px}
+ #layout .props [data-bet] .label{font-size:13px}
+ #layout .props [data-bet] .token{font-size:12px}
+ #layout .lines [data-bet] .label{font-size:15px}
+ #layout .lines button.activeBet{gap:3px}
+ #layout button[data-id=field] small{margin-left:2px;font-size:12px}
+ #rules h2,#breakdown h2{font-size:24px}
+}
+@media(max-width:840px) and (min-height:790px){
+ #pit{padding-top:22px;gap:14px}
+ #dice{height:116px}
+ #layout{--pad:8px}
+ #rail{gap:16px;padding-block:19px}
+}
+@media(max-width:680px) and (max-height:735px){
+ #craps{margin-top:5px}
+ #pit{--wall:22px;padding:10px 12px calc(var(--wall) + 7px);row-gap:4px}
  #rail{padding-block:10px}
  #layout .group{margin-block:3px}
- #layout button{padding-block:4px}
- #dice{height:85px}
+ #layout{--pad:4px}
+ #dice{height:80px}
+ #trail{min-height:29px}
+ #history{padding-block:3px}
 }
-@media(max-width:660px) and (max-height:625px){
- #trail{display:none}
- #dice{height:76px}
- #layout .group{font-size:10px;letter-spacing:1px}
+@media(max-width:680px) and (max-height:650px){
+ .table-header{height:46px}
+ .dealer-bar{min-height:53px;padding-block:2px}
+ .dealer-bar .portrait{width:33px;height:46px}
+ .dealer-bar .call{font:16px/1.04 DiceBold}
+ #pit{padding-top:7px;row-gap:2px}
+ #throw{row-gap:0}
+ #trail{min-height:25px}
+ #history{padding-block:1px}
+ #removeTip{font-size:11px}
+ #dice{height:70px}
+ #call{font-size:19px}
+ #outcome{line-height:1.15;min-height:2.3em}
+ #layout .group{font-size:11px;margin-block:2px;letter-spacing:1px}
+ #layout .group:first-child{margin-top:0}
  #layout small{font-size:12px}
- #layout button{padding-block:3px}
- #places button{font-size:22px}
+ #layout{--pad:2px;font-size:17px}
+ #places [data-bet] .label{font-size:19px}
+ #places [data-bet] .token{--size:21px}
  #puck b{width:26px;line-height:20px}
  .numbers em{width:24px;line-height:22px}
+ #rail{padding-block:7px;gap:7px}
+ #chips button{width:38px}
+ #actions button{height:40px}
 }
-@media(max-width:840px){
- #pit{padding-bottom:calc(var(--wall) + 10px)}
+@media(max-width:680px) and (min-height:651px) and (max-height:687px){
+ .table-header{height:50px}
+ .dealer-bar{min-height:60px;padding-block:3px}
+ .dealer-bar .portrait{height:52px}
+ #layout{--pad:3px}
 }
-@media(max-width:660px) and (max-height:735px){
- #pit{--wall:22px;padding-bottom:calc(var(--wall) + 7px)}
+@media(max-width:680px) and (max-height:590px){
+ #pit{--wall:18px}
+ #layout .group{margin-block:1px}
+ #layout .props button{height:36px}
+ #layout .lines button{height:38px}
+}
+/* Keep the betting rail within reach in landscape on phones. */
+@media(min-width:630px) and (max-height:525px){
+ body{display:grid;grid-template-columns:auto minmax(0,1fr)}
+ .table-header,.dealer-bar{height:54px;min-height:0;padding:0 8px;gap:8px;border-bottom:1px solid #a8874d;background:linear-gradient(#103336,#081e23)}
+ .table-header .brand{font-size:24px}
+ .table-header .purse{font-size:19px}
+ .table-header .purse small{font-size:10px}
+ .table-header :is(button,a){font-size:16px;height:34px;padding:0 6px}
+ .table-header input,.dealer small{display:none}
+ .dealer-bar .dealer{font-size:16px;gap:5px;padding-right:5px}
+ .dealer-bar .portrait{height:42px;width:31px}
+ .dealer-bar .call{font:15px/1.04 DiceBold}
+ #craps{grid-column:1/-1;margin:clamp(5px,calc(7svh - 20px),14px) auto 0;width:min(98vw,1000px);--die:clamp(40px,11svh,55px)}
+ #pit{grid-template-columns:35% 1fr;--wall:24px;padding:10px 34px 10px 12px;border-radius:26px;gap:1%}
+ #backWall{inset:0 0 0 auto;width:var(--wall);height:auto;border-radius:0 22px 22px 0;--across:90deg;box-shadow:-4px 0 8px #00111d96}
+ #pit:after{border-radius:18px;inset:5px}
+ #throw{display:flex;gap:2px}
+ #puck{font-size:16px;letter-spacing:1px;gap:7px}
+ #puck b{width:32px;font:14px/26px DiceBold}
+ #dice{height:calc(var(--die)*1.85)}
+ #call{font-size:24px}
+ #outcome{font-size:12px;margin-top:3px;line-height:1.25;min-height:2.5em}
+ #trail{font-size:14px;min-height:28px}
+ #history:not([hidden]),.totals{gap:3px}
+ #history{padding:4px 0}
+ #history svg{display:none}
+ #removeTip{font-size:11px}
+ .totals span{width:19px;line-height:19px}
+ #layout{--pad:clamp(2px,calc(9svh - 31px),13px);font-size:16px}
+ #layout .group{font-size:11px;letter-spacing:1.6px;margin:3px 0}
+ #layout small{font-size:12px}
+ #places button{font-size:27px;min-height:calc(42px + var(--pad)*2)}
+ #places button[data-bet]{padding-block:0;gap:3px;flex-direction:column}
+ #places [data-bet] .label{font-size:19px;line-height:1}
+ #places [data-bet] .token{--size:20px;font-size:12px;border-width:2px}
+ #places [data-bet] small{display:none}
+ #layout .activeBet:before{width:10px;height:12px;top:3px;left:3px}
+ .numbers{font-size:20px}
+ .numbers em{font:18px/21px DiceBold;width:23px}
+ .lines .label{font-size:19px}
+ [data-bet] .token{--size:27px;border-width:2px;font-size:13px;padding-inline:2px}
+ #rail{padding:10px 0;gap:8px;flex-wrap:nowrap}
+ #rail #chips{gap:7px;width:auto}
+ #chips button{width:39px}
+ #chips button span{font-size:16px}
+ #stakes{gap:9px;font-size:20px}
+ #stakes span{font-size:11px}
+ #actions{flex:initial;gap:5px}
+ #actions button{font-size:17px;height:39px;padding:0 9px}
+ #actions #roll{font-size:18px;min-width:115px}
+ #actions #undo svg{display:none}
+}
+@media(min-width:630px) and (max-height:369px){
+ #pit{padding-block:7px}
+ #rail{padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ #craps button,#craps .token{animation:none!important;transition:none!important}
+ #layout button.mark{box-shadow:inset 0 0 0 2px #ffeb9c}
 }

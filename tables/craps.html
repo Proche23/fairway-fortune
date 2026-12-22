@@ -1,52 +1,90 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Craps • Game Hub</title>
-<link rel="stylesheet" href="table.css?v=flat5"><link rel="stylesheet" href="craps.css?v=flat5">
+<link rel="stylesheet" href="table.css?v=flat5"><link rel="stylesheet" href="craps.css?v=felt6">
+</head>
 <body data-game="Craps">
-<main id="craps">
+<main id="craps" aria-label="Craps table">
 <div id="pit">
  <div id="backWall" aria-hidden="true"><i></i><i></i></div>
  <div id="throw">
   <div id="puck"><b>OFF</b><span>Come-out roll</span></div>
   <div id="dice" aria-hidden="true"></div>
-  <div aria-live="polite"><div id="call">Place your bets</div><div id="outcome">Choose a chip, then tap the felt.<br>Try the Pass Line to start.</div></div>
-  <div id="trail">Last rolls</div>
+  <div id="result" role="status" aria-live="polite" aria-atomic="true">
+   <div id="call">Place a bet</div>
+   <div id="outcome"></div>
+  </div>
+  <div id="trail">
+   <div id="removeTip"></div>
+   <button id="history" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M4 9a9 9 0 1 1 1 8M12 7v5l3 2"/></svg>
+    Roll details <b class="totals"></b>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+   </button>
+  </div>
  </div>
- <div id="layout">
+ <div id="layout" role="group" aria-label="Betting spots">
   <div class="group">Place bets</div>
   <div id="places"></div>
   <div class="group">One roll</div>
-  <button data-id="field"><span class="numbers"><em>2</em> <span>3</span><span>4</span><span>9</span><span>10</span><span>11</span> <em>12</em></span>Field <small>1:1 &nbsp; · &nbsp; 2 and 12 pay double</small></button>
+  <button data-id="field"><span class="label">
+    <span class="numbers"><em>2</em> <span>3</span><span>4</span><span>9</span><span>10</span><span>11</span> <em>12</em></span>
+    Field <small>1:1 &nbsp; · &nbsp; 2 and 12 pay double</small>
+  </span></button>
   <div class="props">
-   <button data-id="craps">Any Craps <small>2, 3, 12 &nbsp; · &nbsp; 7:1</small></button>
-   <button data-id="seven">Any 7 <small>4:1</small></button>
-   <button data-id="yo">Eleven <small>15:1</small></button>
+   <button data-id="craps"><span class="label">Any Craps <small><span>2, 3, 12 &nbsp; · &nbsp; </span>7:1</small></span></button>
+   <button data-id="seven"><span class="label">Any 7 <small>4:1</small></span></button>
+   <button data-id="yo"><span class="label">Eleven <small>15:1</small></span></button>
   </div>
-  <div class="group">Line bets</div>
+  <div class="group" id="lineTitle">Line bets</div>
   <div class="lines">
-   <button data-id="pass">Pass Line <small>1:1</small></button>
-   <button data-id="dont">Don’t Pass <small>1:1 · Bar 12</small></button>
+   <button data-id="pass"><span class="label">Pass Line <small>1:1</small></span></button>
+   <button data-id="dont"><span class="label">Don’t Pass <small>1:1 · Bar 12</small></span></button>
   </div>
  </div>
 </div>
 <div id="rail">
- <div id="chips"></div>
- <div id="stakes"><span>On table</span><b>$0</b></div>
- <div id="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="roll">Roll dice</button></div>
+ <div id="chips" role="group" aria-label="Choose a chip"></div>
+ <div id="stakes" aria-label="Bets" role="group">
+  <div id="newBets"><span>New bets</span><b>$0</b></div>
+  <div id="activeBets" hidden><span>In play</span><b>$0</b></div>
+ </div>
+ <div id="actions">
+  <button id="undo" aria-label="Undo last chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+  <button id="clear" aria-label="Clear new bets">Clear</button>
+  <button id="roll"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(14 12 12)"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.15M16 8h.15M12 12h.15M8 16h.15M16 16h.15" stroke-width="3"/></g></svg><span>Roll dice</span></button>
+ </div>
 </div>
 </main>
-<dialog id="rules">
-<h2>How to play craps</h2>
-<p>Pick a chip and tap a bet to add it. Right-click or hold a spot to remove its newest uncommitted chip. Undo or clear new chips before rolling. Roll the dice to play all bets together. You can roll again with just the bets still in play.</p>
-<h3>Line bets</h3>
-<p>With the puck OFF, Pass Line wins on 7 or 11 and loses on 2, 3 or 12. Don’t Pass wins on 2 or 3, pushes on 12 and loses on 7 or 11.</p>
-<p>Any other total becomes the point and locks line bets. Hit the point before 7 to win Pass Line. Roll 7 first to win Don’t Pass. Either result turns the puck OFF. With a point but no bets, use Free Roll to keep rolling at no cost until the point or a 7 appears. Both pay even money.</p>
-<h3>Place bets</h3>
-<p>Your number must roll before a 7. These bets work on every roll, even on the come-out. They stay in play until they win or lose. Wins return the stake plus the printed profit, rounded to the nearest cent.</p>
-<h3>One roll</h3>
-<p>Field wins on 2, 3, 4, 9, 10, 11 and 12. It pays even money except 2 and 12 pay 2:1. Any Craps covers 2, 3 or 12. Any 7 and Eleven cover their exact totals. All other totals lose these bets.</p>
-<p>On table includes both new chips and committed bets. Results show the net change for settled bets only. Unsettled bets stay on this device when you leave.</p>
+<dialog id="breakdown" aria-labelledby="receiptTitle">
+ <div class="dialogHead"><h2 id="receiptTitle">Roll details</h2><form method="dialog"><button class="dismiss">Close</button></form></div>
+ <div id="rollList" role="group" aria-label="Recent rolls, newest first"></div>
+ <div id="receipt" aria-live="polite"></div>
 </dialog>
-<script src="../wallet.js"></script><script src="table.js?v=flat5"></script><script src="glove.js?v=flat5"></script><script src="dealer.js?v=flat5"></script><script src="die.js?v=flat5"></script><script src="craps.js?v=flat5"></script>
+<dialog id="rules" aria-labelledby="rulesTitle">
+ <h2 id="rulesTitle">How to play craps</h2>
+ <p>Each roll adds the two dice together. To start, pick a chip, tap <strong>Pass Line</strong> and press <strong>Roll dice</strong>.</p>
+ <h3>Follow the puck</h3>
+ <p><strong>OFF · First roll</strong><br>Pass Line wins on 7 or 11 and loses on 2, 3 or 12. Any other total sets the point. Your bet stays on the table.</p>
+ <p><strong>ON · Point set</strong><br>Roll the point again before a 7 to win Pass Line. A 7 first loses. Keep rolling at no extra cost until one of those numbers comes up. Then line bets reopen.</p>
+ <p><strong>Don’t Pass</strong> wins when Pass Line loses, except a first-roll 12 gives your bet back. Both line bets pay 1:1.</p>
+ <h3>Other bets</h3>
+ <p><strong>Place bets</strong> win if your number comes up before 7. They work on every roll, including the first, and stay in play until they win or lose.</p>
+ <p><strong>One roll</strong> bets end on the next roll. Totals outside the winning numbers lose.</p>
+ <table><thead><tr><th>Bet</th><th>Winning totals</th><th>Pays</th></tr></thead>
+ <tbody>
+  <tr><td>Field</td><td>3, 4, 9, 10, 11</td><td>1:1</td></tr>
+  <tr><td>Field</td><td>2, 12</td><td>2:1</td></tr>
+  <tr><td>Any Craps</td><td>2, 3, 12</td><td>7:1</td></tr>
+  <tr><td>Any 7</td><td>7</td><td>4:1</td></tr>
+  <tr><td>Eleven</td><td>11</td><td>15:1</td></tr>
+ </tbody></table>
+ <h3>Chips and payouts</h3>
+ <p>Tap again to add another chip. Right-click a spot, hold it on touch, or focus it and press Delete to remove its newest chip. <strong>Undo</strong> removes the last chip anywhere. <strong>Clear</strong> removes all new chips.</p>
+ <p>Only <strong>new bets</strong> come out of your play balance when you roll. Bets <strong>in play</strong> are already paid for and stay on this device. With a point and no bets, <strong>Free roll</strong> keeps the game moving until the point or 7 rolls.</p>
+ <p>Odds show profit. At 7:6 a winning $6 bet earns $7 plus your $6 back. Payouts round to the nearest cent. Open <strong>Roll details</strong> to check the last six rolls.</p>
+</dialog>
+<script src="../wallet.js"></script><script src="table.js?v=flat5"></script><script src="glove.js?v=flat5"></script><script src="dealer.js?v=flat5"></script><script src="die.js?v=flat5"></script><script src="craps.js?v=felt6"></script>
 </body></html>
