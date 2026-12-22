@@ -80,17 +80,20 @@ class Glove {
  // Project the prop into the same depth buffer. The back of the card can
  // hide the thumb while the index finger lies on the face of the card.
  occlude({object:o,mode,angle,side,scale,grip},pivot){
-  if(!o||grip<.25)return
+  if(!o||(mode!=='cup'&&grip<.25))return
   const {depth,w,x0,y0}=this,s=this.scale
   const u=scale/s,cs=Math.cos(angle)*u,sn=Math.sin(angle)*u
   const ox=x0+pivot[0]*s,oy=y0+pivot[1]*s
-  const card=mode==='card',die=mode==='die'
+  const card=mode==='card',die=mode==='cup'
   const radius=o.width/2,half=card?o.height/2:radius
-  const z0=pivot[2]*s-(1-grip)*s*80
+  const z0=pivot[2]*s+(die?o.dz/u:-(1-grip)*s*80)
   const ca=Math.cos(o.rotation||0),sa=Math.sin(o.rotation||0)
   // While held, the three pairs of parallel faces bound the depth of a
   // die at each fingertip. Use the same axes that draw its visible sides.
-  const planes=die?o.basis.map(([x,y,z])=>[-x/z,-y/z,radius/Math.abs(z)]):null
+  const planes=die?o.basis.map(([x,y,z])=>{
+   const d=Math.abs(z)<.00001?.00001:z
+   return [-x/d,-y/d,radius/Math.abs(d)]
+  }):null
   for(let j=1;j<this.h-1;j++){
    const base=(j-oy)
    for(let i=1;i<w-1;i++){
@@ -107,7 +110,6 @@ class Glove {
       back=Math.max(back,center-plane[2])
      }
      if(h<back)continue
-     h-=radius*.32
     }else if(card){
      const a=dx*ca+dy*sa,b=dy*ca-dx*sa
      if(Math.abs(a)>radius||Math.abs(b)>half)continue
@@ -152,16 +154,20 @@ class Glove {
   }
   this.ctx.putImageData(pixels,0,0)
  }
+ // Shared with objects carried by the hand, in wrist coordinates.
+ static projection(roll,pitch){
+  const cs=Math.cos(roll),sn=Math.sin(roll),cp=Math.cos(pitch),sp=Math.sin(pitch)
+  return ([x,y,z])=>{
+   const depth=z*cs-x*sn
+   return [x*cs+z*sn,y*cp-depth*sp,y*sp+depth*cp]
+  }
+ }
  // Build the hand from the wrist forwards. Flexion at the second and
  // third knuckles is relative to the preceding phalanx, not the palm.
  pose(options){
   const {grip:g,mode,spread,roll,pitch,angle,side}=options
   this.depth.fill(-500)
-  const cs=Math.cos(roll),sn=Math.sin(roll),cp=Math.cos(pitch),sp=Math.sin(pitch)
-  const point=([x,y,z])=>{
-   const depth=z*cs-x*sn
-   return [x*cs+z*sn,y*cp-depth*sp,y*sp+depth*cp]
-  }
+  const point=Glove.projection(roll,pitch)
   const bone=(a,b,...r)=>this.segment(point(a),point(b),...r)
   const wrist=[0,-4,0]
   bone([0,-35,0],wrist,25,23,5,.69)
@@ -169,7 +175,11 @@ class Glove {
   bone([-11,6,0],[-23,51,-2],14,16,7,.8)
   bone([12,5,-1],[22,50,-3],12,15,8,.74)
   bone([-21,63,0],[21,61,-1],17.5,16,7,.78)
-  const die=mode==='die',card=mode==='card',knob=mode==='knob'
+  const cup=mode==='cup',card=mode==='card',knob=mode==='knob'
+  if(cup){
+   bone([-9,9,-5],[-22,43,-8],13,17,8,.82)
+   bone([10,10,-4],[23,46,-5],13,15,7,.9)
+  }
   const roots=[[-26,79,0],[-7,83,2],[12,79,1],[28,70,-3]]
   const lengths=[[35,21,15],[39,24,16],[37,22,15],[30,16,13]]
   const radius=[10.3,10.3,9.8,8.7]
@@ -198,27 +208,31 @@ class Glove {
    }
    tips[i]=a
   }
-  // Thumb opposition. The ball and spindle sit between the thumb and index
-  // pads. A die needs a wider opening and the card slips under the index.
-  const index=tips[0],gap=die?72:card?7:knob?41:34
+  // Pinch the card or ball at the fingertips. For a pair of dice the thumb
+  // folds across the side of the palm and the fingers curl around both.
+  const index=tips[0],gap=card?7:knob?41:34
   const target=[index[0]-gap,index[1]-(card?18:0),index[2]-(card?18:1)]
-  const thumb=[[-18,27,-4],[-44,51,-8],[-60,74,-14],[-64-9*spread-(die?9:0),97,-18]]
-  const closed=[thumb[0],[-45,55,-7],[die?-65:card?-48:-57,86,-21],target]
+  const thumb=[[-18,27,-4],[-44,51,-8],[-60,74,-14],[-64-9*spread,97,-18]]
+  const closed=cup?[thumb[0],[-42,39,-17],[-40,52,-39],[-26,64,-51]]:
+    [thumb[0],[-45,55,-7],[card?-48:-57,86,-21],target]
   for(let i=1;i<=3;i++){
    thumb[i]=thumb[i].map((n,k)=>n+(closed[i][k]-n)*g)
    bone(thumb[i-1],thumb[i],[0,17,13,10.5][i],[0,13,10.5,9.2][i],i===1?9:4)
   }
-  const contact=card?[index[0]-3,index[1]-2,index[2]-6]:
-    [index[0]-gap*.5,index[1]+(die?6:0),index[2]-1]
+  const contact=cup?[-2,53,-33]:card?[index[0]-3,index[1]-2,index[2]-6]:
+    [index[0]-gap*.5,index[1],index[2]-1]
   const pivot=point(contact)
   this.drape()
-  this.occlude(options,pivot)
+  if(cup){
+   for(const object of options.object??[])this.occlude({...options,object},pivot)
+  }else this.occlude(options,pivot)
   this.light(angle,side)
   // Raised stitched tucks run over the back of the glove with the wrist.
   const c=this.ctx,s=this.scale
   c.save()
   c.translate(this.x0,this.y0);c.scale(s,s)
   c.globalCompositeOperation='source-atop'
+  c.globalAlpha=Math.max(0,Math.cos(roll))
   for(const x of [-15,0,15]){
    const a=point([x*.61,17,14]),b=point([x,68-Math.abs(x)*.31,13])
    for(const off of [0,-.95]){
@@ -238,7 +252,7 @@ class Glove {
 // [lateral spread, base flexion, middle flexion, tip flexion], in radians.
 Glove.grips={
  card:[[.01,.08,.38,.32],[.08,.16,.43,.32],[.13,.28,.62,.44],[.19,.36,.74,.48]],
- die:[[.47,.30,.81,.53],[.41,.36,.73,.44],[.29,.48,.76,.48],[.17,.58,.78,.55]],
+ cup:[[-.13,.80,1.12,.95],[-.03,.82,1.13,.96],[.05,.87,1.11,.98],[.22,.84,.97,.90]],
  ball:[[.18,.19,1.04,.67],[.12,.24,.98,.61],[.11,.36,1.02,.66],[.12,.46,1.12,.62]],
  knob:[[.12,.27,.89,.72],[.04,.35,.99,.66],[-.03,.4,1.04,.78],[-.06,.50,1.1,.67]]
 }

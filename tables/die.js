@@ -48,10 +48,11 @@ class CasinoDie {
   this.tilt=index?[-16,-20,-16]:[-19,19,15]
  }
  // Rotate the die in its own frame before applying its resting orientation.
- draw(rx,ry,yaw=0){
+ draw(rx,ry,yaw=0,handRoll=0,handPitch=0){
   const c=this.ctx,deg=Math.PI/180
   const [pitch,roll,turn]=this.tilt
-  const rotations=[[2,0,ry],[1,2,rx],[2,0,roll],[1,2,pitch],[0,1,turn+yaw]]
+  const rotations=[[2,0,ry],[1,2,rx],[2,0,roll],[1,2,pitch],[0,1,turn],
+   [2,0,handRoll/deg],[1,2,handPitch/deg],[0,1,yaw]]
   const basis=[[1,0,0],[0,1,0],[0,0,1]]
   for(const [i,j,a] of rotations){
    const cs=Math.cos(a*deg),sn=Math.sin(a*deg)
@@ -65,6 +66,9 @@ class CasinoDie {
   const [X,Y,Z]=basis
   const project=([x,y,z])=>[x*X[0]+y*Y[0]+z*Z[0],x*X[1]+y*Y[1]+z*Z[1],x*X[2]+y*Y[2]+z*Z[2]]
   const vertices=CasinoDie.shape.vertices.map(project)
+  // Use the leading vertex of the spinning solid for contact with the rail.
+  this.right=Math.max(...vertices.map(p=>p[0]))
+  this.bottom=Math.max(...vertices.map(p=>p[1]))
   c.setTransform(192,0,0,192,192,192)
   c.clearRect(-1,-1,2,2)
   c.lineJoin='round'
