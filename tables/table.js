@@ -2,7 +2,7 @@ const Table=(()=>{
  const state={muted:false,volume:50}
  const head=document.createElement('header')
  head.className='table-header'
- head.innerHTML=`<a href="../index.html#tables" aria-label="Back to Game Hub">‹ Hub</a>
+ head.innerHTML=`<a href="../index.html?v=encore1#tables" aria-label="Back to Game Hub">‹ Hub</a>
  <div class="brand">${document.body.dataset.game}</div>
  <div class="purse"><small>Play balance</small><b></b></div>
  <button class="speaker"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path/></svg></button>
@@ -148,38 +148,14 @@ const Table=(()=>{
    })
  }
  function win(profit,big=false){
-   if(!(profit>0))return
-   if(audio()){
-     const scale=big?[0,4,7,12,16,19,24]:[[0,7,12,16],[4,7,14,19],[0,9,12,19]][Math.floor(Math.random()*3)]
-     scale.forEach((n,i)=>{
-       const f=392*2**(n/12),t=i*.066
-       note(f,t,.7,.13);note(f*2.01,t,.25,.033);note(f/2,t,.45,.07,'triangle')
-     })
-     if(big)[196,294,392,494].forEach(f=>note(f,.38,1.4,.07))
+   if(!Number.isFinite(profit)||profit<=0)return
+   const context=audio()
+   if(window.Celebration){
+     const theme={Craps:'#4eb3ff',Blackjack:'#ee527a',Roulette:'#42dfb4',Baccarat:'#37ada9','Draw Poker':'#a063ec'}[document.body.dataset.game]
+     window.Celebration.win({amount:profit,big,context,output,balance,theme})
+   }else if(context){
+     note(523,0,.26,.09);note(784,.09,.38,.08)
    }
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-   balance.animate([{color:'#fff',textShadow:'0 0 16px #ffca51'},{color:'#ffda8b',offset:.68},{}],{duration:1050})
-   const layer=document.createElement('div')
-   layer.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:999'
-   document.body.append(layer)
-   if(big){
-     layer.animate([{boxShadow:'inset 0 0 0 transparent'},{boxShadow:'inset 0 0 60px #ffd66d88',offset:.22},{boxShadow:'inset 0 0 0 transparent'}],1100)
-     const award=document.createElement('div')
-     award.textContent='+'+currency.format(profit)
-     award.style.cssText='position:absolute;top:11%;width:100%;text-align:center;font:clamp(42px,7vw,84px) Club;color:#fff2b5;text-shadow:0 3px 0 #864309,0 5px 7px #1a1007,0 0 22px #fba92a'
-     layer.append(award)
-     award.animate([{opacity:0,transform:'translateY(25px) scale(.5)'},{opacity:1,transform:'scale(1.12)',offset:.19},{transform:'scale(1)',opacity:1,offset:.34},{transform:'scale(1)',opacity:1,offset:.75},{opacity:0,transform:'translateY(-50px) scale(.75)'}],{duration:1450,fill:'both'})
-   }
-   for(let i=0;i<(big?100:36);i++){
-     const p=document.createElement('i'),side=i%2,dx=(side?-1:1)*(5+Math.random()*62),dy=25+Math.random()*(big?68:40)
-     p.style.cssText=`position:absolute;bottom:5%;left:${side?98:2}%;width:10px;height:${i%3?6:10}px;border-radius:${i%3?1:50}%;background:linear-gradient(135deg,#fffbe6,#ffc549 60%,#cb740b);box-shadow:0 0 6px #ffe38988`
-     layer.append(p)
-     p.animate(Array.from({length:21},(_,j)=>{
-       const t=j/20
-       return {transform:`translate(${dx*t}vw,${dy*4*t*(t-1)}vh) rotate(${t*800}deg) rotateY(${t*1300}deg)`,opacity:Math.min(1,4*(1-t))}
-     }),{duration:750+dy*9,delay:Math.random()*180,fill:'both'})
-   }
-   setTimeout(()=>layer.remove(),1900)
  }
  return {say,skip,onUndo,get dealer(){return bar.querySelector('b').textContent},get animate(){return motion.checked},
  cash:()=>Bank.read()/100,pay:v=>change(v,-1),credit:v=>change(v,1),audio,get output(){return output},click,chips,win,

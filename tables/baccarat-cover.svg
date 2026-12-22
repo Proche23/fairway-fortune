@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+ <title>A natural nine on a jade baccarat table</title>
+ <defs>
+  <radialGradient id="felt" cx=".59" cy=".32" r=".75">
+   <stop stop-color="#159078"/><stop offset=".56" stop-color="#075848"/><stop offset="1" stop-color="#011c26"/>
+  </radialGradient>
+  <linearGradient id="ivory" x1="0" y1="0" x2=".9" y2="1">
+   <stop stop-color="#fff5df"/><stop offset=".48" stop-color="#fff"/><stop offset="1" stop-color="#ece9dc"/>
+  </linearGradient>
+  <linearGradient id="gold" x1=".2" y1="0" x2=".8" y2="1">
+   <stop stop-color="#ffe6aa"/><stop offset=".3" stop-color="#d59440"/><stop offset=".46" stop-color="#ffe5a1"/>
+   <stop offset=".69" stop-color="#e1ab52"/><stop offset="1" stop-color="#a55d17"/>
+  </linearGradient>
+  <filter id="shadow" x="-.5" y="-.5" width="2" height="2">
+   <feDropShadow dx="3" dy="9" stdDeviation="7" flood-color="#021414" flood-opacity=".62"/>
+  </filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/></filter>
+  <g id="club" fill="#151827">
+   <path d="M0 0C-2 9-17 9-21 1Q-25-13-10-12C-20-31 20-31 10-12Q25-13 21 1C17 9 2 9 0 0ZM-1-4Q0 13-9 17H9Q0 13 1-4Z"/>
+  </g>
+  <path id="diamond" d="M0-28 20 0 0 28-20 0Z" fill="#ba1936"/>
+  <g id="ace">
+   <text x="22" y="48" fill="#ba1936" font-family="Georgia,serif" font-size="50" text-anchor="middle">A</text>
+   <use href="#diamond" transform="translate(22 70) scale(.54)"/>
+  </g>
+  <g id="eight">
+   <text x="22" y="47" fill="#161827" font-family="Georgia,serif" font-size="50" text-anchor="middle">8</text>
+   <use href="#club" transform="translate(22 75) scale(.75)"/>
+  </g>
+  <g id="counter">
+   <circle r="70" fill="currentColor" stroke="#150f1c" stroke-width="2"/>
+   <circle r="59" stroke="#fff4dd" stroke-width="20" stroke-dasharray="17 29.34" fill="none"/>
+   <circle r="49" stroke="currentColor" stroke-width="6" fill="none"/>
+   <circle r="43" stroke="#ffe0b0" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+   <path d="M0-27 7-7 23 0 7 7 0 27-7 7-23 0-7-7Z" fill="url(#gold)"/>
+  </g>
+ </defs>
+ <path d="M0 0H800V500H0Z" fill="url(#felt)"/>
+ <path d="M0 0H800V500H0Z" filter="url(#grain)" opacity=".14"/>
+ <g fill="none" stroke="#f5cb80" opacity=".68">
+  <path d="M-20 112Q318 493 850 141M-20 124Q318 505 850 153M-20 150Q318 531 850 179" stroke-width="3"/>
+  <path d="M-20 159Q318 540 850 188M-20 180Q318 561 850 209"/>
+  <path d="M57 118 98 159 139 118 98 77Z M57 118H139M98 77V159"/>
+  <path d="M98 96 114 118 98 140 82 118Z" fill="#ffd68c"/>
+ </g>
+ <g transform="translate(289 37) rotate(-14 125 175)" filter="url(#shadow)">
+  <rect width="250" height="350" rx="18" fill="url(#ivory)"/>
+  <use href="#eight"/><use href="#eight" transform="translate(250 350) rotate(180)"/>
+  <g id="half">
+   <use href="#club" transform="translate(78 65) scale(1.38)"/>
+   <use href="#club" transform="translate(172 65) scale(1.38)"/>
+   <use href="#club" transform="translate(125 119) scale(1.38)"/>
+  </g>
+  <use href="#half" transform="translate(250 350) rotate(180)"/>
+  <use href="#club" transform="translate(78 177) scale(1.38)"/>
+  <use href="#club" transform="translate(172 177) scale(1.38)"/>
+ </g>
+ <g transform="translate(460 65) rotate(13 125 175)" filter="url(#shadow)">
+  <rect width="250" height="350" rx="18" fill="url(#ivory)"/>
+  <use href="#ace"/><use href="#ace" transform="translate(250 350) rotate(180)"/>
+  <use href="#diamond" transform="translate(125 175) scale(2.5)"/>
+ </g>
+ <g filter="url(#shadow)">
+  <g transform="translate(209 221) rotate(15)" color="#174685">
+   <use href="#counter" y="15"/><use href="#counter" y="8"/><use href="#counter"/>
+  </g>
+  <g transform="translate(314 270) rotate(-12)" color="#ab2b42">
+   <use href="#counter" y="15"/><use href="#counter" y="8"/><use href="#counter"/>
+  </g>
+ </g>
+</svg>

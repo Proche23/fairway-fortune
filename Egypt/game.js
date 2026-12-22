@@ -132,6 +132,7 @@ async function play(){
  busy=true
  try{
    hud()
+   window.Celebration?.clear()
    clearLines()
    $('payout')?.remove()
    for(const slot of $('board').querySelectorAll('.hit'))slot.classList.remove('hit')
@@ -188,6 +189,7 @@ async function play(){
      await countWin(prize,bet,r.capped,summary)
    }
    hud()
+   if(!r.free&&prize>bet*100)window.Celebration?.win({amount:(prize-bet*100)/100,big:prize>=bet*500,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
    const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
    heading(r.capped?'Sun Gate · 1,000×':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
      lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'Pair beetles in one row':'No win this spin',bonus&&!r.free?'Total '+money(state.total):detail)
@@ -197,11 +199,11 @@ async function play(){
    if(summary&&prize){
      showPayout(prize,'Bonus total',1600)
      shower(24)
-     flourish(1)
+     if(!window.Celebration)flourish(1)
      await wait(1600)
    }else if(r.win){
      showPayout(r.win,bonus?'Free spin payout':r.win>cost?'Win':'Payout',fast?760:1350)
-     if(bonus||r.win>cost)flourish(0)
+     if(r.free||r.win>cost&&!window.Celebration)flourish(0)
      if(bonus)shower(4*n)
    }else if(!r.free)note(220,0,.2,.075,'triangle',147)
  }finally{

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baccarat • Game Hub</title>
+<link rel="stylesheet" href="table.css?v=encore1">
+<link rel="stylesheet" href="baccarat.css?v=encore1">
+</head>
+<body data-game="Baccarat">
+<main id="baccarat" aria-label="Baccarat table">
+ <div id="felt">
+  <svg class="filigree" viewBox="0 0 1100 450" aria-hidden="true" preserveAspectRatio="none">
+   <defs>
+    <g id="wings">
+     <path d="M0 154C54 204 124 227 303 243Q352 248 388 270M0 163C50 210 136 239 315 253Q354 256 377 270"/>
+     <path d="M0 178C78 238 175 248 297 259M0 202Q76 252 209 261M35 291Q142 308 358 284M35 297Q141 315 333 292"/>
+     <path d="M316 260l-14-5-6 3 5 4zM356 284l-8-2-5 4 6 2zM38 291l21-6-8 7 7 7z" fill="currentColor"/>
+     <path d="M524 140V214L550 240M530 145V212L550 232M537 157V209L550 222"/>
+    </g>
+   </defs>
+   <use href="#wings"/><use href="#wings" transform="translate(1100 0) scale(-1 1)"/>
+  </svg>
+  <div id="shoe" aria-hidden="true"></div>
+  <div class="hands">
+   <section class="player" aria-label="Player cards">
+    <h2>Player <span id="playerTotal">–</span></h2>
+    <div class="cards" id="playerCards"></div>
+   </section>
+   <section class="banker" aria-label="Banker cards">
+    <h2>Banker <span id="bankerTotal">–</span></h2>
+    <div class="cards" id="bankerCards"></div>
+   </section>
+  </div>
+  <div id="result" role="status" aria-atomic="true">
+   <strong id="outcome">Closest to 9 wins</strong>
+   <span id="detail">Only the last digit counts</span>
+  </div>
+  <div id="spots" role="group" aria-label="Choose a bet">
+   <button class="player" data-id="player"><span>Player<small>Pays 1 to 1</small></span><b></b></button>
+   <button class="tie" data-id="tie"><span>Tie<small>Pays 8 to 1</small></span><b></b></button>
+   <button class="banker" data-id="banker"><span>Banker<small>Pays 0.95 to 1</small></span><b></b></button>
+  </div>
+ </div>
+ <div id="rail">
+  <div id="chips" role="group" aria-label="Chip value"></div>
+  <div id="stake">On table<strong>$0</strong></div>
+  <div id="actions">
+   <button id="undo" aria-label="Undo last chip">Undo</button>
+   <button id="clear" aria-label="Clear all chips">Clear</button>
+   <button id="repeat" title="Put back the last round’s chips">Rebet</button>
+   <button id="deal" class="gold">Deal</button>
+  </div>
+ </div>
+ <div id="trail">
+  <span id="tip"></span>
+  <button id="history" aria-haspopup="dialog" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M4 9a9 9 0 1 1 1 8M12 7v5l3 2"/></svg>
+   Round details <b id="recent"></b>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+ </div>
+</main>
+<dialog id="rounds" aria-labelledby="roundTitle">
+ <header><h2 id="roundTitle">Round details</h2><form method="dialog"><button>Close</button></form></header>
+ <div id="selection" role="group" aria-label="Recent winners, newest first"></div>
+ <div id="summary" aria-live="polite"></div>
+</dialog>
+<dialog id="rules" aria-labelledby="baccaratTitle">
+ <h2 id="baccaratTitle">How to play baccarat</h2>
+ <p>Choose a chip, then tap <strong>Player</strong>, <strong>Banker</strong> or <strong>Tie</strong>. These are predictions about two hands. You can place a bet on more than one spot.</p>
+ <p>Press <strong>Deal</strong> to play all bets together. The dealer draws automatically. <strong>Skip</strong> reveals the same result right away.</p>
+ <h3>Closest to 9 wins</h3>
+ <p>Aces count as 1. Tens and face cards count as 0. Other cards keep their value. Only the last digit of each total counts, so 8 and 7 make 5.</p>
+ <h3>Profit on a winning bet</h3>
+ <table>
+  <thead><tr><th>Bet</th><th>Odds</th><th>Profit on $10</th></tr></thead>
+  <tbody>
+   <tr><td>Player</td><td>1 to 1</td><td>$10</td></tr>
+   <tr><td>Banker</td><td>0.95 to 1</td><td>$9.50</td></tr>
+   <tr><td>Tie</td><td>8 to 1</td><td>$80</td></tr>
+  </tbody>
+ </table>
+ <p>Winning bets also return your stake. Banker profits include a 5% commission deduction. On a tie, Player and Banker bets are returned. A Tie bet loses if the hands differ.</p>
+ <h3>When a third card is dealt</h3>
+ <p>Each round uses eight fresh decks. Both hands start with two cards. An opening 8 or 9 on either side is a natural and ends the draw.</p>
+ <p>Otherwise, Player draws on 0 to 5. If Player stands, Banker draws on 0 to 5. When Player draws, Banker follows this table.</p>
+ <table>
+  <thead><tr><th>Banker total</th><th>Draws if Player’s third card is</th></tr></thead>
+  <tbody>
+   <tr><td>0 to 2</td><td>Any card</td></tr>
+   <tr><td>3</td><td>Anything except 8</td></tr>
+   <tr><td>4</td><td>2 to 7</td></tr>
+   <tr><td>5</td><td>4 to 7</td></tr>
+   <tr><td>6</td><td>6 or 7</td></tr>
+   <tr><td>7</td><td>Always stands</td></tr>
+  </tbody>
+ </table>
+ <h3>Managing chips</h3>
+ <p>Right-click a bet, hold it on touch, or focus it and press Delete to remove its last chip. <strong>Undo</strong> removes the last chip anywhere. <strong>Clear</strong> removes all chips. <strong>Rebet</strong> restores the previous bets to an empty table. Chips come out of your balance only when you deal.</p>
+ <p>Open <strong>Round details</strong> to see recent hands, third cards and returns. The most recent round appears first.</p>
+</dialog>
+<script src="../wallet.js?v=funds2"></script>
+<script src="../celebrate.js?v=encore1"></script>
+<script src="table.js?v=encore1"></script>
+<script src="glove.js?v=encore1"></script>
+<script src="dealer.js?v=encore1"></script>
+<script src="blackjack-art.js?v=encore1"></script>
+<script src="baccarat.js?v=encore1"></script>
+</body>
+</html>

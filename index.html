@@ -6,16 +6,16 @@
 @font-face{font-family:Bold;src:url(game/barlow-condensed-latin-800-normal.woff2)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#175454,#08282c 62%,#030f18);color:#fcf0cd;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
-main{width:min(94vw,980px);padding:24px 0 40px}
-header,section,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+main{width:min(94vw,1160px);padding:24px 0 40px}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
 header{border-block:3px double #c9a860;padding:13px 0}
 h1,h2,p{margin:0}
 h1{font:clamp(32px,5vw,56px) Club;color:#ffe1a0;text-shadow:0 4px 0 #071a1a}
 header b{display:block;font:clamp(26px,4vw,42px) Bold}
 header div{text-align:right}
 small{color:#c3d2c8;font-size:14px}
-section{margin:26px 0 18px;align-items:stretch;gap:22px}
-article{flex:1;border:1px solid #ae8f56;border-radius:16px;overflow:hidden;background:#091b20;box-shadow:0 10px 28px #010d1344}
+section{margin:12px 0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{border:1px solid #ae8f56;border-radius:16px;overflow:hidden;background:#091b20;box-shadow:0 10px 28px #010d1344}
 .cover{height:clamp(155px,32vh,280px);display:flex;align-items:end;padding:20px;background:linear-gradient(transparent 35%,#091b20),var(--art) center/cover}
 h2{font:clamp(27px,4vw,48px)/1 Club;text-shadow:0 3px 6px #000}
 #pirate h2{font:900 clamp(24px,3vw,35px)/.96 Georgia;color:#ffd78a;text-transform:uppercase}
@@ -41,7 +41,6 @@ section{margin-top:12px}
 .funds p{margin:0}
 #refresh{color:#ffe4a4;border-color:#ab9869}
 footer small{max-width:55%}
-main{width:min(94vw,1160px)}
 #egypt h2{font:bold clamp(23px,2.9vw,34px)/1 Georgia;text-transform:uppercase;color:#ffdc77}
 @media(min-width:681px) and (max-width:930px){section{gap:10px}.cover,footer{padding-inline:10px}article a{min-width:66px}.cover small{font-size:16px}}
 .categories{padding:0;gap:5px}
@@ -56,13 +55,44 @@ article{min-width:0}
 .tables .cover{background:linear-gradient(transparent 28%,#091b2099 63%,#091b20),var(--art) center top/cover}
 .tables h2{font-size:clamp(32px,3.2vw,43px)}
 article footer{padding:0 16px 14px}
-@media(max-width:930px){.cover,article footer{padding-inline:10px}}
+.arcade .cover{background:linear-gradient(transparent 27%,#0513194d 49%,#091b20),var(--art) var(--offset)/var(--size) no-repeat}
+.arcade h2{font:900 clamp(25px,3.15vw,41px)/1 Georgia;color:#fff2ce;letter-spacing:-.035em}
+.arcade.swoop h2{font-family:Club;font-weight:400;letter-spacing:0}
+.arcade.western h2,.arcade.stone h2{font:clamp(32px,4vw,48px)/.95 Bold;text-transform:uppercase;letter-spacing:.01em}
+.arcade .cover small{color:#ecfff8}
+.arcade.featured{grid-column:1/-1;background:linear-gradient(90deg,#031515f5 0%,#092321cf 23%,transparent 68%),var(--art) 0 6% / 201% auto no-repeat}
+.arcade.featured .cover{background:none;padding:26px 3% 14px;height:auto;gap:12px}
+.arcade.featured h2{font-size:clamp(48px,6vw,84px);color:#ffe19f;text-shadow:0 3px #784712,0 5px #231309,0 7px 16px #000}
+.featured .cover:before{content:"Featured slot";font:18px Bold;text-transform:uppercase;letter-spacing:.16em;color:#82f4c5}
+.featured .cover small{font:21px Bold}
+.featured footer{justify-content:flex-end;flex-direction:row-reverse;padding:4px 3% 24px}
+.featured footer small{color:#f7f6ea;text-shadow:0 1px 4px #000}
+.featured footer a{min-width:135px}
+.tables article:nth-last-child(-n+2) .cover{background-position:top center}
+@media(max-width:930px){
+section{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.cover,article footer{padding-inline:12px}
+.arcade.featured{background-position:0 0}.arcade h2{font-size:32px}
+}
 @media(max-width:680px){
 .categories{gap:1px}.funds{gap:3px;margin-top:12px}
 .categories a,#refresh{font-size:clamp(14px,4.3vw,17px);padding:7px 6px}
 .shelf{margin-top:12px;font-size:21px}
 .cover{height:132px;padding:12px}.tables .cover{background:linear-gradient(transparent 55%,#091b20),linear-gradient(90deg,#091b20 calc(100% - 225px),transparent calc(100% - 120px)),var(--art) right top/auto 112% no-repeat}
 article footer{padding:0 12px 10px}
+.arcade.featured{background:linear-gradient(90deg,#041a17ef,#07222299 38%,transparent 80%),var(--art) 0 0/201% auto no-repeat}
+.arcade.featured .cover{padding:17px 12px 8px;gap:7px}
+.featured .cover:before{font-size:14px}
+.arcade.featured h2{font-size:42px;line-height:.9;max-width:160px}
+.featured .cover small{font-size:16px}
+.featured footer{padding:4px 12px 14px}
+.featured footer a{min-width:88px}
+.tables article:nth-last-child(-n+2) .cover{background-position:right top}
+}
+@media(max-width:560px){
+section{grid-template-columns:1fr;gap:12px}
+.arcade .cover{height:153px}
+.arcade h2{font-size:34px}
+.arcade.featured{background-size:auto, max(212%,900px) auto}
 }
 </style>
 <main>
@@ -70,28 +100,45 @@ article footer{padding:0 12px 10px}
 <div class="funds"><nav class="categories" aria-label="Game categories">
 <a href="#all">All Games</a><a href="#slots">Slots</a><a href="#tables">Table Games</a>
 </nav><button id="refresh">Refresh Funds</button></div>
-<div class="shelf slots">Slots</div>
+<div class="shelf slots">Slots · 13</div>
 <section class="slots" aria-label="Slots">
 <article id="golf"><div class="cover" style="--art:url('game/pine.jpg')"><h2>Fairway Fortune</h2><small>25 courses • Solo or 2–8 player duels</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=funds2">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=encore1">Play</a></footer></article>
 <article id="pirate"><div class="cover" style="--art:url('Pirate Game/assets/0.jpg')"><h2>Blackwake Bounty</h2><small>Four islands • Naval battles</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=helm25">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=encore1">Play</a></footer></article>
 <article id="egypt"><div class="cover" style="--art:url('Egypt/gates.png');background-position:left center"><h2>Scarab Ascension</h2><small>Twin guardians • Sun Gate</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=center100">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=encore1">Play</a></footer></article>
 </section>
-<div class="shelf tables">Table Games</div>
+<div class="shelf tables">Table Games · 5</div>
 <section class="tables" aria-label="Table Games">
 <article><div class="cover" style="--art:url('tables/roulette.jpg')"><h2>Roulette</h2><small>European • Single zero</small></div>
-<footer><small>Straight up pays 35 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html?v=tempo3">Play</a></footer></article>
+<footer><small>Straight up pays 35 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html?v=encore1">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/craps.jpg')"><h2>Craps</h2><small>Pass Line • Field • Place bets</small></div>
-<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html?v=felt6">Play</a></footer></article>
+<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html?v=encore1">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/blackjack.jpg')"><h2>Blackjack</h2><small>Six decks • Dealer stands on 17</small></div>
-<footer><small>Blackjack pays 3 to 2</small><a aria-label="Play Blackjack" href="tables/blackjack.html?v=guide1">Play</a></footer></article>
+<footer><small>Blackjack pays 3 to 2</small><a aria-label="Play Blackjack" href="tables/blackjack.html?v=encore1">Play</a></footer></article>
+<article><div class="cover" style="--art:url('tables/baccarat-cover.svg')"><h2>Baccarat</h2><small>Player, Banker or Tie</small></div>
+<footer><small>Closest to 9 wins</small><a aria-label="Play Baccarat" href="tables/baccarat.html?v=encore1">Play</a></footer></article>
+<article><div class="cover" style="--art:url('tables/draw-poker-cover.svg')"><h2>Draw Poker</h2><small>Jacks or Better • Best hold guide</small></div>
+<footer><small>Royal flush pays 800×</small><a aria-label="Play Draw Poker" href="tables/draw-poker.html?v=encore1">Play</a></footer></article>
 </section>
 <p id="message" role="status">All games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
 </main>
 <script src="wallet.js?v=funds2"></script>
+<script src="arcade/games.js?v=encore1"></script>
 <script>
+const slots=document.querySelector('section.slots')
+for(const g of ArcadeGames){
+ const item=document.createElement('article'),featured=g.id==='titan'
+ item.className='arcade '+g.font+(featured?' featured':'')
+ item.style.setProperty('--art','url(arcade/art/'+g.atlas+'.webp)')
+ item.style.setProperty('--size',g.atlas==='depths'?'100% 201%':'201% 201%')
+ item.style.setProperty('--offset',g.offset)
+ item.innerHTML='<div class="cover"><h2>'+g.title+'</h2><small>'+g.tag+' • '+g.feature+'</small></div>'+
+   '<footer><small>Bet $1 to $100</small><a aria-label="Play '+g.title+'" href="arcade/index.html?game='+g.id+'&amp;v=encore1">'+(featured?'Play now':'Play')+'</a></footer>'
+ if(featured)slots.prepend(item)
+ else slots.append(item)
+}
 function category(){
  const selected=['#tables','#slots'].includes(location.hash)?location.hash:'#all'
  for(const a of document.querySelectorAll('.categories a')){

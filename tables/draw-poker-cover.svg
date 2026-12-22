@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560">
+ <defs>
+  <radialGradient id="felt" cx=".56" cy=".2" r=".8">
+   <stop stop-color="#c062a6"/><stop offset=".47" stop-color="#612663"/><stop offset=".91" stop-color="#2b1745"/><stop offset="1" stop-color="#171129"/>
+  </radialGradient>
+  <linearGradient id="paper" x2=".85" y2="1">
+   <stop stop-color="#ecd6b8"/><stop offset=".12" stop-color="#fffcf4"/><stop offset=".56" stop-color="#ffeed5"/><stop offset=".8" stop-color="#fffaf1"/><stop offset="1" stop-color="#dfc4a0"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".65" y2="1">
+   <stop stop-color="#99532c"/><stop offset=".17" stop-color="#fac978"/><stop offset=".23" stop-color="#fffad7"/><stop offset=".4" stop-color="#f5ce75"/><stop offset=".77" stop-color="#ab6325"/><stop offset="1" stop-color="#f2cb65"/>
+  </linearGradient>
+  <linearGradient id="ink" x2=".5" y2="1">
+   <stop stop-color="#181126"/><stop offset=".5" stop-color="#453267"/><stop offset="1" stop-color="#190c22"/>
+  </linearGradient>
+  <pattern id="silk" width="8" height="8" patternUnits="userSpaceOnUse">
+   <path d="M0 0 8 8M8 0 0 8" stroke="#ffc7e8" stroke-opacity=".09"/>
+  </pattern>
+  <filter id="lift" x="-50%" y="-50%" width="200%" height="200%">
+   <feDropShadow dx="-9" dy="11" stdDeviation="9" flood-color="#100225" flood-opacity=".6"/>
+  </filter>
+  <path id="spade" d="M0 -50C-10 -30 -46 -17 -46 8C-46 35 -15 38 -5 20Q-6 36 -20 46H20Q6 36 5 20C15 38 46 35 46 8C46 -17 10 -30 0 -50Z"/>
+  <path id="shine" d="M0 -40Q3 -4 32 0Q3 4 0 40Q-3 4 -32 0Q-3 -4 0 -40" fill="#fff4c9"/>
+  <g id="card">
+   <rect x="-123" y="-185" width="246" height="370" rx="17" fill="url(#paper)" stroke="#f8dfa7" stroke-width="3"/>
+   <rect x="-116" y="-178" width="232" height="356" rx="13" fill="none" stroke="#c58a44" stroke-width="2"/>
+   <use href="#spade" transform="translate(-84 -86) scale(.38)" fill="#251531"/>
+   <use href="#spade" transform="translate(84 86) scale(-.38)" fill="#251531"/>
+  </g>
+  <g id="court">
+   <rect x="-61" y="-146" width="122" height="292" rx="3" fill="url(#ink)" stroke="url(#gold)" stroke-width="4"/>
+   <g id="noble">
+    <path fill="#b6324f" d="M-60-8 -20-61H22L60-8V31H-60Z"/>
+    <path fill="url(#gold)" d="M-60 0 -22-41 10 0 43-40 60-8V18H-60Z"/>
+    <path fill="#301b40" d="M-59-13 -39-30 0 11 38-30 60-13V21H-59Z"/>
+    <path d="M-28-109C-9-133 24-130 36-99V-75L45-62 33-58 25-31 0-23-26-44 -33-83Z" fill="#fbc998" stroke="#381730" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34-90Q-20-101-4-90L-18-77-8-52-23-40-42-54Z" fill="url(#gold)"/>
+    <path d="M10-84 30-80 18-76M16-48H26" fill="none" stroke="#372138" stroke-width="4"/>
+    <path d="M-45-134-24-114 0-142 20-112 43-134 36-96H-36Z" fill="url(#gold)" stroke="#ac642b" stroke-width="2"/>
+    <path d="M0-129 8-116 0-105-8-116Z" fill="#c02954"/>
+   </g>
+   <use href="#noble" transform="rotate(180)"/>
+   <use href="#spade" transform="scale(.45)" fill="#fff3cc"/>
+  </g>
+  <g id="chip">
+   <circle r="69" fill="#351453" stroke="url(#gold)" stroke-width="5"/>
+   <circle r="60" fill="none" stroke="#fff3ce" stroke-width="16" stroke-dasharray="16 21.7"/>
+   <circle r="49" fill="url(#ink)" stroke="url(#gold)" stroke-width="3"/>
+   <circle r="43" stroke="#dfaf62" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+   <use href="#spade" transform="scale(.63)" fill="url(#gold)"/>
+  </g>
+ </defs>
+ <path fill="url(#felt)" d="M0 0H900V560H0Z"/>
+ <path fill="url(#silk)" d="M0 0H900V560H0Z"/>
+ <g stroke="url(#gold)" fill="none" opacity=".8">
+  <path d="M-40 33Q450 470 940 33M-40 58Q450 495 940 58" stroke-width="4"/>
+  <path d="M-40 43Q450 480 940 43" stroke-width="2" stroke-dasharray="7 6"/>
+  <circle cx="473" cy="535" r="509"/><circle cx="473" cy="535" r="497" stroke-dasharray="5 8" stroke-width="3"/>
+ </g>
+ <g transform="translate(455 565)" font-family="Georgia,serif" font-weight="bold" font-size="64" fill="#21142d" text-anchor="middle">
+  <g transform="rotate(-49) translate(0 -333)" filter="url(#lift)">
+   <use href="#card"/><text x="-83" y="-112" font-size="50" letter-spacing="-4">10</text>
+   <g fill="url(#ink)">
+    <use href="#spade" transform="translate(-32 -132) scale(.38)"/><use href="#spade" transform="translate(-32 -61) scale(.38)"/>
+    <use href="#spade" transform="translate(-32 17) scale(.38)"/><use href="#spade" transform="translate(-32 90) scale(.38)"/>
+   </g>
+  </g>
+  <g transform="rotate(-26) translate(0 -352)" filter="url(#lift)">
+   <use href="#card"/><text x="-84" y="-112">J</text><use href="#court"/>
+  </g>
+  <g transform="rotate(-4) translate(0 -355)" filter="url(#lift)">
+   <use href="#card"/><text x="-84" y="-117" font-size="56">Q</text><use href="#court"/>
+  </g>
+  <g transform="rotate(18) translate(0 -353)" filter="url(#lift)">
+   <use href="#card"/><text x="-84" y="-112" font-size="59">K</text><use href="#court"/>
+  </g>
+  <g transform="rotate(40) translate(0 -333)" filter="url(#lift)">
+   <use href="#card"/><text x="-84" y="-112">A</text><text x="-84" y="-112" transform="rotate(180)">A</text>
+   <circle r="96" fill="none" stroke="url(#gold)" stroke-width="2"/>
+   <circle r="91" fill="none" stroke="#be8737" stroke-width="3" stroke-dasharray="2 8"/>
+   <use href="#spade" fill="url(#ink)" stroke="url(#gold)" stroke-width="3" transform="scale(1.73)"/>
+   <path d="M-42 6-25 16 0-20 25 16 42 6 31 35H-31Z" fill="url(#gold)"/>
+  </g>
+ </g>
+ <g filter="url(#lift)">
+  <use href="#chip" transform="translate(732 474) scale(1.4 .83)"/>
+  <use href="#chip" transform="translate(732 457) scale(1.4 .83)"/>
+  <use href="#chip" transform="translate(732 440) scale(1.4 .83)"/>
+  <use href="#chip" transform="translate(732 423) scale(1.4 .83)"/>
+  <use href="#chip" transform="translate(829 448) rotate(25) scale(1.04 1.19)"/>
+  <use href="#chip" transform="translate(601 463) rotate(-18) scale(1.08 1.19)"/>
+ </g>
+ <use href="#shine" transform="translate(163 88) scale(.8)"/>
+ <use href="#shine" transform="translate(228 51) scale(.33)"/>
+ <use href="#shine" transform="translate(708 109) scale(.95)"/>
+ <use href="#shine" transform="translate(850 89) scale(.51)"/>
+ <use href="#shine" transform="translate(771 394) scale(.44)"/>
+</svg>
