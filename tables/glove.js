@@ -213,13 +213,13 @@ class Glove {
   const index=tips[0],gap=card?7:knob?41:34
   const target=[index[0]-gap,index[1]-(card?18:0),index[2]-(card?18:1)]
   const thumb=[[-18,27,-4],[-44,51,-8],[-60,74,-14],[-64-9*spread,97,-18]]
-  const closed=cup?[thumb[0],[-42,39,-17],[-40,52,-39],[-26,64,-51]]:
+  const closed=cup?[thumb[0],[-44,50,-12],[-57,71,-19],[-54,86,-29]]:
     [thumb[0],[-45,55,-7],[card?-48:-57,86,-21],target]
   for(let i=1;i<=3;i++){
    thumb[i]=thumb[i].map((n,k)=>n+(closed[i][k]-n)*g)
    bone(thumb[i-1],thumb[i],[0,17,13,10.5][i],[0,13,10.5,9.2][i],i===1?9:4)
   }
-  const contact=cup?[-2,53,-33]:card?[index[0]-3,index[1]-2,index[2]-6]:
+  const contact=cup?[-18,83,-33]:card?[index[0]-3,index[1]-2,index[2]-6]:
     [index[0]-gap*.5,index[1],index[2]-1]
   const pivot=point(contact)
   this.drape()
@@ -252,7 +252,7 @@ class Glove {
 // [lateral spread, base flexion, middle flexion, tip flexion], in radians.
 Glove.grips={
  card:[[.01,.08,.38,.32],[.08,.16,.43,.32],[.13,.28,.62,.44],[.19,.36,.74,.48]],
- cup:[[-.13,.80,1.12,.95],[-.03,.82,1.13,.96],[.05,.87,1.11,.98],[.22,.84,.97,.90]],
+ cup:[[-.12,.54,1.35,.96],[.04,.63,1.34,1.02],[.13,.72,1.25,.93],[.21,.85,1.06,.88]],
  ball:[[.18,.19,1.04,.67],[.12,.24,.98,.61],[.11,.36,1.02,.66],[.12,.46,1.12,.62]],
  knob:[[.12,.27,.89,.72],[.04,.35,.99,.66],[-.03,.4,1.04,.78],[-.06,.50,1.1,.67]]
 }
