@@ -25,19 +25,17 @@ dialog{max-height:90svh;overscroll-behavior:contain}
 #stage{display:grid;gap:10px;margin:auto}
 #stage button{padding:4px;color:#ffcf6c;font:clamp(19px,3.1svh,26px) Bold;background:linear-gradient(135deg,#845129,#331c11);box-shadow:inset 0 0 0 3px #321705,0 3px 0 #110a04}
 #stage svg{width:70%;height:70%}
-#stage.menu,.echo{grid-template-columns:repeat(2,1fr)}
+#stage.menu{grid-template-columns:repeat(2,1fr)}
 #stage.menu button{display:grid;grid-template-rows:1fr auto;padding:8px}
 #stage.menu svg{width:min(12svh,20vw);height:auto}
-.pairs{grid-template-columns:repeat(4,1fr)}
-#stage.pairs button,.echo button,#stage.lights button{aspect-ratio:1;width:100%;font-size:min(8vw,5svh)}
-.pairs button:disabled{opacity:.65;border-color:turquoise}
-.echo{max-width:min(40svh,290px)}
-.lights{grid-template-columns:repeat(3,1fr);max-width:min(46svh,320px)}
-#stage.lights button:not(.lit){background:#281a13;color:#805338}
-#stage.lights button.lit{background:#ffb748;color:#fffadd;text-shadow:0 0 8px #a73607}
-#track{position:relative;height:54px;background:#190d09;border:2px solid #ca9049;border-radius:8px;margin:32px 15px}
-#zone{position:absolute;height:100%;width:24%;transform:translateX(-50%);background:#088477;border-inline:2px solid #56ffed}
-#sun{position:absolute;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#ffef94;box-shadow:0 0 18px 5px #ff9c11}
+#stage.reels{display:flex;justify-content:center;gap:2%;padding:22px 0}
+.reels div{display:grid;place-items:center;width:18%;aspect-ratio:.7;border:2px solid #c89140;border-radius:50% / 22%;background:#32190e;color:#935526;font-size:clamp(24px,8vw,45px)}
+.reels.vault div{width:28%}
+.reels .gold{background:#ffb947;color:#ffffcd;box-shadow:0 0 16px #ffa226}
+.wheel{position:relative;justify-items:center;padding:18px 0}
+.wheel:after{content:'▼';position:absolute;top:-5px;font-size:30px;color:#fff6b7;text-shadow:0 1px 4px black}
+.wheel div{width:min(55vw,32svh,240px);aspect-ratio:1;border:5px double #ffd573;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from -36deg,#993718 20%,#18575b 20% 40%,#974f1c 40% 60%,#552458 60% 80%,#04695d 80%);font: min(4.7vw,2.75svh,21px)/1.2 Bold;color:white}
+.wheel span{grid-area:1/1}
 #action{background:#006960;font:22px Bold;padding:10px 24px}
 [hidden]{display:none!important}
 #score{color:#ffdf81;font-weight:bold}
@@ -48,3 +46,4 @@ dialog{max-height:90svh;overscroll-behavior:contain}
 @media(max-height:520px) and (orientation:landscape){
  main{width:80svh}#trials{font-size:3svh}
 }
+

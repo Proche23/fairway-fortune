@@ -2,6 +2,8 @@ const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)
 const bets=[1,2,5,10,20,50,100],key='scarab.v1'
 const state={bet:5,free:0,mult:1,total:0,volume:50,muted:false,board:[0,4,2,1,3,5,1,6,0,4,3,2,0,5,1,4,0,3,2,5]}
 state.seals=[]
+state.tier=0
+function rollTier(){return 1+Math.floor(Math.random()*5)}
 let busy=false
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -47,12 +49,13 @@ function restore(){
  Bank.sync('egypt',state)
 }
 function save(){
- const {bet,free,mult,total,board,seals}=state
- try{localStorage.setItem(key,JSON.stringify({bet,free,mult,total,board,seals}))}catch{}
+ if(state.seals.length>=10&&!state.tier)state.tier=rollTier()
+ const {bet,free,mult,total,board,seals,tier}=state
+ try{localStorage.setItem(key,JSON.stringify({bet,free,mult,total,board,seals,tier}))}catch{}
 }
 function meter(n){
  $('meter').innerHTML=Array.from({length:10},(_,i)=>'<em class="'+(i<n?'filled':'')+'"></em>').join('')
- $('count').textContent=n>=10?'Play bonus ›':n+'/10 • Practice ›'
+ $('count').textContent=n>=10?'Reveal bonus ›':n+'/10 • Preview ›'
  $('trials').classList.toggle('ready',n>=10)
 }
 function hud(){
