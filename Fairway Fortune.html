@@ -308,7 +308,9 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 .filterWins .cell.hit:not(.focusWin){box-shadow:none;background:none}
 #links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #links path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.trace{stroke-dasharray:1;animation:drawLine .43s ease-out}
+.comboStep{animation:connectBeat var(--span) linear var(--on) backwards}
+.comboStep .trace{stroke-dasharray:1;animation:drawLine var(--span) ease-out var(--on) backwards}
+@keyframes connectBeat{from{opacity:0}65%{opacity:1}to{filter:brightness(1.6)}}
 @keyframes drawLine{from{stroke-dashoffset:1}}
 #flash:not(:empty){top:-19%;font-size:3.55em;z-index:2}
 #readout{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:4.25em;margin-top:.32em}
@@ -1706,7 +1708,9 @@ async function miniSpins(dlg,choice,bet){
  const matched=row.indexOf(symbol)!==row.lastIndexOf(symbol)
  reels.children[i].classList.add(matched?'miniMatch':'miniDim')
  })
- tune(n===1?[523,784,1047]:[523,659]);celebrate(reels)
+ const rise=comboRise([n===1?3:2])
+ if(!state.still&&!reduced())reels.querySelectorAll('.miniMatch svg:first-child').forEach((tile,j)=>tile.style.animationDelay=rise.lines[0][j]+'s')
+ celebrate(reels)
  }
  else miss(false)
  await sleep(pay?950:680)
@@ -1879,16 +1883,48 @@ function tune(seq,speed=.083){
  speed*=.88+Math.random()*.24
  seq.forEach((f,i)=>{f*=keyRatio;note(f,i*speed,.42,.087);note(f*2.003,i*speed,.19,.022);note(f/2,i*speed,.36,.048,f/2,'triangle')})
 }
+// Play one rising phrase across all connected symbols. Parallel ways share
+// the same beat so a full board stays as clear as a single pair.
+function comboRise(lengths,full=true,big=false){
+ const count=1+lengths.reduce((sum,n)=>sum+n-1,0)
+ const pitches=count<=5?[[0,12],[0,7,12],[0,4,7,12],[0,4,7,9,12]][count-2]
+   :[0,2,4,7,9,12,14,16,19,21,24,26,28].slice(0,count)
+ const root=(big?392:[349.23,392,440,329.63][pattern])*(count>8?.5:1)
+ const gain=(full?1:.65)*Math.min(1,Math.sqrt(6/count))
+ const times=[0],beat=Math.min(.131,.79/(count-1))
+ for(let i=1;i<count;i++)times.push(times[i-1]+beat*(1-.38*(i-1)/(count-1)))
+ pitches.forEach((step,i)=>{
+ const t=times[i],f=root*2**(step/12),last=i===count-1
+ const strength=gain*(.069+.032*i/(count-1))
+ // A bright mallet attack, a warm octave below and a bell on top.
+ note(f,t,last?.54:.28,strength)
+ note(f/2,t+.004,last?.45:.22,strength*.57,f/2,'triangle')
+ note(f*2.006,t,last?.29:.115,strength*.32)
+ sample('flick',t,.037*gain,1.15+.055*i,i/(count-1)-.5,1300)
+ if(last&&full){
+ note(f*.625,t+.012,.49,.054)
+ note(f*.75,t+.019,.46,.049)
+ sample('ping',t+.015,.071,1.32,.24,1500)
+ }
+ })
+ let start=0
+ const lines=lengths.map(n=>{
+ const group=times.slice(start,start+n)
+ start+=n-1
+ return group
+ })
+ return {lines,end:times.at(-1)}
+}
 let victoryUntil=0
-function victoryMusic(){
+function victoryMusic(delay=0){
  if(!ctx||state.muted||performance.now()<victoryUntil)return
- victoryUntil=performance.now()+2180
+ victoryUntil=performance.now()+2180+delay*1000
  // Four bars of syncopated plucks, walking bass and a high bell answer.
  const beat=.137
  const chords=[[196,247,294],[220,262,330],[185,220,294],[196,247,294]]
  const melody=[392,494,587,0,659,784,659,523,587,740,880,740,784,988,1175,1568]
  melody.forEach((f,i)=>{
- const t=i*beat,chord=chords[Math.floor(i/4)]
+ const t=delay+i*beat,chord=chords[Math.floor(i/4)]
  if(f){
  note(f,t,i===15?.77:.32,.084)
  note(f*2.002,t,.17,.022)
@@ -2105,7 +2141,7 @@ async function rotateReel(el,arr,i,run){
  flagStop(run,el,i)
  if(!run.skip||i===4)reelSound(i,arr.includes(8))
 }
-function showLines(lines,cells,bet){
+function showLines(lines,cells,bet,rise){
  let credited=0,cumulative=0
  const colors=['#ffbd19','#21edcc','#ef89ff']
  const x=id=>50+100*Math.floor(id/3),y=id=>50+100*(id%3)
@@ -2113,14 +2149,14 @@ function showLines(lines,cells,bet){
  const markup=[]
  lines.forEach(({symbol,groups,ways,value},i)=>{
  const color=colors[i],dy=(i-(lines.length-1)/2)*11
- let paths='',nodes=''
+ const beats=rise.lines[i],segments=[]
  // Every match in a reel connects to every match in the next one.
  // Shared branches represent all ways without drawing duplicate paths.
  groups.forEach((group,col)=>{
+ let paths='',nodes=''
  for(const id of group){
  const cx=x(id),cy=y(id)+dy
  cells[id].style.setProperty('--line',color)
- if(col>0)nodes+='<circle cx="'+(cx-34)+'" cy="'+cy+'" r="4.2"/>'
  if(col<groups.length-1){
  nodes+='<circle cx="'+(cx+34)+'" cy="'+cy+'" r="4.2"/>'
  for(const next of groups[col+1]){
@@ -2129,8 +2165,12 @@ function showLines(lines,cells,bet){
  }
  }
  }
+ if(col===groups.length-1)return
+ for(const next of groups[col+1])nodes+='<circle cx="'+(x(next)-34)+'" cy="'+(y(next)+dy)+'" r="4.2"/>'
+ const timing=state.still||reduced()?'':'class="comboStep" style="--on:'+beats[col]+'s;--span:'+(beats[col+1]-beats[col])+'s"'
+ segments.push(`<g ${timing}><path d="${paths}" stroke="#072b33" stroke-width="7"/><path d="${paths}" stroke="${color}" stroke-width="4" pathLength="1" class="trace"/><g fill="${color}" stroke="#062e32" stroke-width="1.8">${nodes}</g></g>`)
  })
- markup.push(`<g style="--line:${color}"><path d="${paths}" stroke="#072b33" stroke-width="7"/><path d="${paths}" stroke="${color}" stroke-width="4" pathLength="1" class="trace"/><g fill="${color}" stroke="#062e32" stroke-width="1.8">${nodes}</g></g>`)
+ markup.push(`<g style="--line:${color}">${segments.join('')}</g>`)
  const tag=document.createElement('button')
  tag.style.setProperty('--line',color)
  cumulative+=value
@@ -2336,16 +2376,15 @@ async function spin(free=false,prizeBet=0){
  if(path)await drivePath(path)
  let cells=document.querySelectorAll('.cell')
  r.hits.forEach(i=>cells[i].classList.add('hit'))
- if(r.lines.length)showLines(r.lines,cells,bet)
+ const rise=r.lines.length?comboRise(r.lines.map(line=>line.groups.length),free||base>=bet,r.rate>=500):null
+ if(rise)showLines(r.lines,cells,bet,rise)
  const net=state.win-(free?0:bet)
  $('quip').textContent=r.bonus?'Hole in One Bonus':base?r.ways+(r.ways===1?' way':' ways')+' • Net '+(net<0?'−':'+')+money(Math.abs(net)):'“'+jokes[Math.floor(Math.random()*jokes.length)]+'”'
  if(!state.win&&!r.bonus&&!state.pending)miss(false)
  if(base){
  const k=r.rate<100?0:r.rate<200?1:r.rate<500?2:r.rate<1000?3:4
  $('flash').innerHTML=(path?'Free Gimme!':k===0&&!free?'Partial return':['Par','Par','Birdie!','Eagle!','Albatross!'][k])+'<b>'+money(base)+'</b>'
- if(k>=3){victoryMusic();if(!r.bonus)applause()}
- else if(k||free)tune([[523,659,784,1047],[523,784,659,988],[392,494,587,784],[659,587,784,988]][pattern].slice(0,3+k))
- else tune(pick([[440,554],[392,523],[523,659]]),.09)
+ if(k>=3){victoryMusic(rise.end+.055);if(!r.bonus)applause()}
  const start=state.cash-state.win
  const duration=k>=3?1050:free||path?660:460
  if(k>=3)coinRain(duration)
@@ -2785,14 +2824,15 @@ async function reveal(key,p){
  countUp(amount,0,bonus,780)
  }
  const boardEl=$('miniBoard')
- for(const n of evaluate(cols).hits)boardEl.children[Math.floor(n/3)].firstChild.children[n%3].classList.add('won')
+ const result=evaluate(cols)
+ for(const n of result.hits)boardEl.children[Math.floor(n/3)].firstChild.children[n%3].classList.add('won')
+ const rise=result.lines.length?comboRise(result.lines.map(line=>line.groups.length),gold>=500,gold>=2500):null
  if(!gold){
  miss(false)
  $('takeTurn').textContent=(rabbit?'Rabbit':'Squirrel')+' stole '+p.name+'’s ball!'
  await ballThief(boardEl,rabbit)
- }else if(gold>=2500){celebrate(boardEl);victoryMusic();coinRain(900)}
- else if(gold>=500)tune([523,659,784])
- else note(523,0,.16,.06)
+ }else if(gold>=2500){celebrate(boardEl);victoryMusic(rise?rise.end+.055:0);coinRain(900)}
+ else if(!rise)tune([523,659,784])
 }
 function ballThief(host,rabbit){
  const field=document.createElement('div')
