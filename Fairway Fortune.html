@@ -504,6 +504,17 @@ dialog.aceScene{animation:aceFade .16s ease-out;background:#135648}
 dialog.aceScene strong{top:9%;font-size:clamp(34px,min(11vw,14svh),128px);pointer-events:none}
 dialog.aceScene strong small{display:block;margin:.6em auto 0;padding:.12em 1.1em .21em;width:max-content;background:#073c31;color:#ffdf78;font: .36em score;letter-spacing:.1em;border:2px solid #ffcf50;border-radius:2em;text-shadow:none;-webkit-text-stroke:0}
 
+.bigWin{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:12px;border:3px solid #ffdc79;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;color:#fff9de;background:radial-gradient(ellipse at center,#0d785be8,#013d33f5 60%,#00221efc);box-shadow:inset 0 0 0 3px #9b691f,inset 0 0 32px #0007;container-type:size}
+.bigWin .winRays{position:absolute;inset:-150%;z-index:-1;background:repeating-conic-gradient(#ffdf760e 0deg 9deg,transparent 9deg 18deg);animation:turn 22s linear infinite}
+.bigWin .winTitle{font:17cqh/1.15 club;color:#fff3c9;text-shadow:0 .06em #002721}
+.bigWin strong{font:32cqh/1 score;color:#ffda56;text-shadow:0 .048em #ab5a0d,0 .085em .09em #002220;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.bigWin .winMeter{height:2.6cqh;width:62%;margin-block:2cqh;overflow:hidden;border-radius:20px;background:#001f1b;box-shadow:0 1px #d4ffec42}
+.bigWin .winMeter i{display:block;width:100%;height:100%;transform-origin:left;background:linear-gradient(90deg,#ec9a23,#ffdf62,#fffdcb)}
+.bigWin .winHint{font:8cqh/1.2 score;color:#d3ffed;letter-spacing:.04em;text-transform:uppercase}
+.bigWin.paid .winHint{color:#ffdd76}
+.bigWin.paid strong{color:#fff9cb}
+@media(max-aspect-ratio:1/1){.bigWin strong{font-size:min(26cqh,17cqw)}.bigWin .winTitle{font-size:14cqh}}
+
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -2219,7 +2230,7 @@ function showLines(lines,cells,bet,rise){
  })
  $('links').innerHTML=markup.join('')
 }
-function coinRain(ms){
+function coinRain(ms,final=true){
  if(!ctx||state.muted)return
  for(let t=0;t<ms/1000-.09;t+=.048+Math.random()*.046){
  const f=1250+Math.random()*770
@@ -2229,7 +2240,75 @@ function coinRain(ms){
  note(f*1.09,t+.043,.1,.024)
  note(732,t,.035,.039,220,'triangle')
  }
- note(2093,ms/1000-.055,.28,.052)
+ if(final)note(2093,ms/1000-.055,.28,.052)
+}
+function bigWinTime(prize,bet){
+ const multiple=prize/bet
+ return multiple>=100?12000:multiple>=50?9000:multiple>=25?6500:multiple>=10?4000:0
+}
+// Display only. Settlement belongs to the spin or room that issued the win.
+async function bigWin(host,title,prize,bet,update){
+ const duration=bigWinTime(prize,bet)
+ const panel=document.createElement('button')
+ panel.className='bigWin'
+ panel.setAttribute('aria-label','Show final win amount')
+ panel.innerHTML='<span class="winRays"></span><span class="winTitle"></span><strong></strong><span class="winMeter"><i></i></span><span class="winHint">Show total ›</span>'
+ panel.querySelector('.winTitle').textContent=title
+ const amount=panel.querySelector('strong'),meter=panel.querySelector('i'),hint=panel.querySelector('.winHint')
+ host.append(panel)
+ const start=performance.now()
+ let frame,lastCoins=-1,lastChord=0,finished=false
+ const paint=(value,t)=>{
+ amount.textContent=money(value)
+ meter.style.transform='scaleX('+t+')'
+ update(value)
+ }
+ await new Promise(resolve=>{
+ function finish(){
+ if(finished)return
+ finished=true
+ cancelAnimationFrame(frame)
+ document.removeEventListener('keydown',key)
+ if(!panel.isConnected){resolve();return}
+ paint(prize,1)
+ hint.textContent=Number((prize/bet).toFixed(2))+'× BET'
+ panel.classList.add('paid')
+ panel.setAttribute('aria-label',title+' '+money(prize))
+ if(!state.still&&!reduced()){celebrate(panel);coins(amount,host===$('window')?$('win'):amount,9)}
+ tune([784,988,1175,1568],.065)
+ applause()
+ panel.onclick=resolve
+ setTimeout(resolve,850)
+ }
+ function key(e){
+ if(e.repeat||e.target.closest('input,select'))return
+ if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();finish()}
+ }
+ function tick(now){
+ if(!panel.isConnected||state.still||reduced()||now-start>=duration){finish();return}
+ const t=Math.max(0,(now-start)/duration)
+ // Constant speed until the last fifth, then ease into the exact cent.
+ const progress=t<.8?t/.9:1-(1-t)**2/.36
+ paint(Math.floor(prize*progress),progress)
+ if(now>=lastCoins){
+ coinRain(230,false)
+ lastCoins=now+255-80*t
+ }
+ const chord=Math.floor(t*4)
+ if(chord>lastChord){
+ lastChord=chord
+ const root=[0,392,494,587][chord]
+ for(const [j,ratio] of [1,1.25,1.5,2].entries())note(root*ratio,j*.073,.46,.063)
+ amount.animate([{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],350)
+ celebrate(panel)
+ }
+ frame=requestAnimationFrame(tick)
+ }
+ panel.onclick=finish
+ document.addEventListener('keydown',key)
+ tick(start)
+ })
+ panel.remove()
 }
 function countUp(el,from,to,ms){
  if(reduced()||state.still){el.textContent=money(to);return}
@@ -2403,12 +2482,23 @@ async function spin(free=false,prizeBet=0){
  let cells=document.querySelectorAll('.cell')
  r.hits.forEach(i=>cells[i].classList.add('hit'))
  const rise=r.lines.length?comboRise(r.lines.map(line=>line.groups.length),free||base>=bet,r.rate>=500):null
+ const extended=bigWinTime(base,bet)&&!state.still&&!reduced()
+ if(extended)$('readout').style.visibility='hidden'
  if(rise)showLines(r.lines,cells,bet,rise)
  const net=state.win-(free?0:bet)
  $('quip').textContent=r.bonus?'Hole in One Bonus':base?r.ways+(r.ways===1?' way':' ways')+' • Net '+(net<0?'−':'+')+money(Math.abs(net)):'“'+jokes[Math.floor(Math.random()*jokes.length)]+'”'
  if(!state.win&&!r.bonus&&!state.pending)miss(false)
  if(base){
  const k=r.rate<100?0:r.rate<200?1:r.rate<500?2:r.rate<1000?3:4
+ if(extended){
+ victoryMusic(rise.end+.055)
+ await sleep(Math.round(rise.end*1000))
+ await bigWin($('window'),free?'Free spin win':'Albatross!',base,bet,value=>{
+ $('win').textContent=money(value)
+ $('balance').textContent=money(state.cash-state.win+value)
+ })
+ $('readout').style.visibility=''
+ }else{
  $('flash').innerHTML=(path?'Free Gimme!':k===0&&!free?'Partial return':['Par','Par','Birdie!','Eagle!','Albatross!'][k])+'<b>'+money(base)+'</b>'
  if(k>=3){victoryMusic(rise.end+.055);if(!r.bonus)applause()}
  const start=state.cash-state.win
@@ -2421,12 +2511,19 @@ async function spin(free=false,prizeBet=0){
  if(k||free)celebrate($('flash'))
  await sleep(k>=3?duration+350:790+100*k);$('flash').textContent=''
  }
+ }
  if(r.bonus){
  $('quip').textContent='Hole in One Bonus'
  await bonusEntry()
  await playBonus(holes,bet)
- if(state.win>base+extra)coins($('grid'),$('balance'),9)
  const prize=state.win-base-extra,duration=prize>=5*bet?1050:650
+ if(bigWinTime(prize,bet)&&!state.still&&!reduced()){
+ await bigWin($('window'),'Hole in One Bonus',prize,bet,value=>{
+ $('win').textContent=money(base+value)
+ $('balance').textContent=money(state.cash-state.win+base+value)
+ })
+ }else{
+ if(prize)coins($('grid'),$('balance'),9)
  if(prize){
  $('flash').innerHTML='Hole in One<b></b>'
  countUp($('flash').querySelector('b'),0,prize,duration)
@@ -2436,6 +2533,7 @@ async function spin(free=false,prizeBet=0){
  countUp($('win'),base,state.win-extra,duration)
  await sleep(duration+350)
  $('flash').replaceChildren()
+ }
  $('quip').textContent='Bonus '+money(state.win-base-extra)+' • Net '+(net<0?'−':'+')+money(Math.abs(net))
  }
  if(extra){
@@ -2718,7 +2816,7 @@ function play(id){
  room.result={cols,gold,strokes,bonus,rabbit:Math.random()<.5,auto:Date.now()>=room.deadline}
  room.phase='show'
  broadcast()
- timeout=setTimeout(advance,gold?3000:3850)
+ timeout=setTimeout(advance,bigWinTime(gold,500)+ (gold?3000:3850))
 }
 function tick(){
  if(!room||room.phase!=='turn'||!$('matchTime'))return
@@ -2857,6 +2955,12 @@ async function reveal(key,p){
  miss(false)
  $('takeTurn').textContent=(rabbit?'Rabbit':'Squirrel')+' stole '+p.name+'’s ball!'
  await ballThief(boardEl,rabbit)
+ }else if(bigWinTime(gold,500)&&!state.still&&!reduced()){
+ victoryMusic(rise?rise.end+.055:0)
+ $('takeTurn').textContent='Winning shot'
+ $('matchTime').getAnimations().forEach(a=>a.cancel())
+ await bigWin(boardEl,'Winning shot',gold,500,value=>{$('matchTime').textContent=money(value)})
+ if(rendered===key)$('takeTurn').textContent='Next turn coming up'
  }else if(gold>=2500){celebrate(boardEl);victoryMusic(rise?rise.end+.055:0);coinRain(900)}
  else if(!rise)tune([523,659,784])
 }
