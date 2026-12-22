@@ -54,20 +54,29 @@
  @keyframes prize{0%{opacity:0;transform:scale(.65)}62%{transform:scale(1.12);box-shadow:0 0 42px #ffda83}100%{transform:scale(1)}}
 }
 @media(max-width:850px){.filigree{display:none}}
-@media(min-height:750px){
+@media(min-height:970px){
  #felt{gap:clamp(10px,calc(12svh - 80px),36px);padding-block:clamp(18px,3svh,42px)}
  #bjpanel{margin-top:24px}
  .bjinfo{margin-bottom:16px}
 }
-@media(min-width:701px) and (min-height:840px){#blackjack{--card:min(16svh,148px)}}
-@media(max-width:700px) and (min-height:750px){#blackjack{--card:min(26vw,14svh)}#betbar{gap:20px}}
-@media(max-width:700px) and (min-height:750px) and (max-height:810px){#felt{gap:8px;padding-block:14px}#bjpanel{margin-top:15px}}
+@media(min-width:701px){
+ #blackjack{--card:clamp(68px,calc(30svh - 134px),148px)}
+}
+@media(max-width:700px) and (min-height:750px){#blackjack{--card:min(26vw,14svh)}#betbar{gap:15px}}
 @media(max-width:700px){
  #shoe{right:-2%;transform:scale(.43) rotate(15deg)}
  #bjprize{font-size:clamp(20px,7.4vw,32px);padding-inline:14px;text-align:center}
 }
-@media(min-width:701px) and (min-height:840px) and (max-height:920px){
- #felt{gap:clamp(14px,calc(10svh - 70px),22px)}
+@media(max-width:700px) and (max-height:690px){
+ #blackjack{--card:clamp(55px,calc(24svh - 86px),78px)}
+ #felt{gap:1px;padding:5px 0}
+ #bjpanel{margin-top:10px}
+ .bjinfo{margin-bottom:6px}
+ #betbar{gap:8px}
+}
+@media(max-width:700px) and (max-height:595px){
+ #bjpanel button:not(#chips *){min-height:38px}
+ .stamp{width:170px}
 }
 #felt{grid-template-columns:minmax(0,1fr)}
 #players.split .bjhand{width:50%;grid-template-columns:minmax(0,1fr)}

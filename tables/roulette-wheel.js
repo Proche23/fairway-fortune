@@ -60,7 +60,7 @@ const RouletteWheel=(()=>{
  knob(68,0);knob(44,0)
  const shine=gradient(screen.createLinearGradient(-315,-310,315,310),'fffacf08 ffffff29 fffbda04 18060233 00000008')
  const pearl=gradient(screen.createRadialGradient(-7,-9,2,0,0,22),'ffffff fffffa fcefcf ccbfaa 837369')
- let angle=0
+ let angle=0,ballAngle=.32,ballRadius=480
  function paint(rotation,b,r){
    screen.drawImage(rim.canvas,-540,-540)
    screen.save();screen.rotate(rotation);screen.drawImage(disc.canvas,-540,-540);screen.restore()
@@ -68,37 +68,93 @@ const RouletteWheel=(()=>{
    screen.save();screen.translate(Math.sin(b)*r,-Math.cos(b)*r)
    circle(screen,24,'#0008',4,5);circle(screen,22,pearl);screen.restore()
  }
- paint(0,.32,480)
- function spin(n,tick){
+ paint(angle,ballAngle,ballRadius)
+ function spin(n,tick,launch){
    const view=document.getElementById('spinView'),skip=document.getElementById('skip')
    const home=canvas.parentNode
-   view.prepend(canvas);view.showModal()
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-   const duration=reduced?1900:5300
-   // Keep both rotations continuous. At pocket entry the ball couples to the rotor.
+   const call=document.getElementById('spinCall')
+   document.getElementById('croupier').textContent=Table.dealer
+   call.textContent='No more bets'
+   view.insertBefore(canvas,skip);view.showModal()
+   const reduced=!Table.animate
+   const hands=new DealerHands(view)
+   const ease=DealerHands.ease
+   if(!reduced)hands.start()
+   const center=reduced?null:hands.center(canvas)
+   const release=reduced?0:945,duration=reduced?1900:4720
+   // The right glove turns one of the four brass handles. Match its angular
+   // velocity at release to the free-spinning wheel, ending at the chosen pocket.
    const target=-order.indexOf(n)*arc
    const offset=((target-angle)%tau+tau)%tau
    const turn=(reduced?(offset<.6?1:0):2)*tau+offset
    const end=angle+turn
-   const travel=(reduced?1:6)*tau
+   const knob=angle+Math.round((-.96-angle)/(pi/2))*pi/2
+   const pushStart=reduced?0:450,pushTime=reduced?0:350
+   const coast=release+duration-pushStart-pushTime
+   const impulse=turn*(pushTime*.5)/(coast/1.65+pushTime*.5)
+   const travel=(reduced?1:6)*tau,exit=reduced?0:.84
    const start=performance.now()
-   let frameId,last=-1
+   let frameId,last=-1,rolling,launched=false
+   function gesture(ms,rotor){
+     const unit=center.width/1080
+     hands.clear()
+     function reach(side,a,r,amount,grip,tilt){
+       const size=unit*157
+       const shoulder=center.x+side*unit*340
+       hands.hand({
+        x:shoulder+(center.x+Math.sin(a)*r*unit-shoulder)*amount,
+        y:(center.y-Math.cos(a)*r*unit+size*.74)*amount-size*.74,
+        side,angle:tilt,shoulder,size,grip,spread:.52*(1-grip)
+       })
+     }
+     const swing=knob+rotor-angle
+     reach(-1,Math.min(knob+impulse+.31,swing),165,
+       ease(ms,85,432)-ease(ms,800,1210),
+       ease(ms,307,463)-ease(ms,744,859),-.18-.46*Math.sin(swing+1.25))
+     // Retrieve the ball from the previous pocket and sweep it along the rail.
+     const sweep=ease(ms,335,775)
+     const flick=Math.min(1,Math.max(0,(ms-765)/180))
+     const a=ballAngle+(1.35-ballAngle)*sweep-(1.35-exit)*flick*flick
+     const r=ballRadius+(480-ballRadius)*ease(ms,325,662)
+     reach(1,a-.26*ease(ms,945,1060),r,
+       ease(ms,0,302)-ease(ms,945,1295),
+       .93*(ease(ms,175,330)-ease(ms,863,985)),.67-.86*sweep+.68*flick)
+     return {a,r}
+   }
    return new Promise(resolve=>{
      function finish(){
        cancelAnimationFrame(frameId)
-       angle=target;paint(angle,0,320)
+       rolling?.stop()
+       hands.hide()
+       angle=target;ballAngle=0;ballRadius=320
+       paint(angle,ballAngle,ballRadius)
        home.prepend(canvas);view.close()
        resolve()
      }
      skip.onclick=finish
      view.oncancel=e=>{e.preventDefault();finish()}
      function frame(now){
-       const p=Math.max(0,Math.min(1,(now-start)/duration))
-       const rotor=angle+turn*(1-(1-p)**1.65)
+       const ms=Math.max(0,now-start)
+       const p=Math.max(0,Math.min(1,(ms-release)/duration))
+       const dt=Math.max(0,ms-pushStart)
+       const rotor=dt<pushTime?angle+impulse*(dt/pushTime)**2:
+         end-(turn-impulse)*Math.max(0,1-(dt-pushTime)/coast)**1.65
+       const pose=!reduced&&ms<1300?gesture(ms,rotor):null
+       if(ms<release){
+         paint(rotor,pose.a,pose.r)
+         frameId=requestAnimationFrame(frame)
+         return
+       }
+       if(!launched){
+         launched=true
+         call.textContent='Ball in play'
+         rolling=launch()
+       }
+       if(!pose&&hands.layer.isConnected)hands.hide()
        const drop=Math.max(0,Math.min(1,(p-.60)/.23))
        const approach=Math.max(0,1-p/.83)
        const bounce=Math.sin(drop*4*pi)*(1-drop)*drop*4
-       const b=-travel*(1-approach**1.8)+(rotor-end)*drop*drop+.12*bounce
+       const b=-travel+(travel+exit)*approach**1.8+(rotor-end)*drop*drop+.12*bounce
        const radius=480-160*drop*drop*(3-2*drop)+Math.abs(bounce)*27
        const beat=Math.floor((rotor-b)/(drop>0?arc:pi/4))
        if(beat!==last&&p<.83){last=beat;tick(p)}

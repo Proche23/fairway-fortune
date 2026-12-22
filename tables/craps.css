@@ -93,7 +93,7 @@
 @media(prefers-reduced-motion:reduce){#layout button,#layout button:after{animation:none!important}}
 
 @media(min-width:841px) and (min-height:700px){
- #craps{margin-top:clamp(22px,6vh,82px)}
+ #craps{margin-top:clamp(16px,calc(15svh - 95px),60px)}
  #layout button{padding-block:clamp(9px,1.65vh,20px)}
  #rail{padding-block:30px}
 }
@@ -102,4 +102,23 @@
  #pit{padding-block:26px;gap:18px}
  #layout button{padding-block:8px}
  #rail{gap:19px;padding-block:21px}
+}
+#pit:has(.dealer-hands) #puck{opacity:.18}
+#puck{transition:opacity .2s}
+@media(max-width:660px) and (max-height:735px){
+ #pit{padding:12px;row-gap:8px}
+ #rail{padding-block:10px}
+ #layout .group{margin-block:3px}
+ #layout button{padding-block:4px}
+ #dice{height:85px}
+}
+@media(max-width:660px) and (max-height:625px){
+ #trail{display:none}
+ #dice{height:76px}
+ #layout .group{font-size:10px;letter-spacing:1px}
+ #layout small{font-size:12px}
+ #layout button{padding-block:3px}
+ #places button{font-size:22px}
+ #puck b{width:26px;line-height:20px}
+ .numbers em{width:24px;line-height:22px}
 }

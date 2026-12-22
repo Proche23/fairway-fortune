@@ -64,15 +64,27 @@ const Table=(()=>{
  const picker=document.createElement('dialog')
  picker.id='dealers'
  picker.setAttribute('aria-label','Choose your dealer')
- picker.innerHTML='<form method="dialog"><button>Close</button></form><h2>Choose your dealer</h2><div></div><p>A random dealer greets you each time you open a table.</p>'
+ picker.innerHTML='<form method="dialog"><button>Close</button></form><h2>Choose your dealer</h2><div></div><p>A random dealer greets you each time you open a table.</p><label><input type="checkbox" id="showDealer"> Show dealer animations</label>'
  document.body.append(picker)
+ const motion=picker.querySelector('#showDealer')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const motionKey='slotHub.dealerMotion'
+ let preference
+ try{preference=localStorage.getItem(motionKey)}catch{}
+ function syncMotion(){motion.checked=preference==null?!reduced.matches:preference==='on'}
+ syncMotion()
+ reduced.addEventListener('change',syncMotion)
+ motion.onchange=()=>{
+   preference=motion.checked?'on':'off'
+   try{localStorage.setItem(motionKey,preference)}catch{}
+ }
  const fast=bar.querySelector('.fast')
  function skip(fn){
    fast.hidden=!fn
    fast.onclick=fn
  }
  function host(i){
-   bar.querySelector('.portrait').style.setProperty('--pos',i*25+'%')
+   document.body.style.setProperty('--pos',i*25+'%')
    bar.querySelector('b').textContent=hosts[i]
    picker.querySelectorAll('[data-host]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
    picker.close()
@@ -169,7 +181,8 @@ const Table=(()=>{
    }
    setTimeout(()=>layer.remove(),1900)
  }
- return {say,skip,onUndo,cash:()=>Bank.read()/100,pay:v=>change(v,-1),credit:v=>change(v,1),audio,get output(){return output},click,chips,win,
+ return {say,skip,onUndo,get dealer(){return bar.querySelector('b').textContent},get animate(){return motion.checked},
+ cash:()=>Bank.read()/100,pay:v=>change(v,-1),credit:v=>change(v,1),audio,get output(){return output},click,chips,win,
  lock:disabled=>document.querySelectorAll('#chips button').forEach(b=>b.disabled=disabled)}
 })()
 

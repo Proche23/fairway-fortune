@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>European Roulette • Game Hub</title>
-<link rel="stylesheet" href="table.css?v=summer2">
-<link rel="stylesheet" href="roulette.css?v=summer2">
+<link rel="stylesheet" href="table.css?v=tux1">
+<link rel="stylesheet" href="roulette.css?v=tux1">
 <body data-game="Roulette">
 <main id="roulette">
  <div class="felt">
@@ -22,7 +22,11 @@
   <button id="spin">Spin</button>
  </div>
 </main>
-<dialog id="spinView" aria-label="Spinning wheel"><button id="skip">Skip spin</button></dialog><dialog id="rules">
+<dialog id="spinView" aria-label="Spinning wheel">
+ <div class="spin-host"><span class="portrait"></span><div><b id="croupier"></b><small id="spinCall"></small></div></div>
+ <button id="skip">Skip spin</button>
+</dialog>
+<dialog id="rules">
 <h2>European Roulette</h2>
 <p>Choose a chip and tap one or more spaces to bet. Tap again to add chips. Undo removes the latest chip. Rebet restores the previous bets on an empty layout.</p>
 <p>Spin commits the total bet. The ball lands in one of 37 equally likely pockets. Skip spin reveals the same result immediately. Zero wins only on inside bets that include it.</p>
@@ -30,7 +34,7 @@
 <p>Winning bets also return their stakes. The result shows the net change across all bets.</p>
 </dialog>
 <script src="../wallet.js"></script>
-<script src="table.js?v=summer2"></script>
-<script src="roulette-wheel.js?v=summer2"></script>
-<script src="roulette.js?v=summer2"></script>
+<script src="table.js?v=tux1"></script><script src="dealer.js?v=tux1"></script>
+<script src="roulette-wheel.js?v=tux1"></script>
+<script src="roulette.js?v=tux1"></script>
 </body></html>

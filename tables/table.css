@@ -39,7 +39,8 @@ body{margin:0;color:#fff1cd;background:#06171b;font:16px system-ui}
 .dealer-bar button,#dealers button{font:20px Bold;color:#fff2cd;cursor:pointer;padding:4px 12px;border:1px solid #857652;border-radius:10px;background:#123538}
 .dealer-bar .dealer{display:flex;align-items:center;gap:10px;padding:0 14px 0 0;text-align:left;border-radius:12px}
 .dealer small{display:block;font:12px system-ui;color:var(--gold);white-space:nowrap}
-.portrait{display:block;background:url(dealers.png) var(--pos) 25%/500% auto no-repeat;width:64px;height:68px;border-radius:11px 0 0 11px}
+.portrait{display:block;background:url(dealers.png?v=tux1) var(--pos) 43%/500% auto no-repeat;width:52px;height:72px;border-radius:11px 0 0 11px}
+.dealer-hands{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;filter:drop-shadow(2px 5px 3px #0b081252) drop-shadow(3px 9px 8px #06081255)}
 .dealer-bar .call{font:19px/1.14 Bold;color:#fcecc3;max-width:480px}
 #dealers{width:min(94vw,870px);padding:18px;border:1px solid var(--gold);border-radius:18px;background:#09272c;color:#ffefcc;text-align:center}
 #dealers::backdrop{background:#010b0ee8}
@@ -50,11 +51,13 @@ body{margin:0;color:#fff1cd;background:#06171b;font:16px system-ui}
 #dealers .portrait{width:100%;height:auto;aspect-ratio:1/1.75;border-radius:0;margin-bottom:4px}
 #dealers button:is([aria-pressed=true],:hover),.dealer-bar button:hover{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 #dealers p{margin-bottom:0;font-size:14px}
+#dealers label{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:19px Bold;cursor:pointer}
+#showDealer{width:18px;height:18px;accent-color:var(--gold)}
 @media(max-width:680px){
  .dealer-bar{gap:9px;padding:4px 8px}
  .dealer-bar .call{font-size:16px}
  .dealer-bar .dealer{gap:6px;padding-right:7px;font-size:17px}
- .portrait{width:48px;height:52px}
+ .portrait{width:40px;height:56px}
  #dealers>div{grid-template-columns:repeat(3,1fr)}
  #dealers h2{font-size:23px}
 }

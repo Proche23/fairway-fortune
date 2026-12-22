@@ -122,7 +122,7 @@
  }
  function roll(){
    const c=Table.audio()
-   if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   if(!c||!Table.animate)return
    const b=c.createBuffer(1,c.sampleRate*5,c.sampleRate),a=b.getChannelData(0)
    for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*(.7+.3*Math.cos(i*.017))
    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain(),t=c.currentTime
@@ -143,9 +143,7 @@
      settled=true
    }
    addEventListener("pagehide",settle,{once:true})
-   const rolling=roll()
-   await wheel.spin(n,tick)
-   rolling?.stop()
+   await wheel.spin(n,tick,roll)
    removeEventListener("pagehide",settle)
    settle()
    tick(1)

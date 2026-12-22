@@ -55,10 +55,22 @@
 #layout button:not(.joint):has(i){padding-top:12px;font-size:15px}
 #layout button:not(.joint) i{top:20%}
 #hint{grid-column:2;text-align:center;color:#ffedbb;font:17px Bold;align-self:start;min-height:22px}
-#spinView{background:transparent;border:0;padding:0;overflow:visible;text-align:center;width:min(88vw,75dvh,720px)}
-#spinView::backdrop{background:radial-gradient(ellipse,#073e32ee,#030c11fc);backdrop-filter:blur(6px)}
-#spinView canvas{display:block;width:100%;max-height:75dvh;filter:drop-shadow(0 10px 20px #0009)}
-#skip{background:#153939;color:#ffedbd;border:1px solid #d9b567;border-radius:12px;margin-top:14px;font:22px Bold;padding:10px 36px;cursor:pointer}
+#spinView{position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;border:0;background:transparent;max-width:none;max-height:none;width:min(100%,1120px);height:100dvh}
+#spinView[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.7dvh,18px)}
+#spinView::backdrop{background:radial-gradient(ellipse,#0e4e3c,#031719 75%)}
+@media(max-aspect-ratio:4/5){
+ #spinView{max-height:calc(92vw + 202px)}
+ #spinView .dealer-hands{mask-image:linear-gradient(transparent,#000 46px)}
+}
+#spinView #wheel{display:block;width:min(91vw,100dvh - 172px,790px);filter:drop-shadow(0 10px 20px #0009)}
+.spin-host{display:flex;align-items:center;gap:12px;min-width:193px;background:#081f24;color:var(--gold);padding-right:18px;border-radius:12px;border:1px solid #a8884b;font:26px Club;z-index:5}
+.spin-host small{display:block;color:#fff1cd;font:17px Bold}
+#skip{background:#153939;color:#ffedbd;border:1px solid #d9b567;border-radius:12px;font:22px Bold;padding:10px 36px;cursor:pointer}
+@media(max-height:510px){
+ #spinView #wheel{width:min(90vw,100dvh - 115px)}
+ .spin-host{font-size:19px}.spin-host .portrait{height:46px;width:34px}
+ #skip{font-size:18px;padding:5px 26px}
+}
 @media(min-width:761px) and (max-width:970px){#wheel{grid-row:1/4}.felt{grid-template-rows:auto auto auto}#layout{aspect-ratio:2.2}}
 @media(max-width:760px){
  #layout{grid-column:1/3;grid-template-columns:repeat(3,1fr) .83fr .9fr 1fr;grid-template-rows:repeat(14,minmax(0,1fr));aspect-ratio:auto;height:clamp(504px,65svh,710px)}
@@ -81,5 +93,3 @@
  .felt{padding-block:16px;gap:10px 3%}
  .rack{margin:16px auto 0}
 }
-#spinView #wheel{width:100%}
-#spinView[open]::backdrop{background:#031719f7}

@@ -22,31 +22,66 @@ const cubes=[0,1].map(()=>{
  })
  return cube
 })
-function showDice(pair,animate=false){
+const dealerHands=new DealerHands($('#pit'))
+const rotation=(a,b)=>'rotateX('+a+'deg) rotateY('+b+'deg)'
+const rollTime=1720
+function showDice(pair){
+ dealerHands.finish?.()
  cubes.forEach((cube,i)=>{
   const [x,y]=angles[pair[i]-1]
-  const rotation=(a,b)=>'rotateX('+a+'deg) rotateY('+b+'deg)'
-  const end=rotation(-x,-y)
-  const old=cube.style.transform
-  cube.style.transform=end
+  cube.closest('.die').style.transform=''
+  cube.style.transform=rotation(-x,-y)
   Array.from(cube.children).forEach((f,j)=>f.classList.toggle('top',j===pair[i]-1))
-  if(!animate)return
-  const duration=i?950:850
-  cube.animate({transform:[old,rotation(340,180),rotation(640-x,(i?-300:300)-y),rotation(731-x,(i?-370:370)-y),rotation(720-x,(i?-360:360)-y)]},{duration,easing:'ease-out'})
-  const a=i?1:-1
-  cube.parentElement.parentElement.animate([
-   {transform:'translate(0,0)',offset:0},
-   {transform:'translate('+a*16+'%,-71%) scale(1.23)',offset:.24},
-   {transform:'translate('+a*20+'%,12%)',offset:.48},
-   {transform:'translate('+a*13+'%,-24%) scale(1.1)',offset:.62},
-   {transform:'translate('+a*6+'%,4%)',offset:.76},
-   {transform:'translate(0,-7%)',offset:.87},
-   {transform:'none',offset:1}
-  ],duration)
+ })
+}
+function throwDice(pair){
+ dealerHands.start()
+ const ease=DealerHands.ease
+ const dice=cubes.map((cube,i)=>{
+  const die=cube.closest('.die')
+  const current=Array.from(cube.children).findIndex(f=>f.classList.contains('top'))
+  return {die,cube,origin:dealerHands.center(die),from:angles[current],to:angles[pair[i]-1]}
+ })
+ // The dice stay in the fingers until release. Project three successively
+ // smaller ballistic arcs onto the felt and settle each cube on its own face.
+ dealerHands.play(rollTime,t=>{
+  const ms=t*rollTime
+  dice.forEach(({die,cube,origin,from,to},i)=>{
+   const side=i?1:-1,w=origin.width
+   const reach=ease(ms,0,325)-ease(ms,842,1150)
+   const grip=ease(ms,205,425)-ease(ms,715,867)
+   const lift=ease(ms,365,615)
+   const shake=Math.sin((ms-525)*.043)*ease(ms,490,595)*(1-ease(ms,689,768))
+   const toss=ease(ms,687,843)
+   const release=822+i*28
+   const flight=Math.max(0,Math.min(1,(ms-release)/(i?846:773)))
+   const carry=1-ease(flight,0,.62)
+   const arc=(a,b)=>Math.max(0,4*(flight-a)*(b-flight)/((b-a)**2))
+   const height=arc(0,.48)*.79+arc(.48,.78)*.29+arc(.78,.94)*.09
+   const room=Math.min(1,origin.y/(w*2.6))
+   const dx=w*side*((-.15*lift+.041*shake)*carry+.21*Math.sin(flight*Math.PI))
+   const dy=w*((-.76*lift+.10*shake+.60*toss)*room*carry+.17*Math.sin(flight*Math.PI)-height*.50)
+   const scale=1+.16*lift*carry+height*.13
+   die.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+') rotate('+side*(9*shake-7*lift*carry)+'deg)'
+   if(flight>0){
+    const spin=1-(1-flight)**2
+    const rock=flight>.76?Math.sin((flight-.76)*Math.PI/.12)*40*(1-flight):0
+    cube.style.transform=rotation(-from[0]+(720+from[0]-to[0])*spin+rock,-from[1]+(side*360+from[1]-to[1])*spin)
+    for(const f of cube.children)f.classList.remove('top')
+   }
+   if(ms<1150){
+    dealerHands.hand({
+     x:origin.x+dx+side*w*(.32*(1-reach)+.04),
+     y:(origin.y+dy-w*(.21-.09*grip))*reach-w*.7*(1-reach),
+     side,angle:side*(.25+.12*lift-.18*toss),
+     shoulder:origin.x+side*w,size:w*scale*1.09,cup:true,grip,spread:.78*(1-grip)
+    })
+   }
+  })
  })
 }
 let contacts=[]
-function rattle(speed){
+function rattle(reduced){
  contacts=[]
  const ctx=Table.audio()
  if(!ctx)return
@@ -54,8 +89,9 @@ function rattle(speed){
  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.06),ctx.sampleRate)
  const samples=buffer.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
- ;[0,45,96,135,408,456,646,722,820,918].forEach((ms,i)=>{
-  const t=ctx.currentTime+ms*speed/1000
+ const impacts=reduced?[0,20,40,56,94,111,150,173,195,222]:[320,368,575,686,1193,1256,1425,1510,1549,1645]
+ impacts.forEach((ms,i)=>{
+  const t=ctx.currentTime+ms/1000
   const amp=i<4?.18:i<6?.42:i<8?.23:.11
   const f=(i%2?860:610)+Math.random()*150
   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),osc=ctx.createOscillator()
@@ -165,14 +201,14 @@ function roll(){
  if(cost&&!Table.pay(cost)){say('Not enough funds','Clear or reduce your new bets.');return}
  state.bets=bets();pending=[];busy=true
  state.pair=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const reduced=!Table.animate
  state.id=crypto.getRandomValues(new Uint32Array(2)).join('-')
- state.until=Date.now()+(reduced?250:955)
+ state.until=Date.now()+(reduced?250:rollTime)
  state.rolling=true;save();scheduleSettlement()
  buttons.forEach(b=>b.classList.remove('mark'))
  draw();say('Dice out','Bets locked')
- showDice(state.pair,!reduced)
- rattle(reduced?.24:1)
+ if(!reduced)throwDice(state.pair)
+ rattle(reduced)
 }
 for(const b of buttons)b.onclick=()=>{
  if(sum(bets())-sum(state.bets)+chip>Table.cash()){say('Not enough funds','Choose a smaller chip or clear new bets.');return}
@@ -187,7 +223,6 @@ $('#roll').onclick=()=>exclusive(()=>{
  const latest=read()
  if(!latest.rolling||latest.id!==state.id)return load()
  for(const source of contacts)source.stop()
- for(const a of $('#dice').getAnimations({subtree:true}))a.finish()
  settle()
 })
 for(const b of buttons)Table.onUndo(b,()=>{

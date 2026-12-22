@@ -1,16 +1,18 @@
 (() => {
  const $ = id => document.getElementById(id)
  const money = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2})
- const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+ const dealerHands=new DealerHands($('felt'))
+ const ease=DealerHands.ease
  let fast=false,resume
  const chips=[]
  const pause=ms=>new Promise(resolve=>{
-   const timer=setTimeout(resolve,fast?0:reduced.matches?15:ms)
+   const timer=setTimeout(resolve,fast?0:!Table.animate?15:ms)
    resume=()=>{clearTimeout(timer);resolve()}
  })
  function skip(){
-   fast=true;resume?.()
-   for(const a of $('felt').getAnimations({subtree:true}))a.finish()
+   fast=true
+   dealerHands.finish?.()
+   resume?.()
  }
  const tell=message=>{Table.say(message);$('bjstatus').textContent=message}
  let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true
@@ -66,7 +68,7 @@
   let art=cards.map((c,n)=>cardArt(c,house&&hidden&&n===1)).join('')
   if(!cards.length) {
    const chip=bet?'<div class="bjstake"><span>'+money(bet)+'</span></div>':'♠'
-   art=house?cardArt(null,true).repeat(2):'<div class="outline">'+chip+'</div>'
+   art=house?(phase==='bet'?cardArt(null,true).repeat(2):'<div class="outline"></div>'):'<div class="outline">'+chip+'</div>'
   }
   const caption='<strong>'+description+'</strong>'
   return `<div class="bjhand ${playing?'active':''} ${result==='Win'||result==='Blackjack'?'winner':''}">
@@ -103,31 +105,98 @@
   fit();buttons()
  }
  function lock(){phase='busy';buttons()}
- async function draw(cards){
+ // On the opening deal the hand returns to the shoe between cards.
+ async function draw(cards,atShoe=false,another=false){
   cards.push(deck.pop())
   render()
+  if(fast||!Table.animate){
+   if(!fast)cardSound()
+   return pause(35)
+  }
   const target=cards===dealer?$('house'):$('players').children[hands.findIndex(h=>h.cards===cards)]
   const card=target.querySelector('.bjcard:last-child')
-  if(!fast&&!reduced.matches){
-   const a=$('shoe').getBoundingClientRect(),b=card.getBoundingClientRect()
-   card.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) rotate(15deg) scale(.8)`},{transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.7,.23,1)'})
+  const faceUp=!card.classList.contains('back')
+  const caption=target.querySelector('strong')
+  const nextCount=caption.textContent
+  // Only announce the new total once the face of the card is visible.
+  if(faceUp){
+   const previous=score(cards.slice(0,-1))
+   caption.textContent=nextCount.split(' · ')[0]+(previous?' · '+previous:'')
+   card.setAttribute('aria-hidden','true')
   }
-  if(!fast)cardSound()
-  await pause(270)
+  const cover=$('shoe').firstElementChild.cloneNode(true)
+  cover.style.cssText='position:absolute;inset:0;width:100%;height:100%'
+  if(faceUp)card.append(cover)
+  card.style.zIndex=2
+  dealerHands.start()
+  const source=dealerHands.center($('shoe')),end=dealerHands.center(card)
+  const shoeMatrix=new DOMMatrixReadOnly(getComputedStyle($('shoe')).transform)
+  const scale=Math.hypot(shoeMatrix.a,shoeMatrix.b)*$('shoe').offsetWidth/end.width
+  const size=Math.min(end.width*1.02,dealerHands.width*.2)
+  const table=dealerHands.width
+  let sounded=false
+  await dealerHands.play(atShoe?560:675,t=>{
+   const reach=atShoe?1:ease(t,0,.21),pull=atShoe?.05:.21
+   const move=ease(t,pull,.86),returning=ease(t,.65,1)
+   const arc=Math.sin(move*Math.PI)
+   const x=(source.x-end.x)*(1-move)+size*arc*.33
+   const y=(source.y-end.y)*(1-move)+size*arc*(cards===dealer?.48:-.18)
+   const flip=faceUp?ease(move,.08,.74):1
+   const factor=scale+(1-scale)*move+.09*arc
+   if(!sounded&&t>=pull){sounded=true;cardSound()}
+   if(flip>=.5&&card.hasAttribute('aria-hidden')){
+    caption.textContent=nextCount
+    card.removeAttribute('aria-hidden')
+   }
+   cover.style.display=flip>=.5?'none':'grid'
+   card.style.transform=`translate(${x}px,${y}px) rotate(${13*(1-move)-arc*11}deg) rotateY(${(flip<.5?-flip:1-flip)*180}deg) scale(${factor})`
+   const homeY=another?source.y:-size*.68
+   const carryY=end.y+y-end.width*move*.19
+   dealerHands.hand({
+    x:end.x+x+(source.x-end.x-x)*returning+size*.13*arc,
+    y:(carryY+(homeY-carryY)*returning)*reach-size*.6*(1-reach),
+    angle:-.76+move*(cards===dealer?1.57:1.2)*(1-returning),
+    grip:.16+.39*ease(t,pull-.08,pull+.08)*(1-returning),
+    spread:.16+.45*returning,
+    shoulder:table*.67,size
+   })
+  })
+  cover.remove()
+  caption.textContent=nextCount
+  card.removeAttribute('aria-hidden')
+  card.style.transform=card.style.zIndex=''
+ }
+ async function reveal(){
+  if(fast||!Table.animate){
+   hidden=false;render()
+   if(!fast)cardSound(true)
+   return pause(30)
+  }
+  dealerHands.start()
+  let card=$('house').querySelector('.bjcard:last-child')
+  const {x,y,width}=dealerHands.center(card)
+  const size=Math.min(width,dealerHands.width*.2)
+  await dealerHands.play(630,t=>{
+   const reach=ease(t,0,.31)-ease(t,.68,1)
+   const turn=ease(t,.3,.72)
+   if(hidden&&turn>=.5){
+    hidden=false;render();cardSound(true)
+    card=$('house').querySelector('.bjcard:last-child')
+   }
+   const lift=Math.sin(Math.PI*turn)
+   card.style.transform=`translateY(${-lift*width*.16}px) rotateY(${180*(hidden?-turn:1-turn)}deg)`
+   dealerHands.hand({x:x+width*(.4-.8*turn),y:(y-lift*width*.16)*reach-size*.65*(1-reach),
+     angle:.5+.27*turn,size,grip:.15+.67*lift,spread:.25})
+  })
+  hidden=false;render()
  }
  async function finish(){
   lock()
   tell('Dealer reveals')
-  if(!fast&&!reduced.matches){
-   $('house').querySelector('.bjcard:last-child').animate([{transform:'none'},{transform:'rotateY(90deg)'}],{duration:130,fill:'forwards'})
-   await pause(130)
-  }
-  hidden=false;render();cardSound(true)
-  if(!fast&&!reduced.matches) $('house').querySelector('.bjcard:last-child').animate([{transform:'rotateY(-90deg)'},{transform:'none'}],{duration:155})
+  await reveal()
   const natural=hands.length===1&&hands[0].cards.length===2&&score(hands[0].cards)===21
-  await pause(280)
   if(!natural&&hands.some(h=>score(h.cards)<=21)){
-   while(score(dealer)<17){tell('Dealer draws');await draw(dealer);await pause(180)}
+   while(score(dealer)<17){tell('Dealer draws');await draw(dealer)}
   }
   const d=score(dealer)
   let payout=0
@@ -168,7 +237,10 @@
   $('bjprize').textContent=''
   dealer=[];hidden=true;turn=0;hands=[hand(bet)]
   lock();shuffle();tell('Dealing…');Table.click()
-  for(let i=0;i<2;i++){await draw(hands[0].cards);await draw(dealer)}
+  for(let i=0;i<2;i++){
+   await draw(hands[0].cards,i===1,true)
+   await draw(dealer,true,i===0)
+  }
   if(score(dealer)===21) return finish()
   await next()
  }
