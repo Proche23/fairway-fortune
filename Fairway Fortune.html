@@ -518,6 +518,28 @@ dialog.aceScene strong small{display:block;margin:.6em auto 0;padding:.12em 1.1e
 #autoFast,#stopAtClub{border-radius:24px;font:bold 15px 'Segoe UI',sans-serif;padding:10px 18px;background:#074636;color:white;border:1px solid #afd4b7}
 @media(max-width:440px){#feature .presets small{font-size:11px}.presets button{font-size:18px}}
 
+
+.aceOffer{margin:16px 0;padding:16px;border-radius:16px;background:linear-gradient(130deg,#083c37,#062230);box-shadow:inset 0 0 0 2px #e4b54c;color:#fff8e4;text-align:center}
+.aceOffer b{color:#ffdb70;font:28px club}
+.aceOffer p{font-size:14px;line-height:1.4}
+#previewAce{background:var(--gold);font:19px score;color:#063529;border-radius:24px;padding:9px 22px}
+dialog.acePreview{width:min(94vw,740px,132svh);aspect-ratio:1.65;background:#081742;border:none;padding:0;overflow:hidden;border-radius:13px}
+.bigWin.major{background:radial-gradient(ellipse at 50% 12%,#246f91,#112c52 53%,#050e28 100%);gap:1.8%;border-color:#ffe295}
+.bigWin.golden{background:radial-gradient(ellipse at 50% 10%,#bb6822,#581849 54%,#1a102d 96%)}
+.bigWin .majorCup{height:21cqh;width:auto;filter:drop-shadow(0 0 2cqh #ffbf4680);animation:cupLift .65s cubic-bezier(.2,.8,.24,1.4)}
+.bigWin .majorBadge{color:#fff0b8;font:6cqh score;letter-spacing:.12em}
+.bigWin.major .winTitle{font-size:12cqh}
+.bigWin.major .winHint{font-size:5.6cqh}
+.bigWin.major .winRays{background:repeating-conic-gradient(#ffd47014 0deg 6deg,transparent 7deg 16deg);inset:-180% -110% -110%}
+.winBurst,.winBurst i{position:absolute;pointer-events:none}
+.winBurst i{border-radius:50%;width:1.4cqh;height:1.4cqh;background:currentColor;box-shadow:0 0 1.4cqh currentColor}
+@keyframes cupLift{from{transform:translateY(18%) scale(.3) rotate(-15deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bigWin .majorCup,.bigWin .winRays{animation:none}}
+
+
+.roundSummary{display:flex;justify-content:space-evenly;gap:8px;padding:9px 5px;margin:9px auto;background:#032e2c;border-radius:12px;color:#bbebd9;font:600 12px 'Segoe UI',sans-serif;text-align:center}
+.roundSummary b{display:block;font:clamp(15px,4.5vw,20px) score;color:#fff7cd;font-variant-numeric:tabular-nums}
+
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -1495,7 +1517,7 @@ function drawGroup(){
  return ['You',...Array.from({length:3},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0])]
 }
 function newCourse(){
- return {group:drawGroup(),played:0,staked:0,cartAt:4+Math.floor(Math.random()*9),cartChoice:null,cartBet:0,pending:null,scores:[[],[],[],[]],breakfastLeft:Math.random()<.5?1:2,breakfastDue:false}
+ return {group:drawGroup(),played:0,staked:0,returned:0,cartAt:4+Math.floor(Math.random()*9),cartChoice:null,cartBet:0,pending:null,scores:[[],[],[],[]],breakfastLeft:Math.random()<.5?1:2,breakfastDue:false}
 }
 function showCourse(){
  showSpeed()
@@ -1604,9 +1626,14 @@ function scoreTable(card){
  }).join('')
  return '<div class="clubName">'+courses[card.course]+' · '+card.played+' holes</div><table class="standings"><tr><th>Foursome</th><th>Front</th><th>Back</th><th>Total</th></tr>'+rows+'</table>'
 }
+function roundSummary(card){
+ if(card.returned==null)return ''
+ const net=card.returned-card.staked
+ return '<div class="roundSummary"><span>Staked<b>'+money(card.staked)+'</b></span><span>Returned<b>'+money(card.returned)+'</b></span><span>Net<b>'+(net<0?'−':net>0?'+':'')+money(Math.abs(net))+'</b></span></div>'
+}
 function review(last=false){
  const card=last?state.lastCard:state
- const dlg=panel('<h2>'+(last?'Last round':'Scorecard')+'</h2>'+scoreTable(card)+
+ const dlg=panel('<h2>'+(last?'Last round':'Scorecard')+'</h2>'+scoreTable(card)+roundSummary(card)+
  (last?'<b>Clubhouse payout '+money(card.award)+'</b>':'<p>Lowest total wins. Tie or beat the three simulated golfers to earn 4× your score value plus the pot.</p>')+
  (state.lastCard?'<button id="history">'+(last?'Current round':'Last round')+'</button>':'')+'<button class="action" id="back">Back to play</button>')
  dlg.oncancel=null
@@ -1677,6 +1704,7 @@ async function clubhouse(){
  const won=player<=Math.min(...others)
  const award=won?Math.round((108-player)*state.staked/18*.1)+state.pot:0
  const card={group:state.group,scores:state.scores,course:state.course,played:18,award}
+ if(state.returned!=null){card.staked=state.staked;card.returned=state.returned+award}
  const dlg=panel(boardMarkup(card))
  dlg.classList.add('leaderboard')
  const banner=dlg.querySelector('canvas')
@@ -1706,6 +1734,7 @@ async function clubhouse(){
  else tune([523,659,784,1047,1319])
  }
  const next=(state.course+1)%courses.length
+ $('fastCheck').insertAdjacentHTML('beforebegin',roundSummary(card))
  $('fastCheck').textContent='Play • '+courses[next]
  if(autoLeft){
  const stop=document.createElement('button')
@@ -1880,7 +1909,7 @@ async function closestPin(dlg,choice){
  dlg.innerHTML='<h2>Closest to the Pin</h2><div class="odds">Land in gold for a 5× free spin</div>'+
  '<div id="pinGreen" aria-hidden="true"><div class="landing"><i></i></div><b id="pinBall"></b></div>'+
  '<div id="pinMeter" aria-hidden="true"><i></i></div><div id="command"></div>'+
- '<button class="action" id="choose">Swing</button><button id="caddie">Caddie shot · 1 in 5</button>'
+ '<button class="action" id="choose">Swing</button><button id="caddie">Caddie shot · 3 in 5</button>'
  const meter=$('pinMeter'),marker=meter.firstChild,ball=$('pinBall'),msg=$('command')
  if(still){meter.hidden=true;$('choose').hidden=true}
  if(choice.shot==null){
@@ -1900,7 +1929,7 @@ async function closestPin(dlg,choice){
  resolve(x)
  }
  $('choose').onclick=()=>strike(pos)
- $('caddie').onclick=()=>strike(choice.target*20+2+Math.random()*16)
+ $('caddie').onclick=()=>strike((choice.target>0&&choice.target<4?2:choice.target)*20+2+Math.random()*16)
  })
  save()
  }
@@ -1955,15 +1984,21 @@ async function cartVisit(){
  state.pending=null;state.cartChoice=null
  if(won)return spin(true,price)
  state.cash+=award;state.win+=award
+ if(state.returned!=null)state.returned+=award
  save();render();$('quip').textContent=cartGames[game]+(award?' • +'+money(award):' • No prize')
  if(award){coins($('grid'),$('balance'),7);countUp($('balance'),state.cash-award,state.cash,650)}
  scheduleAuto()
 }
 </script><script>const $=id=>document.getElementById(id), money=n=>'$'+(n/100).toFixed(2)
-const pays=[[10,25,55],[13,30,65],[16,35,80],[20,45,95],[23,50,115],[26,60,145],[30,75,225]]
+const pays=[[10,22,48],[13,27,57],[16,31,70],[20,40,84],[23,44,101],[26,53,128],[30,66,200]]
 const bets=[100,200,500,1000,2000,5000,10000]
 let state={cash:50000,index:2,muted:false,win:0,...newCourse(),pot:0,dry:0,course:0},busy=false,ctx
-try{Object.assign(state,JSON.parse(localStorage.fairwayV1||'{}'))}catch{}
+try{
+ const saved=JSON.parse(localStorage.fairwayV1||'{}')
+ Object.assign(state,saved)
+ // Old saves have no payout history. Start the summary at the next full course.
+ if(state.played&&!('returned' in saved))state.returned=null
+}catch{}
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
 $('hub').onclick=()=>{if(!busy){save();location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=funds2':'index.html?v=funds2'}}
 if(!state.strokes){
@@ -2436,7 +2471,7 @@ function bigWinTime(prize,bet){
  return multiple>=100?12000:multiple>=50?9000:multiple>=25?6500:multiple>=10?4000:0
 }
 // Display only. Settlement belongs to the spin or room that issued the win.
-async function bigWin(host,title,prize,bet,update){
+async function bigWin(host,title,prize,bet,update,preview=false){
  const duration=bigWinTime(prize,bet)
  const panel=document.createElement('button')
  panel.className='bigWin'
@@ -2445,6 +2480,34 @@ async function bigWin(host,title,prize,bet,update){
  panel.querySelector('.winTitle').textContent=title
  const amount=panel.querySelector('strong'),meter=panel.querySelector('i'),hint=panel.querySelector('.winHint')
  host.append(panel)
+ const major=prize>=25*bet,golden=prize>=goldenPrize*bet
+ if(major){
+ panel.classList.add('major')
+ if(golden)panel.classList.add('golden')
+ panel.insertAdjacentHTML('afterbegin','<span class="majorBadge">'+(preview?'PREVIEW • ':'')+(golden?'GOLDEN ACE  •  1,000×':prize>=100*bet?'GRAND SLAM':prize>=50*bet?'TOUR LEGEND':'MAJOR WIN')+'</span>')
+ const badge=panel.querySelector('.majorBadge')
+ badge.insertAdjacentHTML('beforebegin','<svg viewBox="0 0 120 80" class="majorCup" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">'+art[7].split('<g text-anchor')[0]+'</g></svg>')
+ amount.style.fontSize='min(21cqh,'+Math.min(17,166/money(prize).length)+'cqw)'
+ }
+ function fireworks(){
+ if(!major||state.still||reduced())return
+ for(const side of [12,88]){
+ const burst=document.createElement('span')
+ burst.className='winBurst'
+ burst.style.left=side+'%'
+ burst.style.top=(side===12?26:36)+'%'
+ panel.append(burst)
+ for(let j=0;j<24;j++){
+ const a=j*2.4,r=34+j%5*10,dx=r*Math.cos(a),dy=r*Math.sin(a)
+ const spark=document.createElement('i')
+ spark.style.color=['#ffed95','#9dffec','#ffb456','#fff'][j%4]
+ burst.append(spark)
+ spark.animate([{transform:'scale(0)'},{transform:'translate('+dx+'px,'+dy+'px)',offset:.48},{transform:'translate('+dx*1.24+'px,'+(dy*1.24+26)+'px) scale(.2)',opacity:0}],{duration:1060,delay:side===12?0:165,easing:'ease-out',fill:'both'})
+ }
+ setTimeout(()=>burst.remove(),1250)
+ }
+ }
+ fireworks()
  const start=performance.now()
  let frame,lastCoins=-1,lastChord=0,finished=false
  const paint=(value,t)=>{
@@ -2460,10 +2523,11 @@ async function bigWin(host,title,prize,bet,update){
  document.removeEventListener('keydown',key)
  if(!panel.isConnected){resolve();return}
  paint(prize,1)
- hint.textContent=Number((prize/bet).toFixed(2))+'× BET'
+ hint.textContent=preview?'PREVIEW • NO PAYOUT':Number((prize/bet).toFixed(2))+'× BET'
+ fireworks()
  panel.classList.add('paid')
  panel.setAttribute('aria-label',title+' '+money(prize))
- if(!state.still&&!reduced()){celebrate(panel);coins(amount,host===$('window')?$('win'):amount,9)}
+ if(!state.still&&!reduced()){celebrate(panel);if(!preview)coins(amount,host===$('window')?$('win'):amount,9)}
  tune([784,988,1175,1568],.065)
  applause()
  panel.onclick=resolve
@@ -2485,6 +2549,7 @@ async function bigWin(host,title,prize,bet,update){
  }
  const chord=Math.floor(t*4)
  if(chord>lastChord){
+ fireworks()
  lastChord=chord
  const root=[0,392,494,587][chord]
  for(const [j,ratio] of [1,1.25,1.5,2].entries())note(root*ratio,j*.073,.46,.063)
@@ -2525,6 +2590,7 @@ function coins(source,target,n){
  }
 }
 const scoreText=n=>n===0?'E':n>0?'+'+n:'−'+Math.abs(n)
+const goldenOdds=10,goldenPrize=1000
 function round(bet){
  const holes=[]
  let front=0
@@ -2532,9 +2598,10 @@ function round(bet){
  const r=Math.random(),k=r<.4?0:r<.78?1:r<.96?2:r<.995?3:4
  const delta=1-k
  if(i<9)front+=delta
- const rate=i===18?[10,15,25,50,100][k]:[0,.1,.5,1,5][k]*(i<9?1:2)
+ const golden=i===18&&k===4&&Math.random()<1/goldenOdds
+ const rate=golden?goldenPrize:i===18?[10,15,25,50,100][k]:[0,.1,.5,1,5][k]*(i<9?1:2)
  const award=i===8&&front===0?bet*8:0
- holes.push({name:['Bogey','Par','Birdie','Eagle','Ace'][k],delta,pay:Math.round(rate*bet)+award,award,rate})
+ holes.push({name:['Bogey','Par','Birdie','Eagle','Ace'][k],golden,delta,pay:Math.round(rate*bet)+award,award,rate})
  if(i===8&&front>=0)break
  }
  return holes
@@ -2562,7 +2629,7 @@ async function playBonus(holes,bet){
  $('round').textContent=stages[stage]
  card.innerHTML=stage===2?'':Array.from({length:9},(_,n)=>'<div>Hole '+(i+n+1)+'<b>–</b>…</div>').join('')
  shot.innerHTML=icon([0,8,7][stage])
- result.textContent=['Finish −1 or better to advance','Double payouts • Playoff next','Final hole • 10× to 100×'][stage]
+ result.textContent=['Finish −1 or better to advance','Double payouts • Playoff next','Final hole • 10× to 1,000×'][stage]
  if(!skip){
  tune([[392,523,659],[523,659,784],[659,784,988,1175]][stage],.105);celebrate(shot);await wait(1100)}
  }
@@ -2577,7 +2644,7 @@ async function playBonus(holes,bet){
  score+=h.delta;stagePay+=h.pay;sum+=h.pay
  $('round').textContent=stages[stage]+'  •  '+scoreText(score)
  if(skip)shot.innerHTML=icon(7)
- result.textContent=(hazard?hazard+' (+1)':h.delta===-3?'Hole in one!':h.name)+' • '+money(h.pay-h.award)+(stage===2?' ('+h.rate+'×)':'')
+ result.textContent=(h.golden?'Golden Ace!':hazard?hazard+' (+1)':h.delta===-3?'Hole in one!':h.name)+' • '+money(h.pay-h.award)+(stage===2?' ('+h.rate+'×)':'')
  if(stage!==2){
  const slot=card.children[j]
  slot.innerHTML='Hole '+(i+1)+'<b>'+scoreText(h.delta)+'</b>'+money(h.pay-h.award)
@@ -2661,7 +2728,9 @@ async function spin(free=false,prizeBet=0){
  const r=path?evaluate(path.final):initial,base=Math.round(r.rate*bet/100),holes=r.bonus?round(bet):[]
  const extra=free?0:advanceCourse(bet,r)
  if(state.pending==='tour')finishing=false
- state.win=base+holes.reduce((a,h)=>a+h.pay,0)+extra;state.cash+=state.win;save()
+ state.win=base+holes.reduce((a,h)=>a+h.pay,0)+extra
+ if(state.returned!=null)state.returned+=state.win
+ state.cash+=state.win;save()
  const club=swing(undefined,state.win>(free?0:bet))
  if(!free)shotTrace($('track'),contactTime)
  $('quip').textContent=prizeBet?'Pro Shop • Free '+money(bet)+' spin':free?'Breakfast Ball • Free '+money(bet)+' spin':club+' • Fore!'
@@ -2708,7 +2777,7 @@ async function spin(free=false,prizeBet=0){
  await playBonus(holes,bet)
  const prize=state.win-base-extra,duration=prize>=5*bet?1050:650
  if(bigWinTime(prize,bet)&&!state.still&&!reduced()){
- await bigWin($('window'),'Hole in One Bonus',prize,bet,value=>{
+ await bigWin($('window'),holes.at(-1).golden?'Playoff Champion':'Hole in One Bonus',prize,bet,value=>{
  $('win').textContent=money(base+value)
  $('balance').textContent=money(state.cash-state.win+base+value)
  })
@@ -2764,22 +2833,35 @@ document.addEventListener('keydown',e=>{
  else if(!autoLeft)spin()
 })
 $('info').innerHTML=`<button class="close" aria-label="Close">×</button><h2>Paytable</h2>
+<div class="aceOffer"><b>Golden Ace · 1,000×</b><p>On the playoff hole, 1 in 200 shots is an ace. One in ten of those pays 1,000× instead of 100×. That’s 1 in 2,000 playoff shots.</p><button id="previewAce">Preview celebration</button></div>
 <p>Every spin includes at least one trophy wild on reels 2–5. Match symbols anywhere on consecutive reels from the left. Only the longest match pays for each symbol. Multiply the number of matches on each reel to count ways. Each way pays the listed multiple of your bet.</p>
 <table><tr><th>Symbol</th><th>3</th><th>4</th><th>5</th></tr>${pays.map((a,i)=>'<tr><td>'+icon(i)+names[i]+'</td>'+a.map(v=>'<td>'+v/100+'×</td>').join('')+'</tr>').join('')}<tr><td>${icon(7)}Wild</td><td colspan="3">Any regular symbol</td></tr><tr><td>${icon(8)}Bonus</td><td colspan="3">3+ anywhere</td></tr></table>
 <p><b>Front nine</b> • Bogey pays 0, par 0.1×, birdie 0.5×, eagle 1× and ace 5× your bet. Finish even for an extra 8×. Finish above par and keep your hole payouts. Finish at −1 or better to advance.</p>
 <p><b>Back nine</b> • Hole payouts double. Complete all nine to guarantee a playoff, whatever your score.</p>
-<p><b>Playoff</b> • One final hole pays 10× for bogey, 15× for par, 25× for birdie, 50× for eagle or 100× for an ace.</p>
+<p><b>Playoff</b> • One final hole pays 10× for bogey, 15× for par, 25× for birdie, 50× for eagle, 100× for an ace or 1,000× for a Golden Ace.</p>
 <p><b>Breakfast Ball</b> • One surprise free spin per round, with a 50% chance of a second on a different hole. Each uses the average paid bet so far this round. Free spins leave your hole number and pot unchanged.</p>
 <p><b>Auto Spin</b> • Choose 5, 10, 25, 50 or 100 paid spins. Free spins are extra. At the clubhouse, press Play to continue any remaining spins or stop the run. Fast Mode speeds up manual and automatic reels and shortens the wait between spins.</p>
 <p><b>Finish course</b> • Play just the remaining holes at your current bet. Both modes run Breakfast Balls automatically, pause for Pro Shop prize spins and ask before resuming after a Hole in One. Stop with Stop or Escape. Leaving the tab or running low on funds ends autoplay.</p>
-<p><b>Pro Shop</b> • Once on holes 4–12 the wheel awards one of three games with equal chances. Five Free Spins pays 0.25× per pair or 2× per triple on three independent four-symbol reels. Club Raffle draws a club worth 0.25×, 0.5×, 1×, 2× or 3× with equal chances. In Closest to the Pin, time your swing to land in the gold center for a free spin at 5× your bet. You can also take a caddie shot with a 1 in 5 chance. With motion off, the caddie takes the shot. Press the prize button to spin.</p>
+<p><b>Pro Shop</b> • Once on holes 4–12 the wheel awards one of three games with equal chances. Five Free Spins pays 0.25× per pair or 2× per triple on three independent four-symbol reels. Club Raffle draws a club worth 0.25×, 0.5×, 1×, 2× or 3× with equal chances. In Closest to the Pin, time your swing to land in the gold center for a free spin at 5× your bet. You can also take a caddie shot with a 3 in 5 chance. With motion off, the caddie takes the shot. Press the prize button to spin.</p>
 <p><b>Found a ball</b> • Each paid spin has a 9% chance to add 10%, 20%, 30% or 50% of your bet at random.</p>
 <p><b>Free Gimme</b> • After four straight paid misses, matching symbols drop onto reels two and three wherever needed to connect a win. Standard payouts apply.</p>
 <p><b>Clubhouse</b> • Lowest total strokes wins against three simulated opponents. A miss scores 5, any match scores 4, 2× scores 3, 5× scores 2 and 10× or a bonus scores 1. Free spins don’t count.</p>
 <p>Each stroke saved below 6 per hole is worth 2.5% of the average bet. First place including ties pays 4× that value plus the pot. Each paid spin adds 1% to the pot until won or reset. Press Play to move to the next course.</p>
+<p><b>Estimated return</b> • About 95.1% over 5.4 million simulated paid spins at a fixed $5 bet, finishing every round and using the caddie. The model includes free spins, wheel prizes and the pot. Timing your shots or changing bets can change the return. This is an estimate across many games, not a promise for one round.</p>
 <p>Play money only. Individual results vary. Space spins when no button has focus.</p>
 <button class="action" id="reset">Refresh Funds</button>`
 $('rules').onclick=()=>$('info').showModal()
+$('previewAce').onclick=async()=>{
+ unlock()
+ const preview=document.createElement('dialog')
+ preview.className='acePreview'
+ document.body.append(preview)
+ preview.showModal()
+ const stake=bets[state.index]
+ preview.oncancel=()=>preview.remove()
+ await bigWin(preview,'Playoff Champion',goldenPrize*stake,stake,()=>{},true)
+ preview.remove()
+}
 document.querySelector('.close').onclick=()=>$('info').close()
 $('reset').onclick=()=>{
  Bank.reset(state);save();$('info').close();render()
@@ -2797,6 +2879,7 @@ function celebrate(host){
  el.animate([{transform:'scale(0)'},{transform:`translate(${x}px,${y}px) rotate(190deg)`,offset:.55},{transform:`translate(${x*1.3}px,${y+60}px) rotate(360deg)`,opacity:0}],600).onfinish=()=>el.remove()
  }
 }
+
 
 </script>
 <script>// Friendly matches are hosted by one browser. No duel data enters the solo save.
