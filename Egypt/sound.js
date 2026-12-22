@@ -48,7 +48,7 @@ function flourish(tier){
  for(const n of [294,441,588,740,882])note(n,t,1,.12,'triangle')
  return t*1000+490
 }
-const tracks=['temple.ogg','swarm.ogg'].map(src=>{
+const tracks=['temple.ogg','anubis.ogg'].map(src=>{
  const track=new Audio(src)
  track.loop=true
  track.preload='auto'
@@ -63,11 +63,12 @@ function music(bonus){
    active=target
  }
  const track=tracks[active]
- track.playbackRate=bonus?1+Math.max(0,Temple.rows(state.board).length*5)*.009:1
- track.volume=state.volume*state.music/10000
+ track.playbackRate=1
+ track.volume=Math.min(1,state.volume*state.music/10000*(bonus?1.16:1))
  if(document.hidden||state.muted||!track.volume)track.pause()
  else if(track.paused)track.play().catch(()=>{})
 }
 document.addEventListener('visibilitychange',()=>music(state.free>0))
 addEventListener('pagehide',()=>tracks.forEach(t=>t.pause()))
+
 

@@ -134,3 +134,35 @@ aside:has(#countPrize){inset:50% 0 auto;transform:translateY(-50%);border:0;back
 #countPrize strong{font:min(12vw,12svh) /1 Bold;letter-spacing:.01em;color:#fff8d0;text-shadow:0 0 22px hsl(var(--hue) 100% 55%),0 4px #562500}
 #countPrize small{font:min(4vw,2.8svh) Bold;color:#ffe8a0}
 @media(prefers-reduced-motion:reduce){#countPrize:before{animation:none}}
+.strip .tileFace{box-sizing:border-box;background:radial-gradient(#544041,#24151e 89%);border-bottom:2px solid #ad8444;box-shadow:inset 0 0 12px #0007}
+.drum:nth-child(odd) .tileFace:nth-child(odd),.drum:nth-child(even) .tileFace:nth-child(even){background:radial-gradient(#413147,#1d1321)}
+.drums .drum .tileFace.symbol8{background:radial-gradient(#fff397,#a55a0b 57%,#421900);box-shadow:inset 0 0 0 2px #ffde71}
+.drums .drum .tileFace.symbol9{background:radial-gradient(#076770,#091825);box-shadow:inset 0 0 0 2px #ffdc78}
+.drum:has(.strip) .tileFace .glyph{height:91%}
+#board:has(.spotlit) .drum:last-child{box-shadow:inset 0 0 12px #ffc832;outline:3px solid #fff395;outline-offset:-3px}
+.pillar.jackal{--deep:#030e27;--aura:#00dccc}
+.pillar.queen{--deep:#20033c;--aura:#c40eff}
+.pillar .sanctum{background:linear-gradient(165deg,#04091f 5%,var(--deep) 23%,var(--aura) 62%,var(--deep) 88%)}
+.sanctum .corona,.sanctum .orb,.rings{position:absolute;left:50%;top:26%;translate:-50% -50%;width:89%;aspect-ratio:1;border-radius:50%}
+.sanctum .corona{width:315%;background:repeating-conic-gradient(transparent 0deg 7deg,#acfefdc9 9deg,transparent 11deg 19deg);mask:radial-gradient(black 20%,transparent 69%);animation:wheel 22s linear infinite reverse}
+.queen .corona{background:repeating-conic-gradient(#ffed98 0deg,transparent 4deg 12deg,#ffa035 13deg,transparent 16deg 22deg);animation-duration:16s}
+.sanctum .orb{width:72%;background:radial-gradient(ellipse at 50% 35%,#020616 50%,#086481 85%,white);box-shadow:0 0 0 2px #fffaac,0 0 10px 4px #ffe275,0 0 22px 8px var(--aura);animation:flare 2.8s ease-in-out infinite alternate}
+.queen .orb{background:radial-gradient(#fff5bf,#ffba45 43%,#f93c75 63%,#7e1288)}
+.sanctum .solar{width:117%;animation-duration:11s}
+.sanctum svg.storm{position:absolute;inset:0;overflow:visible;animation:none;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--aura))}
+.bolt{stroke:#cefffb;stroke-width:1.7;animation:arc 2.82s linear infinite;opacity:.08}
+.silk{stroke:#fff593;stroke-width:2;stroke-dasharray:58 320;animation:stream 3.28s linear infinite}
+.silk:nth-child(4n+2),.silk:nth-child(4n+1){stroke:#f7b2ff;stroke-width:5;opacity:.8}
+.rings{top:83%;width:92%;transform:scaleY(.34);perspective:300px}
+.rings u{position:absolute;inset:0;border-radius:50%;border:3px solid #fffac3;box-shadow:0 0 9px 4px var(--aura),inset 0 0 8px gold;animation:surge 3.6s linear infinite}
+.rings u:nth-child(2){animation-delay:-1.2s}
+.rings u:nth-child(3){animation-delay:-2.4s}
+.pillar>svg{filter:drop-shadow(0 2px 4px #0b0020);z-index:1}
+.pillar span,.pillar b{position:relative;z-index:2;background:#090815d9}
+.pillar .mote{background:#fff;box-shadow:0 0 6px 2px #65ffee}
+.queen .mote{box-shadow:0 0 6px 2px #ffbe28}
+@keyframes flare{to{transform:scale(1.1);filter:brightness(1.36)}}
+@keyframes arc{0%,31%,100%{opacity:0}6%{opacity:.95}12%{opacity:.48}19%{opacity:.85}}
+@keyframes stream{to{stroke-dashoffset:-378}}
+@keyframes surge{0%{opacity:0;transform:translateY(0) scale(.7)}15%{opacity:.85}100%{opacity:0;transform:translateY(-700%) scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.sanctum *{animation:none!important}}
