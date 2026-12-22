@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scarab Ascension</title>
+<link rel="preload" as="image" href="jade.png"><link rel="preload" as="image" href="rise.png"><link rel="preload" as="image" href="guardians.png"><title>Scarab Ascension</title>
 <link rel="preload" as="image" href="royals.png">
-<link rel="stylesheet" href="style.css?v=royal">
-<link rel="stylesheet" href="dunes.css?v=royal">
+<link rel="stylesheet" href="style.css?v=guardians">
+<link rel="stylesheet" href="dunes.css?v=guardians">
 </head><body>
 <canvas aria-hidden="true"></canvas>
 <header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
 <section><span id="boost">20 lines</span><span id="status" role="status"></span><span id="bugs"></span></section>
-<div id="frame"><div id="board"></div><aside hidden></aside></div>
+<div id="frame"><div id="board"></div><div id="columns"></div><aside hidden></aside></div>
 <div id="ribbon"><span id="feature"></span><span id="result"></span></div>
 <footer>
 <div>Balance<b id="cash"></b></div>
@@ -19,16 +19,27 @@
 <button id="spin">Spin</button>
 </footer>
 </main>
+<div id="awaken" hidden><div class="throne">
+<div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div>
+<div class="decree">Anubis awakens<b id="grant"></b></div>
+</div></div>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form>
 <h2>Scarab Ascension</h2>
 <p>One spin plays all 20 lines. Match three or more symbols from the left. Scarabs substitute for any symbol. Only the highest win on each line pays.</p>
-<h3>Scarab swarm</h3>
-<p>Land 3 or more scarabs anywhere. They lock in place and each grants one free spin. Press Free spin to roll the open spaces. Each new scarab locks, pays and adds one spin. Only new scarabs pay during the bonus.</p>
-<p>Scarabs up to #9 pay ¼× your bet each, #10–14 pay ½× and #15–20 pay 1×. Fill all 20 for an extra 100× and the bonus ends. If spins run out, you keep all wins. The next paid spin starts fresh.</p>
-<h3>Line payouts × total bet</h3><table id="rates"></table>
+<h3>Anubis awakens</h3>
+<p>Land 3+ jade beetles anywhere to start the bonus. Each gives you a free spin. The triggering spin pays its original lines, then Anubis checks for combos.</p>
+<p>Every jade on a free spin adds another spin. Two jades, or one jade and Anubis, anywhere in the same horizontal row on the same pull turn all five spaces into Anubis wilds. Those wilds stay until the bonus ends. They never add spins.</p>
+<p>A lone jade counts as wild for that pull and disappears after scoring. Each new locked row awards a prize in order of completion — 1×, 2×, 5× and 100× your bet. Fill the board or run out of spins to finish.</p>
+<h3>Guardian columns</h3>
+<p>During free spins, three or four consecutive Anubis or Cleopatra symbols on one reel slide into a full wild column. It pays on the landing spin and the next two free spins. Multiple columns can run together, each with its own timer.</p>
+<p>Columns block new symbols and row combos in their spaces. A jade covered as a column expands still grants a spin. Permanent wild rows remain underneath. All locks reset before the next paid spin.</p>
+<p>All 20 lines pay on free spins after rows expand. Three matches pay 0.05×, four pay 0.10× and five pay 0.25× your bet. Every locked row guarantees a five-symbol line.</p>
+<h3>Paid spin payouts × total bet</h3><table id="rates"></table>
 <h3>Paylines</h3><div id="paths"></div>
 <p><label>Music <input type="range" id="music"></label></p>
 <label>Master volume <input type="range" id="volume"></label>
 </dialog>
-<script src="../wallet.js"></script><script src="engine.js?v=royal"></script><script src="sound.js?v=royal"></script><script src="game.js?v=royal"></script><script src="effects.js"></script>
+<script src="../wallet.js"></script><script src="engine.js?v=guardians"></script><script src="sound.js?v=guardians"></script><script src="bonus.js?v=guardians"></script><script src="game.js?v=guardians"></script><script src="effects.js"></script>
 </body></html>
+
+

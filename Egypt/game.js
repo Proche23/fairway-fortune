@@ -5,15 +5,33 @@ const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
 let busy=false
+state.columns=[]
 function save(){
- const {bet,free,total,board,music}=state
- try{localStorage.setItem(key,JSON.stringify({bet,free,total,board,music}))}catch{}
+ const {bet,free,total,board,music,columns}=state
+ try{localStorage.setItem(key,JSON.stringify({bet,free,total,board,music,columns,rowsVersion:1}))}catch{}
 }
 function restore(){
  Bank.sync('egypt',state)
  try{
    const saved=JSON.parse(localStorage.getItem(key))
-   if(saved)return Object.assign(state,saved)
+   if(saved){
+     Object.assign(state,saved)
+     if(!saved.rowsVersion&&state.free){
+       for(let pos=0;pos<20;pos+=5){
+         const row=state.board.slice(pos,pos+5),n=Temple.bugs(row)
+         if(n>1||n&&row.includes(7))state.board.fill(9,pos,pos+5)
+         else if(n){state.free++;state.board[pos+row.indexOf(8)]=-1}
+       }
+       if(Temple.rows(state.board).length===4){
+         state.free=0
+         state.total+=state.bet*10000
+         state.cash+=state.bet*10000
+         Bank.commit(state)
+       }
+       save()
+     }
+     return
+   }
    const old=JSON.parse(localStorage.getItem('scarab.v1'))
    if(old){
      state.bet=old.bet
@@ -32,6 +50,10 @@ function restore(){
  }catch{}
 }
 function art(v){
+ if(v===10)return '<span class="spent">✦</span>'
+ if(v===-1)return '<span class="spent" aria-label="Jade collected">☥</span>'
+ if(v===8)return '<span class="glyph jade" role="img" aria-label="Jade beetle"></span>'
+ if(v===9)return '<span class="glyph guardian" role="img" aria-label="Anubis wild"></span>'
  const x=[0,50,100][v%3],y=[0,49,100][Math.floor(v/3)]
  return '<span class="glyph" role="img" aria-label="'+Temple.names[v]+'" style="background-position:'+x+'% '+y+'%"></span>'
 }
@@ -52,54 +74,24 @@ function heading(message,detail=''){
  const count=Temple.bugs(state.board)
  document.body.classList.toggle('swarm',!!state.free)
  $('boost').textContent=state.free?state.free+' left':'20 lines'
- $('status').textContent=message||(state.free?'Scarab swarm':'3+ wilds start the swarm')
- $('bugs').innerHTML=state.free?count+' / 20':art(8).repeat(3)
+ $('status').textContent=message||(state.free?'Anubis awakens':'3+ jades awaken Anubis')
+ $('bugs').innerHTML=state.free?Temple.rows(state.board).length+' / 4 rows':art(8).repeat(3)
  Array.from($('bugs').children).slice(count).forEach(el=>el.classList.add('dim'))
- $('feature').textContent=state.free?'Each new wild adds 1 spin':'Full board pays +100×'
- $('result').textContent=detail||(state.free?'Bonus active':'Wild scarabs substitute')
+ $('feature').textContent=state.free?'Each jade adds 1 spin':'Full board pays +100×'
+ $('result').textContent=detail||(state.free?'Pair jades or jade + Anubis':'Jade beetles are wild')
 }
-function cell(v){return '<div class="cell'+(v===8?' wild':'')+'">'+art(v)+'</div>'}
+function cell(v){return '<div class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
 function refresh(){
  if(busy)return
  restore()
  $('board').innerHTML=state.board.map(cell).join('')
+ renderColumns(state.columns)
  heading()
  hud()
 }
 Bank.connect('egypt',state,refresh)
 addEventListener('storage',e=>{if(e.key===key)refresh()})
 refresh()
-async function roll(r,old,bonus){
- const cells=$('board').children
- const locked=i=>bonus&&old[i]===8
- for(let i=0;i<20;i++){
-   cells[i].classList.remove('hit')
-   if(locked(i)||!motion())continue
-   cells[i].firstElementChild.animate([
-     {transform:'translateY(-115%)',filter:'blur(3px)'},
-     {transform:'translateY(115%)',filter:'blur(3px)'}
-   ],{duration:115,iterations:Infinity})
- }
- await wait(bonus?180:320)
- for(let x=0;x<5;x++){
-   let landed=false
-   for(let i=x;i<20;i+=5){
-     if(locked(i))continue
-     cells[i].outerHTML=cell(r.board[i])
-     landed=true
-     if(motion())cells[i].firstElementChild.animate([
-       {transform:'translateY(-100%)'},{transform:'translateY(5%)',offset:.82},{transform:'none'}
-     ],160)
-     if(r.board[i]===8){
-       gust=.85
-       bell(5+x);bell(9+x,.095)
-     }
-   }
-   if(landed)note(300+x*50,0,.14,.17,'triangle',105+x*22)
-   await wait(bonus?95:145)
- }
- await wait(100)
-}
 async function play(){
  if(busy||panel.open)return
  unlock()
@@ -115,6 +107,7 @@ async function play(){
    state.cash+=r.win-cost
    Bank.commit(state)
    state.board=r.board
+   state.columns=r.columns
    state.free=r.free
    state.total=(bonus?state.total:0)+r.win
    save()
@@ -124,24 +117,27 @@ async function play(){
    $('result').textContent=''
    drum(0);note(95,0,.4,.15,'triangle',550)
    await roll(r,board,bonus)
+   if(r.trigger){
+     music(true)
+     await awaken(r.added.length)
+   }
+   if(bonus)await expandColumns(r)
+   if(bonus||r.trigger)await collect(r)
    for(const h of r.hits)for(const i of h.cells)$('board').children[i].classList.add('hit')
    hud()
    const n=r.added.length
    const lines=r.hits.length
    const gained='+'+n+' free spin'+(n===1?'':'s')
    const detail=r.win?'Won '+money(r.win):''
-   heading(r.full?'Full board!':bonus&&!r.free?'Swarm complete':r.free&&n?gained:
+   heading(r.full?'Full board!':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
      lines?lines+' winning line'+(lines===1?'':'s'):'',bonus&&!r.free?'Total '+money(state.total):detail)
-   if(!bonus&&r.free){
-     music(true)
-     await celebrate('Scarab swarm<br>'+gained,1)
-   }
+
    const ratio=r.win/(bet*100)
    if(r.full||ratio>=5){
      const tier=ratio>=25?3:ratio>=10?2:1
      await celebrate((r.full?'Full board!':['','Big win','Mega win','Pharaoh’s fortune'][tier])+'<br>'+money(r.win),tier)
    }else if(bonus&&!r.free){
-     await celebrate('Swarm total<br>'+money(state.total),1)
+     await celebrate('Bonus total<br>'+money(state.total),1)
    }else if(r.win){
      flourish(0)
      if(bonus)shower(4*n)
@@ -189,3 +185,4 @@ addEventListener('keydown',e=>{
    if(!e.repeat&&!$('spin').disabled)play()
  }
 })
+

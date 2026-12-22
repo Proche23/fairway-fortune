@@ -1,0 +1,146 @@
+// Each reel has a shared symbol strip. Locked cells are windows over the stationary row.
+async function roll(r,old,bonus){
+ const cells=$('board').children
+ const retained=r.columns.filter(c=>c.left<3)
+ renderColumns(retained)
+ const spinning=motion()
+ await Promise.all(Array.from({length:5},async(_,x)=>{
+   if(retained.some(c=>c.x===x))return
+   const steps=7+x*2, duration=(bonus?570:700)+x*135
+   const tape=Array.from({length:steps+4},()=>Math.floor(Math.random()*9))
+   for(let y=0;y<4;y++){
+     const i=x+5*y
+     tape[y]=r.landed[i]
+     tape[y+steps]=old[i]
+   }
+   const indexes=[]
+   for(let y=0;y<4;y++){
+     const i=x+y*5,slot=cells[i]
+     slot.classList.remove('hit')
+     if(bonus&&old[i]===9)continue
+     indexes.push(i)
+     slot.className='cell rolling'
+     if(!spinning)continue
+     slot.innerHTML='<div class="strip">'+tape.slice(y,y+steps+1).map(v=>'<div>'+art(v)+'</div>').join('')+'</div>'
+     slot.firstChild.animate([
+       {transform:'translateY(-'+steps*100+'%)'},
+       {transform:'translateY(6%)',offset:.93},
+       {transform:'none'}
+     ],{duration,easing:'cubic-bezier(.28,.05,.23,1)',fill:'forwards'})
+   }
+   await wait(spinning?duration:120+x*55)
+   for(const i of indexes)cells[i].outerHTML=cell(r.landed[i])
+   note(300+x*50,0,.14,.17,'triangle',105+x*22)
+   if(indexes.some(i=>r.landed[i]===8)){
+     gust=.85
+     bell(5+x);bell(9+x,.095)
+   }
+ }))
+ await wait(160)
+}
+function renderColumns(columns){
+ $('columns').innerHTML=columns.map(({x,person,left})=>{
+   const anubis=person===7
+   const name=Temple.names[person]
+   const id='cut'+x
+   // The two staffs and robe hems cross the midpoint of the original illustration.
+   const boundary='542 0 542 1240 490 1340 490 1536'
+   const poly=anubis?'0 0 '+boundary+' 0 1536':'1024 0 '+boundary+' 1024 1536'
+   return '<div class="pillar '+(anubis?'jackal':'queen')+'" data-x="'+x+'" style="grid-column:'+(x+1)+'">'+
+     '<span>'+name+'</span><svg role="img" aria-label="'+name+' full wild column" viewBox="'+(anubis?0:490)+' 0 542 1536" preserveAspectRatio="xMidYMid meet">'+
+     '<clipPath id="'+id+'"><polygon points="'+poly+'"/></clipPath><image href="guardians.png" width="1024" height="1536" clip-path="url(#'+id+')"/></svg>'+
+     '<b>WILD · '+left+(left===1?' turn':' turns')+'</b></div>'
+ }).join('')
+}
+async function expandColumns(r){
+ if(!r.arrivals.length)return
+ await wait(280)
+ renderColumns(r.columns)
+ $('status').textContent=r.arrivals.map(c=>Temple.names[c.person]).join(' + ')+' • 3 turns'
+ for(const c of r.arrivals){
+   const pillar=$('columns').querySelector('[data-x="'+c.x+'"]')
+   if(motion())pillar.animate([
+     {transform:'translateY('+(c.offset?25:-25)+'%)',opacity:.15},
+     {transform:'translateY('+(c.offset?-2:2)+'%)',opacity:1,offset:.82},
+     {transform:'none'}
+   ],{duration:630,easing:'ease-out'})
+   sparks(pillar,26)
+ }
+ note(140,0,.64,.19,'triangle',590)
+ drum(.48);bell(8,.52);bell(12,.64)
+ await wait(880)
+}
+function sparks(parent,n){
+ if(!motion())return
+ for(let j=0;j<n;j++){
+   const ember=document.createElement('div')
+   ember.className='ember'
+   parent.append(ember)
+   const a=Math.random()*Math.PI*2,d=15+Math.random()*65
+   ember.animate([{left:'50%',top:'50%',opacity:1},{left:50+Math.cos(a)*d+'%',top:50+Math.sin(a)*d+'%',opacity:0}],
+      {duration:400+Math.random()*680,easing:'ease-out',fill:'forwards'}).onfinish=()=>ember.remove()
+ }
+}
+async function awaken(spins){
+ const scene=$('awaken'),frames=scene.querySelectorAll('.pose')
+ $('grant').textContent='+'+spins+' free spins'
+ scene.hidden=false
+ gust=1
+ note(45,0,2.9,.29,'triangle',110)
+ for(const [i,frame] of frames.entries()){
+   if(!motion()&&i!==5)continue
+   frame.style.opacity=1
+   if(motion())frame.animate([{transform:'scale(1.01)'},{transform:'scale(1.1)'}],{duration:950,fill:'forwards'})
+   if(i===1||i===3)drum(0)
+   if(i===4){note(150,0,.6,.14,'triangle',1000);sparks(scene,48)}
+   if(i===5){
+     scene.classList.add('stare')
+     drum(0);drum(.16);note(98,0,1.3,.4,'triangle',37)
+     for(let k=0;k<6;k++)bell(k+3,k*.07)
+     sparks(scene,100)
+   }
+   await wait([540,290,260,500,400,1330][i])
+ }
+ scene.hidden=true
+ scene.classList.remove('stare')
+ frames.forEach(frame=>{frame.style.opacity=0;frame.getAnimations().forEach(a=>a.cancel())})
+}
+async function collect(r){
+ const cells=$('board').children
+ if(r.added.length){
+   $('status').textContent='+'+r.added.length+' free spin'+(r.added.length===1?'':'s')
+   for(const i of r.added){
+     const tip=document.createElement('strong')
+     tip.className='oneUp'
+     tip.textContent='+1'
+     cells[i].append(tip)
+   }
+   bell(10)
+   await wait(610)
+ }
+ for(const i of r.singles){
+   if(motion())cells[i].firstChild.animate([{transform:'none'},{transform:'translateY(-95%) scale(.35)',opacity:0}],{duration:340,fill:'forwards'})
+ }
+ if(r.singles.length)await wait(350)
+ for(const i of r.singles)cells[i].outerHTML=cell(-1)
+ for(const [j,row] of r.promoted.entries()){
+   const level=r.count-r.promoted.length+j
+   $('status').textContent='Anubis locks row '+(row+1)+'  •  +'+[1,2,5,100][level]+'×'
+   $('frame').classList.add('summon')
+   gust=1
+   note(85,0,.72,.3,'triangle',390)
+   for(let x=0;x<5;x++){
+     const i=row*5+x
+     cells[i].outerHTML=cell(9)
+     sparks(cells[i],14)
+     if(motion())cells[i].animate([{filter:'brightness(3)',transform:'scale(.7)'},{filter:'brightness(1)',transform:'none'}],400)
+     bell(4+x*2)
+     await wait(motion()?105:30)
+   }
+   drum(0)
+   shower(12+level*6)
+   await wait(430)
+   $('frame').classList.remove('summon')
+ }
+}
+

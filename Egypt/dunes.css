@@ -54,3 +54,41 @@ td .glyph{width:24px}
 .glyph[aria-label="Wild scarab"]{clip-path:inset(0 0 0 1%)}
 .glyph[aria-label="Cleopatra"]{clip-path:inset(2% 0 0 0)}
 @media(orientation:portrait){body{background-size:auto 100%;background-position:7% center}}
+.glyph.jade{background:url(jade.png) center/contain no-repeat}
+.cell.wild .glyph.jade,.cell.locked .glyph.guardian{position:absolute;top:3%;height:71%;width:90%;animation:none}
+.cell.wild:after,.swarm .cell.wild:after,.cell.locked:after{content:'JADE';position:absolute;bottom:3%;border-radius:15px;border:1px solid #f9cf6b;background:#062e26;color:#94ffdc;font:900 min(2.25vw,1.45svh) Georgia;padding:0 7%}
+.cell.locked:after{content:'WILD';background:#331207;color:#fff699}
+.cell.locked{background:radial-gradient(#076770,#091825);box-shadow:inset 0 0 0 2px #ffdc78,inset 0 0 20px #00ebc3}
+.glyph.guardian{background:url(rise.png) 50% 100% / 300% 200%;border-radius:50%;clip-path:circle(46% at 50% 50%)}
+.cell.locked .glyph.guardian{width:auto;aspect-ratio:1}
+.spent{font-size:min(6vw,6svh);opacity:.35;color:#e5aa51}
+.strip{position:absolute;inset:0}
+.strip>div{height:100%;display:grid;place-items:center;position:relative}
+.strip .glyph{height:82%;animation:none;filter:blur(.8px)}
+.oneUp{position:absolute;bottom:10%;font-size:min(6vw,5svh);color:white;text-shadow:0 2px 4px #04100b,0 0 10px #05ffa6;animation:floatUp .62s forwards}
+@keyframes floatUp{to{transform:translateY(-95%)}}
+#awaken{position:fixed;inset:0;background:radial-gradient(#0a7468,#030910f7 66%);display:grid;place-items:center;z-index:10;overflow:hidden}
+#awaken[hidden]{display:none}
+.throne{height:min(100svh,100vw);aspect-ratio:1;position:relative;overflow:hidden;box-shadow:0 0 55px #01caa677}
+.pose{position:absolute;inset:0;opacity:0;background:url(rise.png) 0 0 / 300% 200%;transition:opacity .13s}
+.pose:nth-child(2){background-position:50% 0}
+.pose:nth-child(3){background-position:100% 0}
+.pose:nth-child(4){background-position:0 100%}
+.pose:nth-child(5){background-position:50% 100%}
+.pose:nth-child(6){background-position:100% 100%}
+.decree{position:absolute;inset:auto 0 0;opacity:0;padding:12% 0 4%;background:linear-gradient(transparent,#061017);font:bold min(7vw,7svh) Georgia;text-transform:uppercase;color:#ffdc7d;text-shadow:0 2px 6px black}
+#grant{font:1em Bold;color:#69ffe7}
+.stare .decree{opacity:1;animation:burst .35s}
+.stare .throne:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 18% 5% at 33% 33%,#8fffd6,transparent),radial-gradient(ellipse 18% 5% at 67% 33%,#8fffd6,transparent);mix-blend-mode:screen;animation:pulse 420ms infinite alternate}
+.ember{position:absolute;width:4px;height:4px;box-shadow:0 0 10px 3px #22ffe6;border-radius:50%;background:#fffdda;pointer-events:none}
+.swarm #frame.summon{box-shadow:0 0 70px 15px #41ffdb}
+.swarm #ribbon{font-size:.88em}
+@media(prefers-reduced-motion:reduce){.pose{transition:none}}
+#columns{position:absolute;inset:0;margin:1.6%;border:4px solid transparent;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;pointer-events:none;overflow:hidden;z-index:2}
+.pillar{grid-row:1;min-width:0;position:relative;display:grid;grid-template-rows:9% 82% 9%;align-items:center;background:linear-gradient(#1a0b08,#ffc74c,#211606);box-shadow:inset 0 0 0 2px #ffda7c;overflow:hidden;font:normal min(2.95vw,2.5svh) Bold;color:#fff0bd}
+.pillar.queen{background:linear-gradient(#290929,#ac429b,#290929)}
+.pillar svg{display:block;width:100%;height:100%}
+.pillar b{font:inherit;color:#70ffe0}
+.cell.locked .glyph.guardian{background:url(royals.png) 50% 100% / 300% 300%;border-radius:0;clip-path:inset(0 5% 0 0)}
+.swarm #ribbon{font-size:min(3.25vw,2.4svh)}
+@media(max-width:700px) and (orientation:portrait){.swarm #ribbon{font-size:3.4vw}}

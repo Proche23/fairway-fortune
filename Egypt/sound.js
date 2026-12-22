@@ -63,10 +63,11 @@ function music(bonus){
    active=target
  }
  const track=tracks[active]
- track.playbackRate=bonus?1+Math.max(0,Temple.bugs(state.board)-5)*.009:1
+ track.playbackRate=bonus?1+Math.max(0,Temple.rows(state.board).length*5)*.009:1
  track.volume=state.volume*state.music/10000
  if(document.hidden||state.muted||!track.volume)track.pause()
  else if(track.paused)track.play().catch(()=>{})
 }
 document.addEventListener('visibilitychange',()=>music(state.free>0))
 addEventListener('pagehide',()=>tracks.forEach(t=>t.pause()))
+
