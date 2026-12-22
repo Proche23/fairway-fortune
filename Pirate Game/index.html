@@ -93,7 +93,7 @@ article:has(#movie){width:min(96vw,1120px,calc((100svh - var(--top) - 32px)*1.83
 <canvas id="sea"></canvas>
 <header>
 <button id="maps"><i class="icon s8"></i><span id="place"></span> ▾</button>
-<button id="hub">↩ &nbsp; Game Hub &amp; Wallet</button>
+<button id="hub">↩ &nbsp; Game Hub</button>
 <div class="row"><button id="mute" aria-label="Mute"></button><input type="range" aria-label="Volume" id="volume"><button id="rules" aria-label="Game rules">?</button></div>
 </header>
 <main>
@@ -110,16 +110,38 @@ article:has(#movie){width:min(96vw,1120px,calc((100svh - var(--top) - 32px)*1.83
 </footer>
 </main>
 <aside hidden><article></article></aside>
-<script>// The hub owns cumulative transfers. Each game reconciles its saved offset once.
+<script>// A single play balance per browser, in cents. Import old balances only once.
 const Bank=(()=>{
- const key='slotHub.ledger.1'
- const read=()=>JSON.parse(localStorage.getItem(key)||'{"wallet":0,"golf":0,"pirate":0}')
- const sync=(id,state)=>{
+ const key='slotHub.balance.2',start=100000
+ let previous,temporary
+ function read(){
   try{
-   let net=read()[id]||0
-   state.cash+=net-(state.applied||0)
-   state.applied=net
-  }catch{}
+   const value=localStorage.getItem(key)
+   if(value!==null)return Number(value)
+   const old=JSON.parse(localStorage.getItem('slotHub.ledger.1')||'{}')
+   let total=old.wallet||0
+   for(const [id,save] of [['golf','fairwayV1'],['pirate','blackwake.1']]){
+    const game=JSON.parse(localStorage.getItem(save)||'{}')
+    total+=(game.cash??50000)+(old[id]||0)-(game.applied||0)
+   }
+   localStorage.setItem(key,String(total))
+   return total
+  }catch{return temporary??start}
+ }
+ function write(amount){
+  temporary=amount
+  try{localStorage.setItem(key,String(amount))}catch{}
+  return amount
+ }
+ function sync(id,state){previous=state.cash=read()}
+ function commit(state){
+  const change=state.cash-previous
+  if(change)previous=state.cash=write(Math.max(0,read()+change))
+ }
+ function reset(state){
+  const cash=write(start)
+  if(state)previous=state.cash=cash
+  return cash
  }
  function connect(id,state,refresh){
   sync(id,state)
@@ -128,7 +150,7 @@ const Bank=(()=>{
   addEventListener('pageshow',e=>{if(e.persisted)refresh()})
  }
  function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
- return {key,read,sync,connect,sound}
+ return {key,read,sync,connect,sound,commit,reset}
 })()
 
 const random=n=>Math.floor(Math.random()*n), pick=a=>a[random(a.length)], many=(n,f)=>Array.from({length:n},(_,i)=>f(i))
@@ -199,7 +221,7 @@ function wheel(){
 
 
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),panel=document.querySelector('article'),overlay=panel.parentNode
-const key='blackwake.1',bets=[1,2,5,10,20,50],names=['Gold Doubloon','Pirate Hat','Spyglass','Cutlass','Compass','Parrot','Pirate Ship','Kraken Wild','Treasure Map']
+const key='blackwake.1',bets=[1,2,5,10,20,50,100],names=['Gold Doubloon','Pirate Hat','Spyglass','Cutlass','Compass','Parrot','Pirate Ship','Kraken Wild','Treasure Map']
 let S={cash:50000,last:0,bet:5,map:0,volume:50,muted:false,queue:[],board:[0,5,3,1,2,6,4,7,0,6,8,1,2,3,5]}
 try{S=JSON.parse(localStorage.getItem(key))||S}catch{}
 // Keep already rolled prizes when opening a pre-hub save.
@@ -207,7 +229,7 @@ S.queue=S.queue.filter(e=>e.type!=='race')
 delete S.v;delete S.number;delete S.pot
 Bank.connect('pirate',S,()=>{if(!busy){Bank.sync('pirate',S);hud()}})
 function saveAudio(){Bank.sound(S);try{let stored=JSON.parse(localStorage.getItem(key));if(!stored)return save();stored.volume=S.volume;stored.muted=S.muted;localStorage.setItem(key,JSON.stringify(stored))}catch{}}
-function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{$('place').title='Local saving unavailable'}}
+function save(){Bank.commit(S);try{localStorage.setItem(key,JSON.stringify(S))}catch{$('place').title='Local saving unavailable'}}
 let busy=false,auto=0,skip=null
 const gold=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),icon=s=>'<i class="icon s'+s+'" role="img" aria-label="'+names[s]+'"></i>',cell=s=>'<div class="cell">'+icon(s)+(s>=7?'<label>'+(s===7?'WILD':'BONUS')+'</label>':'')+'</div>'
 function notice(str){$('notice').innerHTML=str}
@@ -223,7 +245,7 @@ function hud(){
  $('auto').textContent=auto?'STOP · '+auto:'⟳  AUTO SPIN'
  $('auto').disabled=busy&&!auto
  for(let id of ['minus','plus','hub','maps','rules'])$(id).disabled=busy
- $('minus').disabled||=S.bet===1;$('plus').disabled||=S.bet===50
+ $('minus').disabled||=S.bet===1;$('plus').disabled||=S.bet===bets.at(-1)
  $('volume').value=S.volume
  $('mute').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9H6L12 4V20L6 15H2Z M15 8'+(S.muted||!S.volume?'L22 16M22 8L15 16':'Q19 12 15 16M18 5Q25 12 18 19')+'"/></svg>'
 }
@@ -313,7 +335,7 @@ async function run(resume=false){
  Bank.sync("pirate",S)
  if(S.cash<S.bet*100){
  auto=0
- if(S.cash<100){await ask('<h2>Empty coffers</h2><p>Take a free $500 in play money.</p>',['Refill']);S.cash+=50000;save()}
+ if(S.cash<100){if(!await ask('<h2>Empty coffers</h2><p>Reset the shared balance to $1,000?</p>',['Refresh Funds','Cancel'])){Bank.reset(S);save()}}
  else notice('LOW BALANCE  •  LOWER YOUR BET')
  break
  }
@@ -347,7 +369,7 @@ $('auto').onclick=async()=>{
  let i=await ask('<h2>Auto Spin</h2><p>Choose the number of paid spins.</p>',['5','10','25','Cancel'])
  if(i<3){auto=[5,10,25][i];run()}
 }
-$('hub').onclick=()=>{if(!busy&&overlay.hidden){save();location.href='../index.html'}}
+$('hub').onclick=()=>{if(!busy&&overlay.hidden){save();location.href='../index.html?v=funds2'}}
 $('mute').onclick=()=>{S.muted=!S.muted;audio();level();hud();saveAudio()}
 $('volume').oninput=e=>{S.volume=+e.target.value;S.muted=false;audio();level();hud();saveAudio()}
 $('maps').onclick=()=>{
@@ -523,8 +545,8 @@ async function cinema(sink,prize){
  c.beginPath();for(let j=-20;j<1150;j+=4)c.lineTo(j,423+i*13+Math.sin(t*4+j*.043+i)*5+Math.cos(j*.014-t*2)*7)
  c.lineTo(1150,680);c.lineTo(-20,680);c.closePath();c.save();c.clip()
  let sy=bg.height*.86+(i%4)*5
- c.drawImage(bg,15,sy,bg.width*.45,65,-30+15*Math.sin(t*2+i),405+i*13,1170,89)
- rect(-20,395+i*13,1160,270,'#02142563');c.restore()
+ c.drawImage(bg,280,sy,bg.width*.31,65,-30+15*Math.sin(t*2+i),405+i*13,1170,89)
+ c.fillStyle='#02142563';c.fillRect(-20,395+i*13,1160,270);c.restore()
  c.strokeStyle=i?'#97d8e13b':'#c2f8ff';c.lineWidth=i?1:3;c.stroke()
  }
  }else{
@@ -593,6 +615,7 @@ async function treasureIsland(a,m){
  notice('TREASURE ISLAND  •  +'+gold(prize))
  await count(prize)
 }
+
 
 async function playWheel(w){
  let titles=['Powder Keg Run','Captain’s Raffle','Monkey Business']

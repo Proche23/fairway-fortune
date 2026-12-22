@@ -512,16 +512,38 @@ nav #duel{background:var(--gold);color:#052e25;border-color:#ffe496;min-width:4e
 <div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite">“Just a nice, easy swing.”</div></div>
 </main>
 <dialog id="info"></dialog><dialog id="bonus"></dialog><dialog id="feature"></dialog>
-<script>// The hub owns cumulative transfers. Each game reconciles its saved offset once.
+<script>// A single play balance per browser, in cents. Import old balances only once.
 const Bank=(()=>{
- const key='slotHub.ledger.1'
- const read=()=>JSON.parse(localStorage.getItem(key)||'{"wallet":0,"golf":0,"pirate":0}')
- const sync=(id,state)=>{
+ const key='slotHub.balance.2',start=100000
+ let previous,temporary
+ function read(){
   try{
-   let net=read()[id]||0
-   state.cash+=net-(state.applied||0)
-   state.applied=net
-  }catch{}
+   const value=localStorage.getItem(key)
+   if(value!==null)return Number(value)
+   const old=JSON.parse(localStorage.getItem('slotHub.ledger.1')||'{}')
+   let total=old.wallet||0
+   for(const [id,save] of [['golf','fairwayV1'],['pirate','blackwake.1']]){
+    const game=JSON.parse(localStorage.getItem(save)||'{}')
+    total+=(game.cash??50000)+(old[id]||0)-(game.applied||0)
+   }
+   localStorage.setItem(key,String(total))
+   return total
+  }catch{return temporary??start}
+ }
+ function write(amount){
+  temporary=amount
+  try{localStorage.setItem(key,String(amount))}catch{}
+  return amount
+ }
+ function sync(id,state){previous=state.cash=read()}
+ function commit(state){
+  const change=state.cash-previous
+  if(change)previous=state.cash=write(Math.max(0,read()+change))
+ }
+ function reset(state){
+  const cash=write(start)
+  if(state)previous=state.cash=cash
+  return cash
  }
  function connect(id,state,refresh){
   sync(id,state)
@@ -530,7 +552,7 @@ const Bank=(()=>{
   addEventListener('pageshow',e=>{if(e.persisted)refresh()})
  }
  function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
- return {key,read,sync,connect,sound}
+ return {key,read,sync,connect,sound,commit,reset}
 })()
 </script><script>// Each stop pairs a skyline, local foliage, terrain and a landmark.
 const worldTour=[
@@ -1620,11 +1642,11 @@ async function cartVisit(){
 }
 </script><script>const $=id=>document.getElementById(id), money=n=>'$'+(n/100).toFixed(2)
 const pays=[[10,25,55],[13,30,65],[16,35,80],[20,45,95],[23,50,115],[26,60,145],[30,75,225]]
-const bets=[100,200,500,1000,2000,5000]
+const bets=[100,200,500,1000,2000,5000,10000]
 let state={cash:50000,index:2,muted:false,win:0,...newCourse(),pot:0,dry:0,course:0},busy=false,ctx
 try{Object.assign(state,JSON.parse(localStorage.fairwayV1||'{}'))}catch{}
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
-$('hub').onclick=()=>{if(!busy){save();location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html':'index.html'}}
+$('hub').onclick=()=>{if(!busy){save();location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=funds2':'index.html?v=funds2'}}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -1650,7 +1672,7 @@ if(state.charges){
  save()
 }
 landscape(state.course)
-function save(){try{localStorage.fairwayV1=JSON.stringify(state)}catch{}}
+function save(){Bank.commit(state);try{localStorage.fairwayV1=JSON.stringify(state)}catch{}}
 const buffers={}
 if(window.OfflineAudioContext){
  const decoder=new OfflineAudioContext(1,1,44100)
@@ -2126,7 +2148,7 @@ async function spin(free=false,prizeBet=0){
  const bet=prizeBet||(free?average():bets[state.index])
  if(!free&&state.cash<bet){
  stopAuto()
- $('quip').textContent=state.cash>=100?'Lower your bet to play.':'Open Paytable to reset your bankroll.'
+ $('quip').textContent=state.cash>=100?'Lower your bet to play.':'Choose Refresh Funds in Paytable.'
  return
  }
  busy=true;unlock();const club=swing()
@@ -2240,13 +2262,11 @@ $('info').innerHTML=`<button class="close" aria-label="Close">×</button><h2>Pay
 <p><b>Clubhouse</b> • Lowest total strokes wins against three simulated opponents. A miss scores 5, any match scores 4, 2× scores 3, 5× scores 2 and 10× or a bonus scores 1. Free spins don’t count.</p>
 <p>Each stroke saved below 6 per hole is worth 2.5% of the average bet. First place including ties pays 4× that value plus the pot. Each paid spin adds 1% to the pot until won or reset. Press Play to move to the next course.</p>
 <p>Play money only. Individual results vary. Space spins when no button has focus.</p>
-<button class="action" id="reset">Reset to $500</button>`
+<button class="action" id="reset">Refresh Funds</button>`
 $('rules').onclick=()=>$('info').showModal()
 document.querySelector('.close').onclick=()=>$('info').close()
-$('info').onclose=()=>$('reset').textContent='Reset to $500'
 $('reset').onclick=()=>{
- if($('reset').textContent!=='Confirm reset'){$('reset').textContent='Confirm reset';return}
- Object.assign(state,{cash:50000,index:2,win:0,pot:0,dry:0,course:0,lastCard:null,...newCourse()});save();location.reload()
+ Bank.reset(state);save();$('info').close();render()
 }
 render()
  if(state.breakfastDue)spin(true)

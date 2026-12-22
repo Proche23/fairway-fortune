@@ -23,91 +23,44 @@ footer,nav{padding:6px 20px 16px}
 strong{font:30px Bold}
 a,button{font:19px Bold;text-decoration:none;background:#123736;color:#fff1cd;border:1px solid #628882;padding:9px 15px;cursor:pointer;border-radius:8px;text-align:center}
 a,.primary{background:linear-gradient(#ffe49b,#d7a14b);color:#251908;border:1px solid #efce81;min-width:96px}
-nav button{flex:1}a:hover,button:hover{filter:brightness(1.22)}button:disabled{opacity:.5;cursor:default}
+a:hover,button:hover{filter:brightness(1.22)}button:disabled{opacity:.5;cursor:default}
 #message{text-align:center;color:#cfdfd4}
-dialog{color:inherit;background:#092329;border:1px solid #e3ba77;border-radius:15px;padding:25px;width:min(92vw,390px)}
-dialog::backdrop{background:#010914ce}
-dialog h2{font:30px Bold;margin-bottom:10px}
-label{display:block;margin:20px 0 6px}
-input{width:100%;background:#041419;color:white;padding:10px;font:24px Bold;border:1px solid #63877a;border-radius:8px}
-dialog nav{padding:12px 0 0}#error{color:#ffbd93}
 @media(max-width:680px){section{display:grid;grid-template-columns:1fr;gap:14px;margin:15px 0}.cover{height:120px;padding:12px}footer,nav{padding:4px 12px 10px}button,a{font-size:17px;padding:6px 8px}main{padding:10px 0}strong{font-size:25px}small{font-size:12px}#message{font-size:14px}}
 article{position:relative}
 article a:after{content:"";position:absolute;inset:0;border-radius:16px}
 article a:hover{filter:none;background:#ffeaaf}
 article:has(a:is(:hover,:focus-visible)){border-color:#ffe1a0;box-shadow:0 0 0 2px #ffe1a0}
-article nav{position:relative}
+
 .cover{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:9px}
 .cover small{font:18px Bold;color:#d6f3e2;text-shadow:0 1px 4px #000}
 .prompt{margin-top:22px;font:24px Bold;color:#ffedc7}
 section{margin-top:12px}
 @media(max-width:680px){.prompt{margin-top:12px;font-size:20px}.cover{gap:5px}.cover small{font-size:16px}}
+
+.funds{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 0}
+.funds p{margin:0}
+#refresh{color:#ffe4a4;border-color:#ab9869}
+footer small{max-width:55%}
 </style>
 <main>
-<header><h1>Game Hub</h1><div>Wallet<b id="wallet"></b><small>Play dollars</small></div></header>
-<p class="prompt">Choose a game</p>
-<section aria-label="Games"></section>
-<p id="message" role="status">Select a cover or press Play. Wallet transfers are optional.</p>
+<header><h1>Game Hub</h1><div><small>Shared play balance</small><b id="wallet"></b></div></header>
+<div class="funds"><p class="prompt">Choose a game</p><button id="refresh">Refresh Funds</button></div>
+<section aria-label="Games">
+<article id="golf"><div class="cover" style="--art:url('game/pine.jpg')"><h2>Fairway Fortune</h2><small>25 courses • Solo or 2–8 player duels</small></div>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=funds2">Play</a></footer></article>
+<article id="pirate"><div class="cover" style="--art:url('Pirate Game/assets/0.jpg')"><h2>Blackwake Bounty</h2><small>243 ways • Solo treasure hunts</small></div>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=funds2">Play</a></footer></article>
+</section>
+<p id="message" role="status">Both games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
 </main>
-<dialog><form>
-<h2 id="title"></h2><p id="available"></p>
-<label for="amount">Amount in play dollars</label>
-<div style="display:flex;gap:8px"><input id="amount" type="number" inputmode="decimal" step=".01" min=".01" required><button type="button" id="all">All</button></div>
-<p id="error" role="alert"></p>
-<nav><button type="button" id="cancel">Cancel</button><button id="confirm" class="primary">Transfer</button></nav>
-</form></dialog>
-<script src="wallet.js"></script>
+<script src="wallet.js?v=funds2"></script>
 <script>
-const games=[
- {id:'golf',name:'Fairway Fortune',description:'25 courses • Solo or 2–8 player duels',save:'fairwayV1',art:'game/pine.jpg',path:'Fairway Fortune.html'},
- {id:'pirate',name:'Blackwake Bounty',description:'18-leg voyages • Solo treasure hunts',save:'blackwake.1',art:'Pirate Game/assets/0.jpg',path:'Pirate Game/index.html'}
-]
-const $=id=>document.getElementById(id),usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),modal=document.querySelector('dialog')
-let current,deposit
-function balance(game,ledger){
- const s=JSON.parse(localStorage.getItem(game.save)||'{}')
- return (s.cash??50000)+(ledger[game.id]||0)-(s.applied||0)
-}
 function render(){
- let ledger
- try{ledger=Bank.read()}catch{}
- $('wallet').textContent=ledger?usd(ledger.wallet):'—'
- document.querySelector('section').innerHTML=games.map(g=>{
- let c
- try{if(ledger)c=balance(g,ledger)}catch{}
- return `<article id="${g.id}"><div class="cover" style="--art:url('${g.art}')"><h2>${g.name}</h2><small>${g.description}</small></div>
- <footer><div><small>Game balance</small><br><strong>${c==null?'—':usd(c)}</strong></div><a aria-label="Play ${g.name}" href="${g.path}">Play</a></footer>
- <nav><button data-kind="in" ${!c||c<0?'disabled':''}>Deposit to wallet</button><button data-kind="out" ${c==null||!ledger?.wallet?'disabled':''}>Withdraw to game</button></nav></article>`
- }).join('')
- if(!ledger)$('message').textContent='Choose a game to play. Enable local storage to use the wallet.'
+ document.getElementById('wallet').textContent=(Bank.read()/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 }
-document.querySelector('section').onclick=e=>{
- if(!e.target.dataset.kind)return
- current=games.find(g=>g.id===e.target.closest('article').id)
- deposit=e.target.dataset.kind==='in'
- let l=Bank.read(),max=deposit?balance(current,l):l.wallet
- $('title').textContent=(deposit?'Deposit from ':'Withdraw to ')+current.name
- $('available').textContent=usd(max)+' available'
- $('amount').max=(max/100).toFixed(2);$('amount').value='';$('error').textContent=''
- $('confirm').textContent=deposit?'Deposit':'Withdraw'
- modal.showModal()
-}
-$('all').onclick=()=>$('amount').value=$('amount').max
-$('cancel').onclick=()=>modal.close()
-document.querySelector('form').onsubmit=async e=>{
- e.preventDefault()
- const c=Math.round($('amount').valueAsNumber*100)
- function transfer(){
- const l=Bank.read(),available=deposit?balance(current,l):l.wallet
- if(!Number.isSafeInteger(c)||c<=0||c>available){$('error').textContent='Enter an amount up to '+usd(available);return}
- const delta=deposit?c:-c
- l.wallet+=delta;l[current.id]=(l[current.id]||0)-delta
- localStorage.setItem(Bank.key,JSON.stringify(l))
- $('message').textContent=usd(c)+(deposit?' deposited from ':' withdrawn to ')+current.name+'.'
- modal.close();render()
- }
- try{if(navigator.locks)await navigator.locks.request(Bank.key,transfer);else transfer()}
- catch{$('error').textContent='Transfer failed. Check browser storage.'}
+document.getElementById('refresh').onclick=()=>{
+ Bank.reset();render()
+ document.getElementById('message').textContent='Your play balance is back to $1,000.00.'
 }
 addEventListener('pageshow',render);addEventListener('storage',render);render()
 </script></html>
