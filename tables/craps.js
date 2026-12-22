@@ -24,12 +24,15 @@ const cubes=[0,1].map(()=>{
 })
 const dealerHands=new DealerHands($('#pit'))
 const rotation=(a,b)=>'rotateX('+a+'deg) rotateY('+b+'deg)'
-const rollTime=1720
+const rollTime=1920
 function showDice(pair){
  dealerHands.finish?.()
  cubes.forEach((cube,i)=>{
   const [x,y]=angles[pair[i]-1]
-  cube.closest('.die').style.transform=''
+  const die=cube.closest('.die')
+  die.style.transform=''
+  die.style.removeProperty('--shadow')
+  die.style.removeProperty('--softness')
   cube.style.transform=rotation(-x,-y)
   Array.from(cube.children).forEach((f,j)=>f.classList.toggle('top',j===pair[i]-1))
  })
@@ -48,33 +51,48 @@ function throwDice(pair){
   const ms=t*rollTime
   dice.forEach(({die,cube,origin,from,to},i)=>{
    const side=i?1:-1,w=origin.width
-   const reach=ease(ms,0,325)-ease(ms,842,1150)
-   const grip=ease(ms,205,425)-ease(ms,715,867)
-   const lift=ease(ms,365,615)
-   const shake=Math.sin((ms-525)*.043)*ease(ms,490,595)*(1-ease(ms,689,768))
-   const toss=ease(ms,687,843)
-   const release=822+i*28
+   const time=ms-i*32
+   const withdraw=ease(time,1072,1380)
+   const reach=ease(time,0,294)-withdraw
+   const grip=ease(time,242,446)-ease(time,977,1100)
+   const lift=ease(time,460,702)
+   const shake=Math.sin((time-605)*.039)*ease(time,590,722)*(1-ease(time,848,941))
+   const toss=ease(time,870,1018)
+   const release=1018+i*32
    const flight=Math.max(0,Math.min(1,(ms-release)/(i?846:773)))
    const carry=1-ease(flight,0,.62)
    const arc=(a,b)=>Math.max(0,4*(flight-a)*(b-flight)/((b-a)**2))
    const height=arc(0,.48)*.79+arc(.48,.78)*.29+arc(.78,.94)*.09
    const room=Math.min(1,origin.y/(w*2.6))
-   const dx=w*side*((-.15*lift+.041*shake)*carry+.21*Math.sin(flight*Math.PI))
-   const dy=w*((-.76*lift+.10*shake+.60*toss)*room*carry+.17*Math.sin(flight*Math.PI)-height*.50)
-   const scale=1+.16*lift*carry+height*.13
-   die.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+') rotate('+side*(9*shake-7*lift*carry)+'deg)'
+   const holdX=w*side*(.015*lift+.037*shake)
+   const holdY=w*(-.27*lift+.105*shake+.52*toss)*room
+   const dx=holdX*carry+w*side*.21*Math.sin(flight*Math.PI)
+   const dy=holdY*carry+w*(.17*Math.sin(flight*Math.PI)-height*.45)
+   const scale=1+.085*lift*carry+height*.10
+   const rotationZ=side*(7*shake+12*lift*carry-8*toss*carry)
+   const airborne=lift*carry+height
+   die.style.setProperty('--shadow',w*airborne*.32+'px')
+   die.style.setProperty('--softness',w*(.07+airborne*.09)+'px')
+   die.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+') rotate('+rotationZ+'deg)'
    if(flight>0){
     const spin=1-(1-flight)**2
     const rock=flight>.76?Math.sin((flight-.76)*Math.PI/.12)*40*(1-flight):0
     cube.style.transform=rotation(-from[0]+(720+from[0]-to[0])*spin+rock,-from[1]+(side*360+from[1]-to[1])*spin)
     for(const f of cube.children)f.classList.remove('top')
    }
-   if(ms<1150){
+   if(reach>0){
+    // Follow through towards the felt after letting go. The fingers no
+    // longer track the dice as they bounce away from the point of release.
+    const follow=ease(time,1018,1160)
+    const x=origin.x+holdX+side*w*(.27*(1-reach)+.09*follow)
+    const y=(origin.y+holdY+.16*w*room*follow)*reach-w*.92*(1-reach)
+    const theta=(rotationZ+(i?-16:15))*Math.PI/180
+    const handAngle=(side*(7*shake+12*lift-8*toss)+(i?-16:15))*Math.PI/180
     dealerHands.hand({
-     x:origin.x+dx+side*w*(.32*(1-reach)+.04),
-     y:(origin.y+dy-w*(.21-.09*grip))*reach-w*.7*(1-reach),
-     side,angle:side*(.25+.12*lift-.18*toss),
-     shoulder:origin.x+side*w,size:w*scale*1.09,cup:true,grip,spread:.78*(1-grip)
+     x,y,mode:'die',side,angle:handAngle+.05*side-.16*side*follow,
+     roll:-.16+.23*lift-.19*toss,pitch:-.24-.17*lift+.23*toss+.06*shake,
+     shoulder:origin.x+side*w*.9,size:w*(1+.085*lift)*1.34,grip,spread:.4*(1-grip),
+     object:flight===0?{dx:origin.x+dx-x,dy:origin.y+dy-y,width:w*scale,rotation:theta}:null
     })
    }
   })
@@ -89,7 +107,7 @@ function rattle(reduced){
  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.06),ctx.sampleRate)
  const samples=buffer.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
- const impacts=reduced?[0,20,40,56,94,111,150,173,195,222]:[320,368,575,686,1193,1256,1425,1510,1549,1645]
+ const impacts=reduced?[0,20,40,56,94,111,150,173,195,222]:[405,446,702,821,1389,1456,1621,1710,1745,1845]
  impacts.forEach((ms,i)=>{
   const t=ctx.currentTime+ms/1000
   const amp=i<4?.18:i<6?.42:i<8?.23:.11

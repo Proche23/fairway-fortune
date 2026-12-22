@@ -62,7 +62,7 @@
  #spinView{max-height:calc(92vw + 202px)}
  #spinView .dealer-hands{mask-image:linear-gradient(transparent,#000 46px)}
 }
-#spinView #wheel{display:block;width:min(91vw,100dvh - 172px,790px);filter:drop-shadow(0 10px 20px #0009)}
+#spinView #wheel{display:block;width:min(91vw,100dvh - 172px,790px);filter:none;border-radius:50%;box-shadow:0 10px 35px #0009}
 .spin-host{display:flex;align-items:center;gap:12px;min-width:193px;background:#081f24;color:var(--gold);padding-right:18px;border-radius:12px;border:1px solid #a8884b;font:26px Club;z-index:5}
 .spin-host small{display:block;color:#fff1cd;font:17px Bold}
 #skip{background:#153939;color:#ffedbd;border:1px solid #d9b567;border-radius:12px;font:22px Bold;padding:10px 36px;cursor:pointer}

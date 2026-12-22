@@ -131,40 +131,57 @@
   dealerHands.start()
   const source=dealerHands.center($('shoe')),end=dealerHands.center(card)
   const shoeMatrix=new DOMMatrixReadOnly(getComputedStyle($('shoe')).transform)
-  const scale=Math.hypot(shoeMatrix.a,shoeMatrix.b)*$('shoe').offsetWidth/end.width
-  const size=Math.min(end.width*1.02,dealerHands.width*.2)
+  const shoeWidth=$('shoe').offsetWidth
+  const shoeAngle=Math.atan2(shoeMatrix.b,shoeMatrix.a)*180/Math.PI
+  const scale=Math.hypot(shoeMatrix.a,shoeMatrix.b)*shoeWidth/end.width
+  const size=Math.min(end.width*1.13,dealerHands.width*.213)
   const table=dealerHands.width
+  // Return to the identical point on the next card in the tilted shoe.
+  const homeX=source.x-(.22*shoeMatrix.a+.44*shoeMatrix.c)*shoeWidth
+  const homeY=another?source.y-(.22*shoeMatrix.b+.44*shoeMatrix.d)*shoeWidth:-size*.83
   let sounded=false
-  await dealerHands.play(atShoe?560:675,t=>{
-   const reach=atShoe?1:ease(t,0,.21),pull=atShoe?.05:.21
-   const move=ease(t,pull,.86),returning=ease(t,.65,1)
+  await dealerHands.play(atShoe?665:805,t=>{
+   const reach=atShoe?1:ease(t,0,.21),pull=atShoe?.12:.26
+   const move=ease(t,pull,.89),returning=ease(t,.69,1)
+   const grip=ease(t,pull-.145,pull)*(1-ease(t,.64,.773))
    const arc=Math.sin(move*Math.PI)
-   const x=(source.x-end.x)*(1-move)+size*arc*.33
-   const y=(source.y-end.y)*(1-move)+size*arc*(cards===dealer?.48:-.18)
-   const flip=faceUp?ease(move,.08,.74):1
-   const factor=scale+(1-scale)*move+.09*arc
+   const x=(source.x-end.x)*(1-move)+size*arc*.27
+   const y=(source.y-end.y)*(1-move)+size*arc*(cards===dealer?.72:-.10)
+   const flip=faceUp?ease(move,.06,.66):1
+   const factor=scale+(1-scale)*move+.095*arc
+   const rotation=shoeAngle*(1-move)-arc*13,rad=rotation*Math.PI/180
+   const turn=(flip<.5?-flip:1-flip)*Math.PI
+   const width=end.width*factor
+   const lift=Math.sin(Math.PI*flip)*.64+arc*.36
    if(!sounded&&t>=pull){sounded=true;cardSound()}
    if(flip>=.5&&card.hasAttribute('aria-hidden')){
     caption.textContent=nextCount
     card.removeAttribute('aria-hidden')
    }
    cover.style.display=flip>=.5?'none':'grid'
-   card.style.transform=`translate(${x}px,${y}px) rotate(${13*(1-move)-arc*11}deg) rotateY(${(flip<.5?-flip:1-flip)*180}deg) scale(${factor})`
-   const homeY=another?source.y:-size*.68
-   const carryY=end.y+y-end.width*move*.19
+   card.style.transform=`translate(${x}px,${y}px) rotate(${rotation}deg) rotateY(${turn}rad) scale(${factor})`
+   card.style.boxShadow=`0 ${4+16*lift}px ${6+18*lift}px #17051680,0 1px 1px #30202199`
+   // Grip a fixed point near the leading corner. Project it through the
+   // same flip and yaw as the card so it doesn't slide in the fingers.
+   const px=-.22*width*(faceUp?Math.cos(flip*Math.PI):1)
+   const py=-.44*width
+   const cx=end.x+x,cy=end.y+y
+   const fingerX=cx+px*Math.cos(rad)-py*Math.sin(rad)
+   const fingerY=cy+py*Math.cos(rad)+px*Math.sin(rad)
+   const handX=fingerX+(homeX-fingerX)*returning
+   const handY=(fingerY+(homeY-fingerY)*returning)*reach-size*.83*(1-reach)
    dealerHands.hand({
-    x:end.x+x+(source.x-end.x-x)*returning+size*.13*arc,
-    y:(carryY+(homeY-carryY)*returning)*reach-size*.6*(1-reach),
-    angle:-.76+move*(cards===dealer?1.57:1.2)*(1-returning),
-    grip:.16+.39*ease(t,pull-.08,pull+.08)*(1-returning),
-    spread:.16+.45*returning,
-    shoulder:table*.67,size
+    x:handX,y:handY,size,mode:'card',grip,
+    angle:-.76+(cards===dealer?1.37:1.14)*ease(move,0,.81)*(1-returning),
+    pitch:-.09+.17*lift,roll:.14-.58*Math.sin(flip*Math.PI)+.11*Math.sin(Math.PI*returning),
+    spread:.25+.36*Math.sin(returning*Math.PI),shoulder:table*.67,
+    object:{dx:cx-handX,dy:cy-handY,width:width*Math.cos(turn),height:width*1.4,rotation:rad}
    })
   })
   cover.remove()
   caption.textContent=nextCount
   card.removeAttribute('aria-hidden')
-  card.style.transform=card.style.zIndex=''
+  card.style.transform=card.style.zIndex=card.style.boxShadow=''
  }
  async function reveal(){
   if(fast||!Table.animate){
@@ -175,18 +192,23 @@
   dealerHands.start()
   let card=$('house').querySelector('.bjcard:last-child')
   const {x,y,width}=dealerHands.center(card)
-  const size=Math.min(width,dealerHands.width*.2)
-  await dealerHands.play(630,t=>{
-   const reach=ease(t,0,.31)-ease(t,.68,1)
-   const turn=ease(t,.3,.72)
+  const size=Math.min(width*1.1,dealerHands.width*.213)
+  await dealerHands.play(775,t=>{
+   const reach=ease(t,0,.27)-ease(t,.75,1)
+   const turn=ease(t,.315,.718)
    if(hidden&&turn>=.5){
     hidden=false;render();cardSound(true)
     card=$('house').querySelector('.bjcard:last-child')
    }
    const lift=Math.sin(Math.PI*turn)
-   card.style.transform=`translateY(${-lift*width*.16}px) rotateY(${180*(hidden?-turn:1-turn)}deg)`
-   dealerHands.hand({x:x+width*(.4-.8*turn),y:(y-lift*width*.16)*reach-size*.65*(1-reach),
-     angle:.5+.27*turn,size,grip:.15+.67*lift,spread:.25})
+   const dx=-width*.39*Math.cos(turn*Math.PI),dy=-lift*width*.16
+   card.style.transform=`translateY(${dy}px) rotateY(${180*(hidden?-turn:1-turn)}deg)`
+   card.style.boxShadow=`0 ${4+12*lift}px ${7+14*lift}px #16061599`
+   const handY=(y+dy-width*.1)*reach-size*.72*(1-reach)
+   dealerHands.hand({x:x+dx,y:handY,mode:'card',
+     angle:.69-.66*turn,size,grip:ease(t,.15,.3)-ease(t,.7,.83),spread:.25,
+     roll:-.43+.93*turn,pitch:-.10+.14*lift,
+     object:{dx:-dx,dy:y+dy-handY,width:width*Math.abs(Math.cos(turn*Math.PI)),height:width*1.4}})
   })
   hidden=false;render()
  }

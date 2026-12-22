@@ -54,107 +54,84 @@ class DealerHands {
    const u=Math.max(0,Math.min(1,(t-a)/(b-a)))
    return u*u*(3-2*u)
  }
- hand({x,y,size,angle=0,side=1,grip=0,spread=0,cup=false,shoulder=this.width*.5+side*size}){
-   const c=this.ctx,s=size/100
-   const dx=-24*side*s,dy=(149-34*grip)*s
-   const wx=x-dx*Math.cos(angle)+dy*Math.sin(angle)
-   const wy=y-dx*Math.sin(angle)-dy*Math.cos(angle)
-   const elbow=Math.atan2(shoulder-wx,Math.max(size,wy+size*2))
-   const sleeve=angle+Math.max(-.61,Math.min(.61,elbow-angle))
+ hand({x,y,size,angle=0,side=1,mode='card',grip=0,spread=0,roll=0,pitch=0,shoulder=this.width*.5+side*size,object=null}){
+   const c=this.ctx,s=size/80
+   // Use the smaller depth buffer on compact tables. Reuse the same
+   // buffers for both hands and every frame of the round.
+   const glove=this.glove??=new Glove(size<65?1:size<125?1.5:2)
+   const {pivot}=glove.pose({mode,grip,spread,roll,pitch,angle,side,object,scale:s})
+   // Lock the contact between the pads to the prop. Solve wrist position and
+   // the direction of the forearm independently of the hand's orientation.
+   const dx=side*pivot[0]*s,dy=pivot[1]*s,cs=Math.cos(angle),sn=Math.sin(angle)
+   const wx=x-dx*cs+dy*sn,wy=y-dx*sn-dy*cs
+   const forearm=Math.atan2(shoulder-wx,Math.max(size,wy+size*1.65))
+   const sleeve=angle+.43*Math.tanh((forearm-angle)/.43)
    c.save()
    c.translate(wx,wy)
    c.scale(s,s)
-   c.rotate(angle)
+   c.rotate(sleeve)
+   c.beginPath();c.rect(-180,-11,360,240);c.clip()
+   c.rotate(angle-sleeve)
    c.scale(side,1)
-   DealerHands.glove(c,grip,spread,cup)
-   c.scale(side,1)
-   c.rotate(sleeve-angle)
-   DealerHands.sleeve(c,side,Math.max(120,(wy/s+120)/Math.cos(sleeve)))
+   glove.draw(c)
    c.restore()
- }
- static gradient(c,x1,y1,x2,y2,colors){
-   const g=c.createLinearGradient(x1,y1,x2,y2)
-   colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
-   return g
- }
- static sleeve(c,side,length){
-   const grad=(width,...colors)=>this.gradient(c,-width,0,width,0,colors)
-   c.fillStyle='rgba(27,22,25,.28)'
-   c.fill(new Path2D('M-42 -16 L42 -16 L40 11 Q0 21 -40 11 Z'))
-   c.fillStyle=grad(43,'#867f7c','#e7e2da','#fffdf3','#f3eee7','#bebbbd','#837f81')
-   c.fill(new Path2D('M-44 -37 L44 -37 L41 8 Q0 18 -41 8 Z'))
-   c.strokeStyle='#aea79d'
-   c.lineWidth=1
-   c.stroke(new Path2D('M-40 5 Q0 14 40 5'))
-   const coat=new Path2D('M-51 -'+length+' L51 -'+length+' Q61 -91 49 -62 Q55 -46 49 -35 L47 -18 Q-4 -6 -48 -18 L-50 -35 Q-55 -57 -49 -69 Q-55 -101 -51 -'+length+'Z')
-   c.fillStyle=grad(53,'#090b13','#303644','#242937','#161a24','#10131b','#04060d')
-   c.fill(coat)
    c.save()
-   c.clip(coat)
-   c.strokeStyle='#69728045'
-   c.lineWidth=1.3
-   c.stroke(new Path2D('M-39 -'+length+' Q-35 -68 -40 -15 M-48 -22 Q0 -11 49 -22'))
-   c.fillStyle=grad(50,'#03050ba6','#05081361','#02050800')
-   c.fill(new Path2D('M-52 -67 Q-3 -56 28 -83 Q-16 -53 -52 -49 M51 -46 Q26 -46 -39 -27 Q10 -48 51 -61'))
-   c.restore()
+   c.translate(wx,wy)
+   c.scale(s,s)
+   c.rotate(sleeve)
    c.scale(side,1)
-   c.translate(25,-5)
-   const metal=grad(10,'#704214','#ffdb75','#fff2bd','#b77730','#653211')
-   c.fillStyle='#31201688';c.beginPath();c.arc(1,2,9,0,Math.PI*2);c.fill()
-   c.fillStyle=metal;c.beginPath();c.arc(0,0,8.5,0,Math.PI*2);c.fill()
-   c.fillStyle='#162330';c.beginPath();c.arc(0,0,6.3,0,Math.PI*2);c.fill()
-   c.fillStyle=metal;c.fill(new Path2D('M0 -5 L3.5 0 L0 5 L-3.5 0 Z'))
+   this.sleeve(c,Math.max(100,(wy/s+95)/Math.cos(sleeve)),roll*side,side)
+   c.restore()
  }
- static glove(c,grip,spread,cup){
-   const grad=this.gradient
-   // Foreshorten the distal joints first as the fingertips curl under.
-   function finger(x,y,length,width,angle,bend){
-     c.save()
-     c.translate(x,y)
-     c.rotate(angle)
-     const end=length*(1-.47*bend),w=width/2
-     const joint=end*(.49+.16*bend),tip=end-w*.83
-     c.beginPath()
-     c.moveTo(-w*1.12,-5)
-     c.bezierCurveTo(-w*1.08,8,-w*.9,joint-7,-w,joint)
-     c.bezierCurveTo(-w*.96,joint+8,-w*.82,tip-5,-w*.8,tip)
-     c.bezierCurveTo(-w*.67,end+2,w*.66,end+2,w*.8,tip)
-     c.quadraticCurveTo(w*.84,(joint+tip)/2,w,joint)
-     c.quadraticCurveTo(w*1.1,joint*.4,w*1.12,-5)
-     c.closePath()
-     c.fillStyle=grad(c,-w,0,w,0,['#999698','#e6e4dd','#fffdf2','#f6f4eb','#d4d3d1','#8c8889'])
-     c.fill()
-     c.clip()
-     c.fillStyle=grad(c,0,joint-4,0,end+3,['#fffdf600','#746e7420','#524e57a8'])
-     c.fillRect(-w*2,joint-4,w*4,end)
-     c.strokeStyle='#88808448';c.lineWidth=.8
-     c.beginPath()
-     c.moveTo(-w,joint-1);c.quadraticCurveTo(0,joint+3,w*.72,joint)
-     c.moveTo(-w,joint+2);c.lineTo(-w*.12,joint+4)
-     c.stroke()
-     c.restore()
+ sleeve(c,len,roll,side){
+   const shade=(width,...colors)=>clothGradient(c,-side*width,0,side*width,0,colors)
+   const put=(path,color)=>{c.fillStyle=color;c.fill(new Path2D(path))}
+   const stitch=(path,color,width=1)=>{
+     c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(path))
    }
-   // Thumb, then the four fingers from little finger to index.
-   finger(-34,45,92,29,.62+.22*spread-(cup?.12:.44)*grip,.33*grip)
-   finger(34,76,73,20,-.20-.20*spread+.19*grip,Math.min(1,grip+.16))
-   finger(12,83,88,22,-.07-.11*spread+.15*grip,Math.min(1,grip+.08))
-   finger(-10,86,96,23,.04+.07*spread+.1*grip,grip)
-   finger(-33,82,89,23,.14+.17*spread-.09*grip,grip*.85)
-   const palm=new Path2D('M-32 -12 C-30 24 -47 30 -48 65 L-46 85 Q-38 101 -22 95 Q-10 106 2 97 Q13 103 24 91 Q36 92 45 81 C49 50 31 28 32 -12 Z')
-   c.fillStyle=grad(c,-46,48,46,38,['#b1afb1','#f6f3ea','#fffdf3','#faf8f2','#e5e4e0','#bcbac0'])
-   c.fill(palm)
+   // A fitted shirt cuff wraps the extended portion of the wrist.
+   const tilt=Math.sin(roll)*5
    c.save()
-   c.clip(palm)
-   c.fillStyle=grad(c,0,5,0,34,['#352e374d','#756d7510','#fffef300'])
-   c.fillRect(-50,0,100,38)
-   // Three raised seams on the back of a dress glove.
-   for(const x of [-20,0,20]){
-     for(const [offset,color] of [[0,'#a5a0a045'],[-1.4,'#ffffffac']]){
-       c.strokeStyle=color;c.lineWidth=1.45
-       c.beginPath();c.moveTo(x*.62+offset,25)
-       c.quadraticCurveTo(x*.78+offset,53,x+offset,76-Math.abs(x)*.28);c.stroke()
-     }
+   c.transform(1,tilt/58,0,1,0,0)
+   put('M-27 -11 Q0 -3 27 -11 L26 4 Q0 12 -26 4Z','#37293a2a')
+   put('M-30 -31 L30 -31 L28 0 Q0 7 -28 0Z',shade(31,'#a19996','#e9e4dc','#fffdf6','#f9f6f2','#e8e6e3','#b1adb1','#756f74'))
+   stitch('M-28 -3 Q0 4 28 -3 M-28 -21 Q0 -15 29 -21','#877f807d',.7)
+   stitch('M8 -24 Q10 -12 9 2','#aca8a6',.7)
+   c.save()
+   c.translate(16+tilt,-8)
+   const gold=shade(7,'#8c5117','#f4b949','#fff3bb','#ce9132','#85511a')
+   function stud(r,fill,y=0){
+     c.fillStyle=fill;c.beginPath();c.arc(0,y,r,0,Math.PI*2);c.fill()
+   }
+   stud(7,'#1c17165c',1.3);stud(6.7,gold);stud(5,'#0c1a27')
+   put('M0 -3.9 L2.8 0 L0 3.9 L-2.8 0Z',gold)
+   c.restore()
+   const L=Math.max(108,len)
+   const path=new Path2D('M-46 -'+L+' Q-43 -87 -36 -68 C-33 -61 -40 -58 -36 -48 L-34 -21 Q-1 -12 34 -21 L36 -44 Q39 -51 36 -57 Q41 -63 39 -72 L47 -'+L+'Z')
+   c.fillStyle=shade(44,'#080c15','#273041','#323b4b','#242b39','#1b2230','#121826','#080a10','#06070c')
+   c.fill(path)
+   c.clip(path)
+   c.fillStyle=clothGradient(c,0,-75,0,-16,['#07081300','#10111c90','#29324138','#020513ba'])
+   c.fillRect(-46,-76,92,60)
+   for(let i=-40;i<=40;i+=3){
+     stitch('M'+i+' -'+L+' Q'+i+' -89 '+(i*.78)+' -13','#a4b0c20f',.5)
+   }
+   const fold=shade(39,'#050715c2','#0d101c55','#15182400','#0b0d18a0')
+   put('M-42 -70 Q-10 -52 24 -77 Q-3 -51 -39 -56 M42 -51 Q23 -55 -31 -33 Q13 -45 39 -42',fold)
+   stitch('M-36 -25 Q0 -16 35 -25','#515c6a80',.8)
+   stitch('M28 -24 L'+(33+tilt)+' -'+L,'#060818',1.5)
+   for(let k=0;k<3;k++){
+     const x=23+k*1.5+tilt,y=-31-k*11
+     c.fillStyle='#070911'
+     c.beginPath();c.ellipse(x,y,4,4.6,.1,0,Math.PI*2);c.fill()
+     c.strokeStyle='#535c66';c.lineWidth=.85;c.stroke()
+     c.fillStyle='#5b5d66';c.fillRect(x-1.5,y-1,3,1)
    }
    c.restore()
  }
+}
+function clothGradient(c,x1,y1,x2,y2,colors){
+ const g=c.createLinearGradient(x1,y1,x2,y2)
+ colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+ return g
 }
