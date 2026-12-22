@@ -564,7 +564,6 @@ dialog.acePreview{width:min(94vw,740px,132svh);aspect-ratio:1.65;background:#081
 }
 .motionOff .hit svg,.motionOff .majorCup,.motionOff .winRays{animation:none}
 .motionOff .sidelines{display:none}
-@media(prefers-reduced-motion:reduce){.sidelines{display:none}}
 
 
 /* Course controls and spin receipt */
@@ -875,10 +874,10 @@ function landscape(index=0){
  const c=document.querySelector('body>canvas')
  const scale=Math.min(2,Math.max(1,devicePixelRatio*Math.max(innerWidth/1920,innerHeight/1080)))
  c.width=Math.round(1920*scale);c.height=Math.round(1080*scale)
- paintCourse(index,c)
+ breeze=paintCourse(index,c,true,true)
  wildlife(index)
 }
-function paintCourse(index,c,includePin=true){
+function paintCourse(index,c,includePin=true,animated=false){
  const [,sky,flora,terrain,mark]=worldTour[index],d=c.getContext('2d'),mini=c.width<800
  d.setTransform(c.width/1920,0,0,c.height/1080,0,0)
  let seed=741+index*493
@@ -898,7 +897,6 @@ function paintCourse(index,c,includePin=true){
  let y=185+95*Math.sin(i/235)+24*Math.cos(i/69)
  box(i,0,2,y,grad(0,y,'#ae60ea00','#28ffbf22','#5cffc0aa','#5cffbf00'))}
  let sx=1390+rand()*340,sy=night?153:110+rand()*177
- if(c===document.querySelector('body>canvas'))breeze={sx,sy,shore:ocean?550:579}
  glow(sx,sy,385,'#fff5afad');oval(sx,sy,night?65:83,night?65:83,night?'#f4fcff':'#fff9cf')
  glow(sx,sy,148,'#fffbc983')
  for(let i=0;i<9;i++)place(rand()*2010,106+rand()*269,.38+rand()*.85,()=>{
@@ -1048,7 +1046,7 @@ function paintCourse(index,c,includePin=true){
  if(mark==='club'){oval(0,-211,23,23,cream);line('M0 -229V-211H13',dark);for(let x of [-214,214])house(x,0,.84,'#245141')}break
  case 'lodge':house(0,0,1.33,'#794237');break
  }
- if(c!==document.querySelector('body>canvas'))movingLandmark(d,mark,0)
+ if(!animated)movingLandmark(d,mark,0)
  })
  box(0,580,1920,500,grad(580,1080,sand?'#ebbb45':'#b5de40','#60ac28','#174d20'))
  // Keep near trees outside the sweep of the moving landmarks.
@@ -1078,7 +1076,7 @@ function paintCourse(index,c,includePin=true){
  oval(1660,802,35,8,'#48722b');oval(1660,799,23,6,'#193923')
  box(1656,423,9,377,'#754333');box(1657,423,5,377,'#fffddd')
  box(1656,799,9,6,grad(799,805,'#e6daad','#474833'))
- if(c!==document.querySelector('body>canvas')){
+ if(!animated){
  shape(grad(411,518,'#ff8160','#fb2620','#940e22'),'M1663 424Q1740 386 1836 451Q1772 438 1663 515Z')
  shape('#ffffff45','M1663 424Q1740 386 1836 451Q1740 415 1663 478Z')
  oval(1660,418,8,8,'#ffd154')
@@ -1093,17 +1091,35 @@ function paintCourse(index,c,includePin=true){
  else if(index===16)box(0,862,1920,218,grad(862,1078,'#ffffff00','#e8fdffec'))
  else if(!mid.startsWith('#8')&&parseInt(mid.slice(1,3),16)>210)box(0,300,1920,780,grad(300,1080,'#ff721100','#ff72113b'))
  glow(sx,sy,590,night?'#8fbaff30':'#fff6be4a')
+ return {sx,sy,shore:ocean?550:579}
 }
-let wildlifeFrame
 const courseMotion=matchMedia('(prefers-reduced-motion: reduce)')
-courseMotion.addEventListener('change',()=>wildlife(state.course))
-function wildlife(index){
- cancelAnimationFrame(wildlifeFrame)
- const layer=document.getElementById('wildlife'),d=layer.getContext('2d'),night=[3,9,20].includes(index)
- const w=Math.min(1920,Math.max(960,innerWidth)),h=Math.round(w*9/16)
+let systemReduced=courseMotion.matches
+const reduced=()=>!!state.still||(systemReduced&&!state.motionOverride)
+function refreshMotion(){
+ wildlife(state.course)
+ const duel=document.querySelector('#match[open] .courseScene canvas.liveCourse')
+ if(duel)wildlife(duel.courseIndex,duel,duel.lighting)
+}
+function syncMotionPreference(){
+ if(systemReduced===courseMotion.matches)return
+ systemReduced=courseMotion.matches
+ state.motionOverride=false
+ refreshMotion();render()
+}
+courseMotion.addEventListener('change',syncMotionPreference)
+// Some browsers change the media query without dispatching a change event.
+setInterval(()=>{if(!document.hidden)syncMotionPreference()},500)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMotion()})
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshMotion()})
+function wildlife(index,layer=document.getElementById('wildlife'),lighting=breeze){
+ cancelAnimationFrame(layer.animationFrame)
+ const main=layer.id==='wildlife'
+ const d=layer.getContext('2d'),night=[3,9,20].includes(index)
+ const w=main?Math.min(1920,Math.max(960,innerWidth)):768,h=Math.round(w*9/16)
  layer.width=w;layer.height=h;d.scale(w/1920,h/1080)
  const {sin,cos}=Math
- const {sx,sy}=breeze
+ const {sx,sy,shore}=lighting
  const flora=worldTour[index][2],snow=index===16
  const bloom=flora==='cherry'?'#ffbada':flora==='lilac'?'#c7a0ff':index%2?'#ffcf45':'#fffada'
  const mist=document.createElement('canvas')
@@ -1159,8 +1175,8 @@ function wildlife(index){
  }
  }
  if(night||snow)return
- for(let i=0;i<23;i++){
- const x=(i*387+t*(28+i%4*11))%2020-50,y=(i*183+t*37+32*sin(t+i))%1190-55
+ for(let i=0;i<36;i++){
+ const x=(i*387+t*(42+i%4*14)+24*sin(t+i))%2020-50,y=(i*183+t*51+32*sin(t+i))%1190-55
  d.globalAlpha=.58+.26*sin(t+i)
  oval(x,y,4+i%6,1+3*Math.abs(sin(t*2+i)),flora==='cherry'?bloom:flora==='maple'?'#ff8737':i%2?'#c4d84f':'#fff8be',t+i)
  }
@@ -1174,7 +1190,7 @@ function wildlife(index){
  const wind=.68*sin(t*2.5)+.32*sin(t*4.1)
  skyAndPin(t,wind)
  const mark=worldTour[index][4]
- d.save();d.translate(294,breeze.shore)
+ d.save();d.translate(294,shore)
  movingLandmark(d,mark,t);d.restore()
  for(let j=0;j<7;j++){
  const phase=(t*.56+j*.37)%1
@@ -1184,12 +1200,15 @@ function wildlife(index){
  for(let j=0;j<45;j++){
  let x=(j*153+12*t)%545,y=635+j*43%118
  oval(x,y,7+6*sin(t*2+j),1.4,'#fffadb99')}
+ // On portrait screens only a narrow slice of the sky survives the cover crop.
+ const visible=main?Math.min(1920,1080*innerWidth/innerHeight):1920
+ const left=960-visible/2
  for(let j=0;j<5;j++){
- let x=(t*61+2660+index*91)%2380-j*47,y=135+sin(t*.7+j)*15+j%3*21,b=sin(5*t+j)*12
+ let x=left+(t*92+visible*.34+index*91)%(visible+280)-j*47,y=129+sin(t*.9+j)*16+j%3*21,b=sin(5*t+j)*12
  for(let s of [-1,1]){line(x,y,x+s*10,y-b-4,'#163546',3);line(x+s*10,y-b-4,x+s*23,y-b*1.5,'#163546')}}
  // A mallard and two ducklings. Wakes fan out behind each swimmer.
  for(let j=0;j<3;j++){
- const phase=t*.21+index*.71-j*.45,x=261+168*sin(phase),y=697+19*cos(phase)+3*sin(t*3+j)+j*7
+ const phase=t*.34+index*.71-j*.45,x=261+168*sin(phase),y=697+19*cos(phase)+3*sin(t*3+j)+j*7
  d.save();d.translate(x,y);d.scale((cos(phase)>0?1:-1)*(j?.57:1),j?.57:1)
  for(let s of [-1,1])line(-4,1,-65,9*s+1,'#ffffff91',2)
  oval(0,3,34,6,'#06344869');oval(-2,-8,33,13,j?'#fcab22':'#ddd1ba')
@@ -1203,20 +1222,30 @@ function wildlife(index){
  let x=(j*271+sin(t+j)*26+1920)%1920,y=night?674+sin(j*2)*302+cos(t+j)*21:(j*141+53*t)%1080
  d.globalAlpha=.56+.39*sin(t*2+j);oval(x,y,night?6:5,night?6:2.7,night?'#fff95450':index===16?'#ffffff':'#ffe1eb',j+t);if(night)oval(x,y,2,2,'#ffff9c')}
  d.globalAlpha=1
+ foreground(t,wind)
  for(let j=0;j<3;j++){
- let x=1670+sin(t*.63+j*1.62)*179,y=904+cos(t*1.6+j)*53
+ let x=visible<1300?960+sin(t*.83+j*1.62)*visible*.41:1670+sin(t*.83+j*1.62)*179
+ const y=visible<1300?1020+cos(t*1.6+j)*31:904+cos(t*1.6+j)*53
  for(let s of [-1,1]){let b=7+5*sin(16*t+j);oval(x+s*b,y,b,8,'#222235',s*.6);oval(x+s*b,y-1,b*.72,5,['#ffae22','#fff4ac','#5cfaff'][j],s*.6)}
  }
- foreground(t,wind)
+ if(main){
+ for(const view of document.querySelectorAll('dialog[open] canvas.courseCopy'))copyCourse(view)
  }
- const moving=!state.still&&!courseMotion.matches
- let last=0
+ }
+ let last=performance.now()
  function animate(now){
- if(!document.hidden&&now-last>39){frame(now/1000);last=now}
- if(moving)wildlifeFrame=requestAnimationFrame(animate)
+ if(!layer.isConnected||document.hidden||reduced()||(!main&&!layer.closest('dialog[open]')))return
+ if(now-last>=32){frame(now/1000);last=now}
+ layer.animationFrame=requestAnimationFrame(animate)
  }
- frame(0)
- if(moving)wildlifeFrame=requestAnimationFrame(animate)
+ frame(reduced()?0:last/1000)
+ if(!reduced()&&!document.hidden)layer.animationFrame=requestAnimationFrame(animate)
+}
+function copyCourse(view){
+ const out=view.getContext('2d'),banner=view.closest('.clubHead')
+ for(const canvas of document.querySelectorAll('body>canvas')){
+ out.drawImage(canvas,0,banner?canvas.height*.237:0,canvas.width,banner?canvas.height/2:canvas.height,0,0,view.width,view.height)
+ }
 }
 </script><script>const names=['Ball','Cap','Cold one','Driver','Tour bag','Green jacket','Cart','Wild','Bonus']
 const gradients={r:['ff8263','ff3024','ba102a'],g:['80ed94','18b169','006445'],b:['65dfff','167deb','163684'],y:['fff591','ffc519','e68003'],w:['ffffff','f8feff','9eb9d1'],k:['6687a2','23465e','091d31']}
@@ -1572,7 +1601,8 @@ function miss(water){
 function courseView(host){
  const scene=document.createElement('canvas')
  scene.width=960;scene.height=540
- for(const layer of document.querySelectorAll('body>canvas'))scene.getContext('2d').drawImage(layer,0,0,960,540)
+ scene.className='courseCopy'
+ copyCourse(scene)
  host.replaceChildren(scene)
 }
 const hazards=[
@@ -1685,7 +1715,7 @@ async function aceDrop(shot=nextAce(),frontNine=false){
  canvas.width=Math.round(innerWidth*ratio);canvas.height=Math.round(innerHeight*ratio)
  }
  resize()
- const still=state.still
+ const still=reduced()
  AceScene.render(d,land,flight,still?flight.duration:0)
  if(still){
  await sleep(160);cup()
@@ -1977,8 +2007,8 @@ async function clubhouse(){
  dlg.classList.add('leaderboard')
  const banner=dlg.querySelector('canvas')
  banner.width=840;banner.height=185
- for(const courseCanvas of document.querySelectorAll('body>canvas'))
- banner.getContext('2d').drawImage(courseCanvas,0,courseCanvas.height*.237,courseCanvas.width,courseCanvas.height/2,0,0,840,185)
+ banner.className='courseCopy'
+ copyCourse(banner)
  let skip=state.still||reduced(),resolveWait,leading=false
  const fast=()=>{skip=true;resolveWait?.()}
  $('fastCheck').onclick=fast
@@ -2488,11 +2518,17 @@ $('sound').onclick=()=>{
  }else{unlock();tune([523,784])}
  save();render()
 }
-$('motion').onclick=()=>{state.still=!state.still;wildlife(state.course);save();render()}
+$('motion').onclick=()=>{
+ const enable=reduced()
+ state.still=!enable
+ state.motionOverride=enable&&systemReduced
+ refreshMotion();save();render()
+}
 function render(){
- document.body.classList.toggle('motionOff',!!state.still)
- $('motion').textContent='Game motion '+(state.still?'off':'on')
- $('motion').setAttribute('aria-pressed',!state.still)
+ document.body.classList.toggle('motionOff',reduced())
+ $('motion').textContent='Game motion '+(reduced()?'off':'on')
+ $('motion').setAttribute('aria-pressed',!reduced())
+ $('motion').title=reduced()?'Enable course and game animation':'Pause course and game animation'
  const {index,cash,muted,win}=state
  $('sound').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path d="${muted?'M16 9L22 15M22 9L16 15':'M16 9Q19 12 16 15M19 5Q25 12 19 19'}"/></svg>`
  $('sound').setAttribute('aria-pressed',!muted)
@@ -2550,7 +2586,6 @@ function evaluate(cols){
 }
 const sleep=t=>new Promise(resolve=>setTimeout(resolve,t))
 const jokes=['I usually hit that club 300.','That’s a gimme, right?','The wind got it. Indoors.','Have you tried keeping your head down?','It opens up over there.','I think I saw it bounce.','I’m buying a new driver.','That was a practice swing.','I paid for the whole course.','Put me down for a five.','Is that my ball or a mushroom?','I was reading the green. Upside down.','Definitely the wrong glove.','My rangefinder says 12 feet.','Good thing I brought two dozen.']
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 let reelRun=null
 const spinMarkup=$('spin').innerHTML
 function skipReels(){
@@ -3561,7 +3596,11 @@ function drawRoom(){
  <button id="takeTurn" class="goldBtn"></button>
  <div id="roster"></div>`)
  const target=dialog.querySelector('.courseScene')
- paintCourse(s.course,target.firstChild)
+ const live=document.createElement('canvas')
+ live.className='liveCourse';live.courseIndex=s.course
+ live.lighting=paintCourse(s.course,target.firstChild,true,true)
+ target.firstChild.after(live)
+ wildlife(s.course,live,live.lighting)
  target.lastChild.textContent=courses[s.course]+' • Hole '+hole()+' / '+s.holes
  $('matchTurn').textContent=mine?'Your turn':p.name+'’s turn'
  const button=$('takeTurn')
