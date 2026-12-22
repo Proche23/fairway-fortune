@@ -6,44 +6,29 @@ for(const [n,pay] of Object.entries(places)){
  $('#places').insertAdjacentHTML('beforeend','<button data-id="'+n+'">'+n+'<small>'+pay.join(':')+'</small></button>')
 }
 const buttons=[...document.querySelectorAll('#layout button')]
-const angles=[[0,0],[0,90],[90,0],[-90,0],[0,-90],[0,180]]
-const dots=['5','19','159','1379','13579','134679']
-const cubes=[0,1].map(()=>{
- const die=document.createElement('div')
- die.className='die'
- die.innerHTML='<div><div class="cube"></div></div>'
- $('#dice').append(die)
- const cube=die.querySelector('.cube')
- angles.forEach(([x,y],i)=>{
-  const face=document.createElement('div')
-  face.style.transform='rotateX('+x+'deg) rotateY('+y+'deg) translateZ(calc(var(--die)*.5))'
-  face.innerHTML=[...dots[i]].map(p=>'<i style="grid-area:'+Math.ceil(p/3)+'/'+((p-1)%3+1)+'"></i>').join('')
-  cube.append(face)
- })
- return cube
-})
+const cubes=[0,1].map(i=>new CasinoDie($('#dice'),i))
 const dealerHands=new DealerHands($('#pit'))
-const rotation=(a,b)=>'rotateX('+a+'deg) rotateY('+b+'deg)'
-const rollTime=1920
+const release=560,stagger=20,flightTimes=[556,602]
+const bounces=[.48,.78,.94]
+const rollTime=release+stagger+flightTimes[1]+28
 function showDice(pair){
  dealerHands.finish?.()
  cubes.forEach((cube,i)=>{
-  const [x,y]=angles[pair[i]-1]
-  const die=cube.closest('.die')
+  const die=cube.element
   die.style.transform=''
   die.style.removeProperty('--shadow')
   die.style.removeProperty('--softness')
-  cube.style.transform=rotation(-x,-y)
-  Array.from(cube.children).forEach((f,j)=>f.classList.toggle('top',j===pair[i]-1))
+  cube.value=pair[i]
+  cube.draw(...CasinoDie.angles[cube.value-1])
  })
 }
 function throwDice(pair){
  dealerHands.start()
- const ease=DealerHands.ease
+ const {ease,sweep}=DealerHands
  const dice=cubes.map((cube,i)=>{
-  const die=cube.closest('.die')
-  const current=Array.from(cube.children).findIndex(f=>f.classList.contains('top'))
-  return {die,cube,origin:dealerHands.center(die),from:angles[current],to:angles[pair[i]-1]}
+  const die=cube.element
+  const from=CasinoDie.angles[cube.value-1],to=CasinoDie.angles[pair[i]-1]
+  return {die,cube,origin:dealerHands.center(die),from,to}
  })
  // The dice stay in the fingers until release. Project three successively
  // smaller ballistic arcs onto the felt and settle each cube on its own face.
@@ -51,48 +36,48 @@ function throwDice(pair){
   const ms=t*rollTime
   dice.forEach(({die,cube,origin,from,to},i)=>{
    const side=i?1:-1,w=origin.width
-   const time=ms-i*32
-   const withdraw=ease(time,1072,1380)
-   const reach=ease(time,0,294)-withdraw
-   const grip=ease(time,242,446)-ease(time,977,1100)
-   const lift=ease(time,460,702)
-   const shake=Math.sin((time-605)*.039)*ease(time,590,722)*(1-ease(time,848,941))
-   const toss=ease(time,870,1018)
-   const release=1018+i*32
-   const flight=Math.max(0,Math.min(1,(ms-release)/(i?846:773)))
-   const carry=1-ease(flight,0,.62)
+   const time=ms-i*stagger
+   const reach=sweep(time,0,169)-sweep(time,581,776)
+   const grip=ease(time,123,230)-ease(time,535,617)
+   const lift=sweep(time,230,390)
+   const shake=Math.sin((time-326)*.056)*ease(time,302,382)*(1-ease(time,430,502))
+   const toss=sweep(time,452,release)
+   const flight=Math.max(0,Math.min(1,(time-release)/flightTimes[i]))
+   const carry=1-ease(flight,0,bounces[0])
    const arc=(a,b)=>Math.max(0,4*(flight-a)*(b-flight)/((b-a)**2))
-   const height=arc(0,.48)*.79+arc(.48,.78)*.29+arc(.78,.94)*.09
+   const [first,second,third]=bounces
+   const height=arc(0,first)*.78+arc(first,second)*.28+arc(second,third)*.08
    const room=Math.min(1,origin.y/(w*2.6))
    const holdX=w*side*(.015*lift+.037*shake)
-   const holdY=w*(-.27*lift+.105*shake+.52*toss)*room
-   const dx=holdX*carry+w*side*.21*Math.sin(flight*Math.PI)
-   const dy=holdY*carry+w*(.17*Math.sin(flight*Math.PI)-height*.45)
-   const scale=1+.085*lift*carry+height*.10
-   const rotationZ=side*(7*shake+12*lift*carry-8*toss*carry)
-   const airborne=lift*carry+height
-   die.style.setProperty('--shadow',w*airborne*.32+'px')
-   die.style.setProperty('--softness',w*(.07+airborne*.09)+'px')
-   die.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+') rotate('+rotationZ+'deg)'
-   if(flight>0){
-    const spin=1-(1-flight)**2
-    const rock=flight>.76?Math.sin((flight-.76)*Math.PI/.12)*40*(1-flight):0
-    cube.style.transform=rotation(-from[0]+(720+from[0]-to[0])*spin+rock,-from[1]+(side*360+from[1]-to[1])*spin)
-    for(const f of cube.children)f.classList.remove('top')
-   }
+   const holdY=w*(-.27*lift+.099*shake+.43*toss)*room
+   const drift=Math.sin(flight*Math.PI)*(1-flight)
+   const dx=holdX*carry+w*side*.32*drift
+   const dy=holdY*carry+w*(.22*drift-height*.49)
+   const airborne=(lift-.46*toss)*carry+height
+   const scale=1+.085*airborne
+   const yaw=side*(7*shake+(12*lift-8*toss)*carry+24*drift)
+   die.style.setProperty('--shadow',w*airborne*.38+'px')
+   die.style.setProperty('--softness',w*(.067+airborne*.095)+'px')
+   die.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')'
+   // Ramp up for the first 80 ms, then shed angular speed down to zero.
+   // Integrating the ramp keeps both angle and speed continuous.
+   const ramp=80/flightTimes[i]
+   const travel=flight<ramp?flight*flight/(2*ramp):flight-ramp/2
+   const spin=1-(1-travel/(1-ramp/2))**2
+   const rock=flight>second?Math.sin((flight-second)*Math.PI/.11)*46*(1-flight):0
+   cube.draw(from[0]+(720+to[0]-from[0])*spin+rock,from[1]+(side*360+to[1]-from[1])*spin,yaw)
    if(reach>0){
     // Follow through towards the felt after letting go. The fingers no
     // longer track the dice as they bounce away from the point of release.
-    const follow=ease(time,1018,1160)
+    const follow=ease(time,release,646)
     const x=origin.x+holdX+side*w*(.27*(1-reach)+.09*follow)
     const y=(origin.y+holdY+.16*w*room*follow)*reach-w*.92*(1-reach)
-    const theta=(rotationZ+(i?-16:15))*Math.PI/180
-    const handAngle=(side*(7*shake+12*lift-8*toss)+(i?-16:15))*Math.PI/180
+    const handAngle=(side*(7*shake+12*lift-8*toss)+cube.tilt[2])*Math.PI/180
     dealerHands.hand({
      x,y,mode:'die',side,angle:handAngle+.05*side-.16*side*follow,
      roll:-.16+.23*lift-.19*toss,pitch:-.24-.17*lift+.23*toss+.06*shake,
-     shoulder:origin.x+side*w*.9,size:w*(1+.085*lift)*1.34,grip,spread:.4*(1-grip),
-     object:flight===0?{dx:origin.x+dx-x,dy:origin.y+dy-y,width:w*scale,rotation:theta}:null
+     shoulder:origin.x+side*w*.9,size:w*(1+.085*(lift-.46*toss))*1.34,grip,spread:.4*(1-grip),
+     object:flight===0?{dx:origin.x+dx-x,dy:origin.y+dy-y,width:w*scale,basis:cube.basis}:null
     })
    }
   })
@@ -107,7 +92,8 @@ function rattle(reduced){
  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.06),ctx.sampleRate)
  const samples=buffer.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
- const impacts=reduced?[0,20,40,56,94,111,150,173,195,222]:[405,446,702,821,1389,1456,1621,1710,1745,1845]
+ const impacts=reduced?[0,20,40,56,94,111,150,173,195,222]:
+  [214,234,355,455,...bounces.flatMap(b=>flightTimes.map((d,i)=>release+i*stagger+b*d))]
  impacts.forEach((ms,i)=>{
   const t=ctx.currentTime+ms/1000
   const amp=i<4?.18:i<6?.42:i<8?.23:.11

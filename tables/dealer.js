@@ -54,6 +54,12 @@ class DealerHands {
    const u=Math.max(0,Math.min(1,(t-a)/(b-a)))
    return u*u*(3-2*u)
  }
+ // Minimum-jerk motion. Start and finish at rest, with the speed
+ // concentrated in the middle of the stroke.
+ static sweep(t,a=0,b=1){
+   const u=Math.max(0,Math.min(1,(t-a)/(b-a)))
+   return u*u*u*(10+u*(-15+6*u))
+ }
  hand({x,y,size,angle=0,side=1,mode='card',grip=0,spread=0,roll=0,pitch=0,shoulder=this.width*.5+side*size,object=null}){
    const c=this.ctx,s=size/80
    // Use the smaller depth buffer on compact tables. Reuse the same

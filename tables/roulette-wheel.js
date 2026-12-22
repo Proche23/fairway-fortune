@@ -83,10 +83,11 @@ const RouletteWheel=(()=>{
    view.insertBefore(canvas,skip);view.showModal()
    const reduced=!Table.animate
    const hands=new DealerHands(view)
-   const ease=DealerHands.ease
+   const {ease,sweep}=DealerHands
    if(!reduced)hands.start()
    const center=reduced?null:hands.center(canvas)
-   const release=reduced?0:1110,duration=reduced?1900:4555
+   const release=reduced?0:700,duration=reduced?1900:3230
+   const withdraw=release+208
    // The right glove turns one of the four brass handles. Match its angular
    // velocity at release to the free-spinning wheel, ending at the chosen pocket.
    const target=-order.indexOf(n)*arc
@@ -94,15 +95,19 @@ const RouletteWheel=(()=>{
    const turn=(reduced?(offset<.6?1:0):2)*tau+offset
    const end=angle+turn
    const knob=angle+Math.round((-.96-angle)/(pi/2))*pi/2
-   const pushStart=reduced?0:550,pushTime=reduced?0:395
+   const pushStart=reduced?0:330,pushTime=reduced?0:250
    const coast=release+duration-pushStart-pushTime
    const impulse=turn*(pushTime*.5)/(coast/1.65+pushTime*.5)
-   const travel=(reduced?1:6)*tau,exit=reduced?0:.84
+   const travel=(reduced?1:4)*tau,exit=reduced?0:.84
+   // Match the speed of the fingers at the rail to the ball's initial
+   // angular speed, then ease the wrist out of the throw.
+   const speed=(travel+exit)*1.8/(duration*.83)
+   const windup=1.43,flickTime=116,flickPower=speed*flickTime/(windup-exit)
    const start=performance.now()
    let frameId,last=-1,rolling,launched=false
    function gesture(ms,rotor){
      const unit=center.width/1080
-     const lift=ease(ms,374,596)-ease(ms,897,release)
+     const lift=ease(ms,224,362)-ease(ms,release-flickTime,release)
      hands.clear()
      function reach(side,a,r,amount,grip,tilt,roll){
        if(amount<=0)return
@@ -114,24 +119,26 @@ const RouletteWheel=(()=>{
        hands.hand({
         x,y,mode:knobHand?'knob':'ball',roll,pitch:-.06-.13*(1-grip),
         side,angle:tilt,shoulder,size,grip,spread:.38*(1-grip),
-        object:ms<(knobHand?955:release)?{dx:tx-x,dy:ty-y,width:unit*(knobHand?56:44*(1+lift*.105))}:null
+        object:ms<(knobHand?pushStart+pushTime:release)?{dx:tx-x,dy:ty-y,width:unit*(knobHand?56:44*(1+lift*.105))}:null
        })
      }
      const swing=knob+rotor-angle
-     const follow=ease(ms,823,1100)
-     reach(-1,Math.min(knob+impulse+.32,swing),165,
-       ease(ms,95,410)-ease(ms,955,1290),
-       ease(ms,308,507)-ease(ms,920,1055),-.29-.38*Math.sin(swing+1.25)-.1*follow,
-       -.26+.47*ease(ms,508,960))
+     const follow=ease(ms,513,704)
+     const handTurn=Math.min(knob+impulse+.32,swing)
+     reach(-1,handTurn,165,
+       sweep(ms,50,250)-sweep(ms,588,798),
+       ease(ms,187,310)-ease(ms,560,653),-.29-.38*Math.sin(handTurn+1.25)-.1*follow,
+       -.26+.47*ease(ms,310,587))
      // Retrieve the ball from the previous pocket and sweep it along the rail.
-     const sweep=ease(ms,404,874)
-     const flick=Math.min(1,Math.max(0,(ms-890)/220))
-     const a=ballAngle+(1.35-ballAngle)*sweep-(1.35-exit)*flick*flick
-     const r=ballRadius+(480-ballRadius)*ease(ms,404,795)
-     reach(1,a-.24*ease(ms,1110,1230),r,
-       ease(ms,0,280)-ease(ms,1110,1430),
-       ease(ms,185,374)-ease(ms,1075,1185),.48-.73*sweep+.72*flick,
-       -.18+.4*sweep-.46*flick)
+     const carry=sweep(ms,242,release-flickTime)
+     const flick=Math.max(0,Math.min(1,1+(ms-release)/flickTime))
+     const a=ballAngle+(windup-ballAngle)*carry-(windup-exit)*flick**flickPower
+     const r=ballRadius+(480-ballRadius)*sweep(ms,242,508)
+     const followThrough=(speed*75/3)*(1-Math.min(1,Math.max(0,1-(ms-release)/75))**3)
+     reach(1,a-followThrough,r,
+       sweep(ms,0,169)-sweep(ms,release,withdraw),
+       ease(ms,104,222)-ease(ms,682,754),.48-.73*carry+.72*ease(flick),
+       -.18+.4*carry-.46*ease(flick))
      return {a,r,lift}
    }
    return new Promise(resolve=>{
@@ -152,7 +159,7 @@ const RouletteWheel=(()=>{
        const dt=Math.max(0,ms-pushStart)
        const rotor=dt<pushTime?angle+impulse*(dt/pushTime)**2:
          end-(turn-impulse)*Math.max(0,1-(dt-pushTime)/coast)**1.65
-       const pose=!reduced&&ms<1430?gesture(ms,rotor):null
+       const pose=!reduced&&ms<withdraw?gesture(ms,rotor):null
        if(ms<release){
          paint(rotor,pose.a,pose.r,pose.lift)
          frameId=requestAnimationFrame(frame)
@@ -161,7 +168,7 @@ const RouletteWheel=(()=>{
        if(!launched){
          launched=true
          call.textContent='Ball in play'
-         rolling=launch()
+         rolling=launch(duration/1000)
        }
        if(!pose&&hands.layer.isConnected)hands.hide()
        const drop=Math.max(0,Math.min(1,(p-.60)/.23))

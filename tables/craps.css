@@ -10,15 +10,9 @@
 #puck b.on{color:#081729;background:linear-gradient(#fff,#e3d4b6);border-color:#132231}
 #dice{display:flex;align-items:center;justify-content:center;gap:calc(var(--die)*.9);height:calc(var(--die)*2.1);position:relative;padding-top:calc(var(--die)*.34);width:100%;pointer-events:none;z-index:3}
 .die{width:var(--die);height:var(--die);position:relative}
-.die:after{content:"";position:absolute;inset:20% 0 -26%;background:#001523ac;filter:blur(var(--softness,8px));transform:translateY(var(--shadow,0px)) rotate(14deg);border-radius:20%;z-index:-1}
-.die:last-child:after{transform:translateY(var(--shadow,0px)) rotate(-17deg)}
-.die>div,.cube{width:100%;height:100%;transform-style:preserve-3d}
-.die>div{transform:rotateZ(15deg) rotateX(-19deg) rotateY(19deg)}
-.die:last-child>div{transform:rotateZ(-16deg) rotateX(-16deg) rotateY(-20deg)}
-.cube>div{position:absolute;inset:0;border-radius:12%;background:linear-gradient(140deg,#ff7975,#e8172d 39%,#aa001c);box-shadow:inset 0 0 3px 1px #ffb99c,inset 0 -4px 6px #930010,inset 0 5px 6px #fff4;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9%;backface-visibility:hidden}
-.cube>div:before{content:"";position:absolute;inset:0;border-radius:inherit;background:#3b000ed1;opacity:.45}
-.cube .top:before{opacity:0}
-.cube i{border-radius:50%;margin:11%;background:radial-gradient(at 55% 65%,white 20%,#fff9e3 60%,#c8a598);box-shadow:0 1px 1px #ff6767,0 -1px 2px #560000;position:relative}
+.die:before{content:"";position:absolute;inset:8% -5% -20%;background:#001220bd;filter:blur(var(--softness,calc(var(--die)*.067)));transform:translateY(var(--shadow,0px)) rotate(14deg);border-radius:6%}
+.die:last-child:before{transform:translateY(var(--shadow,0px)) rotate(-16deg)}
+.die canvas{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}
 #call{font:clamp(27px,3vw,38px)/1 DiceBold;color:var(--gold);text-shadow:0 3px 2px #021327aa}
 #outcome{font:600 15px/1.4 system-ui;min-height:2.8em;margin-top:7px;text-wrap:balance}
 #trail{display:flex;gap:5px;align-items:center;font:17px DiceBold;color:#cae8ff}

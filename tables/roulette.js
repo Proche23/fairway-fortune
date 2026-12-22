@@ -120,15 +120,15 @@
      osc.connect(g).connect(Table.output);osc.start();osc.stop(t+.035)
    }
  }
- function roll(){
+ function roll(seconds){
    const c=Table.audio()
    if(!c||!Table.animate)return
-   const b=c.createBuffer(1,c.sampleRate*5,c.sampleRate),a=b.getChannelData(0)
+   const b=c.createBuffer(1,Math.ceil(c.sampleRate*seconds),c.sampleRate),a=b.getChannelData(0)
    for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*(.7+.3*Math.cos(i*.017))
    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain(),t=c.currentTime
    src.buffer=b;filter.type='bandpass';filter.Q.value=3
-   filter.frequency.setValueAtTime(1800,t);filter.frequency.exponentialRampToValueAtTime(250,t+4.5)
-   gain.gain.setValueAtTime(.01,t);gain.gain.linearRampToValueAtTime(.16,t+.14);gain.gain.exponentialRampToValueAtTime(.005,t+4.55)
+   filter.frequency.setValueAtTime(1800,t);filter.frequency.exponentialRampToValueAtTime(250,t+seconds)
+   gain.gain.setValueAtTime(.01,t);gain.gain.linearRampToValueAtTime(.16,t+.11);gain.gain.exponentialRampToValueAtTime(.005,t+seconds)
    src.connect(filter).connect(gain).connect(Table.output);src.start();return src
  }
  $('spin').onclick=async()=>{

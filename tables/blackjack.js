@@ -2,7 +2,7 @@
  const $ = id => document.getElementById(id)
  const money = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2})
  const dealerHands=new DealerHands($('felt'))
- const ease=DealerHands.ease
+ const {ease,sweep}=DealerHands
  let fast=false,resume
  const chips=[]
  const pause=ms=>new Promise(resolve=>{
@@ -18,10 +18,11 @@
  let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true
 
  // Paper sliding against the felt, followed by the tap of a card corner.
- function cardSound(flip=false){
+ function cardSound(flip=false,landing){
   const ctx=Table.audio()
   if(!ctx) return
   const t=ctx.currentTime, length=flip?.18:.115
+  const tap=t+(landing??length)
   const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*length),ctx.sampleRate)
   const channel=buffer.getChannelData(0)
   for(let i=0;i<channel.length;i++) channel[i]=Math.random()*2-1
@@ -37,12 +38,12 @@
   source.start(t)
   const osc=ctx.createOscillator(),env=ctx.createGain()
   osc.type='triangle'
-  osc.frequency.setValueAtTime(flip?550:365,t+length)
-  osc.frequency.exponentialRampToValueAtTime(98,t+length+.052)
-  env.gain.setValueAtTime(.17,t+length)
-  env.gain.exponentialRampToValueAtTime(.001,t+length+.06)
+  osc.frequency.setValueAtTime(flip?550:365,tap)
+  osc.frequency.exponentialRampToValueAtTime(98,tap+.052)
+  env.gain.setValueAtTime(.17,tap)
+  env.gain.exponentialRampToValueAtTime(.001,tap+.06)
   osc.connect(env).connect(Table.output)
-  osc.start(t+length);osc.stop(t+length+.07)
+  osc.start(tap);osc.stop(tap+.07)
  }
 
  function shuffle(){
@@ -107,14 +108,19 @@
  function lock(){phase='busy';buttons()}
  // On the opening deal the hand returns to the shoe between cards.
  async function draw(cards,atShoe=false,another=false){
+  const row=()=>cards===dealer?$('house'):$('players').children[hands.findIndex(h=>h.cards===cards)]
+  const previousPositions=!fast&&Table.animate&&cards.length?
+   Array.from(row().querySelectorAll('.bjcard'),el=>el.getBoundingClientRect().left):[]
   cards.push(deck.pop())
   render()
   if(fast||!Table.animate){
    if(!fast)cardSound()
    return pause(35)
   }
-  const target=cards===dealer?$('house'):$('players').children[hands.findIndex(h=>h.cards===cards)]
+  const target=row()
   const card=target.querySelector('.bjcard:last-child')
+  const neighbors=Array.from(target.querySelectorAll('.bjcard')).slice(0,-1)
+   .map((el,i)=>({el,dx:previousPositions[i]-el.getBoundingClientRect().left}))
   const faceUp=!card.classList.contains('back')
   const caption=target.querySelector('strong')
   const nextCount=caption.textContent
@@ -127,6 +133,9 @@
   const cover=$('shoe').firstElementChild.cloneNode(true)
   cover.style.cssText='position:absolute;inset:0;width:100%;height:100%'
   if(faceUp)card.append(cover)
+  const sheen=document.createElement('i')
+  sheen.className='card-sheen'
+  card.append(sheen)
   card.style.zIndex=2
   dealerHands.start()
   const source=dealerHands.center($('shoe')),end=dealerHands.center(card)
@@ -140,25 +149,32 @@
   const homeX=source.x-(.22*shoeMatrix.a+.44*shoeMatrix.c)*shoeWidth
   const homeY=another?source.y-(.22*shoeMatrix.b+.44*shoeMatrix.d)*shoeWidth:-size*.83
   let sounded=false
-  await dealerHands.play(atShoe?665:805,t=>{
-   const reach=atShoe?1:ease(t,0,.21),pull=atShoe?.12:.26
-   const move=ease(t,pull,.89),returning=ease(t,.69,1)
-   const grip=ease(t,pull-.145,pull)*(1-ease(t,.64,.773))
+  // The flick and return overlap. Turn early so the rank remains visible
+  // while the card glides to a stop and the other cards make room.
+  const approach=atShoe?0:80,duration=approach+390
+  await dealerHands.play(duration,t=>{
+   const ms=duration*t-approach
+   const reach=atShoe?1:sweep(ms,-approach,0)
+   const move=sweep(ms,34,288),returning=sweep(ms,187,390)
+   const grip=ease(ms,0,34)*(1-ease(ms,158,222))
+   for(const {el,dx} of neighbors)el.style.transform='translateX('+dx*(1-sweep(ms,66,252))+'px)'
    const arc=Math.sin(move*Math.PI)
    const x=(source.x-end.x)*(1-move)+size*arc*.27
    const y=(source.y-end.y)*(1-move)+size*arc*(cards===dealer?.72:-.10)
-   const flip=faceUp?ease(move,.06,.66):1
+   const flip=faceUp?ease(ms,44,180):1
    const factor=scale+(1-scale)*move+.095*arc
    const rotation=shoeAngle*(1-move)-arc*13,rad=rotation*Math.PI/180
    const turn=(flip<.5?-flip:1-flip)*Math.PI
    const width=end.width*factor
    const lift=Math.sin(Math.PI*flip)*.64+arc*.36
-   if(!sounded&&t>=pull){sounded=true;cardSound()}
+   if(!sounded&&ms>=34){sounded=true;cardSound(false,Math.max(0,264-ms)/1000)}
    if(flip>=.5&&card.hasAttribute('aria-hidden')){
     caption.textContent=nextCount
     card.removeAttribute('aria-hidden')
    }
    cover.style.display=flip>=.5?'none':'grid'
+   sheen.style.opacity=lift*.69
+   sheen.style.backgroundPosition=(100-100*move)+'% 0'
    card.style.transform=`translate(${x}px,${y}px) rotate(${rotation}deg) rotateY(${turn}rad) scale(${factor})`
    card.style.boxShadow=`0 ${4+16*lift}px ${6+18*lift}px #17051680,0 1px 1px #30202199`
    // Grip a fixed point near the leading corner. Project it through the
@@ -178,6 +194,8 @@
     object:{dx:cx-handX,dy:cy-handY,width:width*Math.cos(turn),height:width*1.4,rotation:rad}
    })
   })
+  for(const {el} of neighbors)el.style.transform=''
+  sheen.remove()
   cover.remove()
   caption.textContent=nextCount
   card.removeAttribute('aria-hidden')
@@ -193,11 +211,11 @@
   let card=$('house').querySelector('.bjcard:last-child')
   const {x,y,width}=dealerHands.center(card)
   const size=Math.min(width*1.1,dealerHands.width*.213)
-  await dealerHands.play(775,t=>{
-   const reach=ease(t,0,.27)-ease(t,.75,1)
-   const turn=ease(t,.315,.718)
+  await dealerHands.play(475,t=>{
+   const reach=sweep(t,0,.26)-sweep(t,.69,1)
+   const turn=ease(t,.244,.738)
    if(hidden&&turn>=.5){
-    hidden=false;render();cardSound(true)
+    hidden=false;render();cardSound(true,.11)
     card=$('house').querySelector('.bjcard:last-child')
    }
    const lift=Math.sin(Math.PI*turn)
@@ -283,7 +301,7 @@
  $('split').onclick=async()=>{
   if(phase!=='play'||!canSplit()||!Table.pay(bet))return
   lock();Table.click();hands.push(hand(bet,[hands[0].cards.pop()]))
-  tell('Split pair');render();await pause(300);await next()
+  tell('Split pair');render();await pause(180);await next()
  }
  function changeBet(value){
   if(phase!=='bet')return

@@ -88,6 +88,9 @@ class Glove {
   const radius=o.width/2,half=card?o.height/2:radius
   const z0=pivot[2]*s-(1-grip)*s*80
   const ca=Math.cos(o.rotation||0),sa=Math.sin(o.rotation||0)
+  // While held, the three pairs of parallel faces bound the depth of a
+  // die at each fingertip. Use the same axes that draw its visible sides.
+  const planes=die?o.basis.map(([x,y,z])=>[-x/z,-y/z,radius/Math.abs(z)]):null
   for(let j=1;j<this.h-1;j++){
    const base=(j-oy)
    for(let i=1;i<w-1;i++){
@@ -95,11 +98,20 @@ class Glove {
     if(depth[id]<-250)continue
     const x=(i-ox)*side,dx=x*cs-base*sn-o.dx,dy=x*sn+base*cs-o.dy
     let h
-    if(card||die){
+    if(die){
+     let back=-Infinity
+     h=Infinity
+     for(let k=0;k<3;k++){
+      const plane=planes[k],center=plane[0]*dx+plane[1]*dy
+      h=Math.min(h,center+plane[2])
+      back=Math.max(back,center-plane[2])
+     }
+     if(h<back)continue
+     h-=radius*.32
+    }else if(card){
      const a=dx*ca+dy*sa,b=dy*ca-dx*sa
      if(Math.abs(a)>radius||Math.abs(b)>half)continue
-     // A card is a thin plane. The dice expose a slightly tilted top face.
-     h=card?0:radius*.78+side*.23*a-.19*b
+     h=0
     }else{
      const r2=radius*radius-dx*dx-dy*dy
      if(r2<0)continue
