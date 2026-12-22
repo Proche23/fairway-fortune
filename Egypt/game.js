@@ -1,19 +1,63 @@
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms))
 const bets=[1,2,5,10,20,50,100],key='scarab.v1'
 const state={bet:5,free:0,mult:1,total:0,volume:50,muted:false,board:[0,4,2,1,3,5,1,6,0,4,3,2,0,5,1,4,0,3,2,5]}
+state.seals=[]
 let busy=false
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
+let gust=0
+function desert(){
+ const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+ const grains=Array.from({length:500},()=>[Math.random(),Math.random(),Math.random()])
+ const cloud=document.createElement('canvas')
+ cloud.width=512;cloud.height=128
+ const brush=cloud.getContext('2d')
+ for(let i=0;i<75;i++){
+   const x=55+Math.random()*400,y=38+Math.random()*52
+   const g=brush.createRadialGradient(x,y,0,x,y,32)
+   g.addColorStop(0,'#ffdb8c44');g.addColorStop(1,'#ffc77a00')
+   brush.fillStyle=g;brush.fillRect(x-32,y-32,64,64)
+ }
+ let t=0,last=-100
+ function sweep(now){
+   if(motion())requestAnimationFrame(sweep)
+   if(now-last<32)return
+   last=now
+   const w=innerWidth,h=innerHeight
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+   c.clearRect(0,0,w,h)
+   t+=.0012+gust*.004
+   gust*=.94
+   for(let i=0;i<10;i++){
+     c.globalAlpha=.4+gust*.26
+     c.drawImage(cloud,((t*(1+i%3*.2)+i*.37)%2-1)*w,(.23+.06*i+.04*Math.sin(t*12+i))*h,w,h*.3)
+   }
+   c.fillStyle='#ffe5a2'
+   for(const [x,y,z] of grains){
+     c.globalAlpha=.2+z*.6
+     c.fillRect(((x+t*(1+z*2))%1)*w,(y+.04*Math.sin(27*t+x*66))*h,1+z*2+gust*8,1+z)
+   }
+ }
+ sweep(0)
+}
+desert()
 function restore(){
  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
  Bank.sync('egypt',state)
 }
 function save(){
- const {bet,free,mult,total,board}=state
- try{localStorage.setItem(key,JSON.stringify({bet,free,mult,total,board}))}catch{}
+ const {bet,free,mult,total,board,seals}=state
+ try{localStorage.setItem(key,JSON.stringify({bet,free,mult,total,board,seals}))}catch{}
+}
+function meter(n){
+ $('meter').innerHTML=Array.from({length:10},(_,i)=>'<em class="'+(i<n?'filled':'')+'"></em>').join('')
+ $('count').textContent=n>=10?'Play bonus ›':n+'/10 • Practice ›'
+ $('trials').classList.toggle('ready',n>=10)
 }
 function hud(){
+ meter(state.seals.length)
+ $('trials').disabled=busy
  $('cash').textContent=money(state.cash)
  $('bet').textContent='$'+state.bet
  $('win').textContent=money(state.total)
@@ -79,7 +123,7 @@ async function celebrate(title,tier){
  banner.hidden=true
 }
 async function play(){
- if(busy)return
+ if(busy||$('trial').open)return
  unlock()
  restore()
  const {bet,free,mult}=state
@@ -91,9 +135,14 @@ async function play(){
    // Settle before animation so leaving mid-cascade never loses a prize.
    state.cash+=r.total-cost
    Bank.commit(state)
+   let progress=state.seals.length
+   if(!free)progress++
+   const earned=r.steps.reduce((n,s)=>n+s.tags.length,free?0:1)
+   state.seals.push(...Array(earned).fill(bet))
    Object.assign(state,{free:r.free,mult:r.mult,total:r.total,board:r.board})
    save()
    hud()
+   meter(progress)
    $('cash').textContent=money(state.cash-r.total)
    $('win').textContent=money(0)
    $('spin').textContent='Spinning'
@@ -113,6 +162,18 @@ async function play(){
      won+=step.win
      $('win').textContent=money(won)
      $('status').textContent=step.mult+'× cascade  •  +'+money(step.win)
+     if(step.tags.length){
+       gust=1
+       progress+=step.tags.length
+       meter(progress)
+       const flash=document.createElement('div')
+       flash.className='combo'
+       flash.textContent=step.tags.join(' ✦ ')+'   +'+step.tags.length
+       $('frame').append(flash)
+       step.tags.forEach((_,j)=>bell(7+j,.08*j))
+       await wait(640+step.tags.length*125)
+       flash.remove()
+     }
      for(const i of step.hits)$('board').children[i].classList.add('hit')
      for(let j=0;j<4;j++)bell(step.mult+j,.08*j)
      drum(.31)
@@ -130,6 +191,7 @@ async function play(){
    busy=false
    Bank.sync('egypt',state)
    hud()
+   if(state.seals.length>=10&&!panel.open)openTrials()
  }
 }
 $('spin').onclick=play
