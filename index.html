@@ -246,14 +246,17 @@ section{padding-bottom:.85em}
 #holeStrip .marked{background:#6cf6ba;animation:pop .24s}
 #holeStrip .marked:nth-child(n+10){background:#ffd442}
 #ranks{display:flex;flex-direction:column;gap:6px}
-.playerRow{--accent:#34e7ac;display:grid;grid-template-columns:27px 40px 1fr 48px 50px;align-items:center;border-radius:10px;background:#00362e;border:1px solid #ffffff29;box-shadow:inset 4px 0 var(--accent);font:22px score;padding:4px 5px}
+.playerRow{--accent:#34e7ac;display:grid;grid-template-columns:27px 40px 1fr 64px;align-items:center;border-radius:10px;background:#00362e;border:1px solid #ffffff29;box-shadow:inset 4px 0 var(--accent);font:22px score;padding:4px 5px}
 .playerRow[data-player="1"]{--accent:#ffae41}
 .playerRow[data-player="2"]{--accent:#71cdff}
 .playerRow[data-player="3"]{--accent:#dbadff}
-.playerRow[data-player="0"]{background:#08624e}
+.playerRow[data-player="0"]{background:linear-gradient(100deg,#08785b,#045343);outline:2px solid #73ffcf;outline-offset:-1px}
+.playerRow[data-player="0"] b{justify-self:start;background:#b0ffe1;color:#002f26;padding:.04em .52em .1em;border-radius:6px;text-transform:uppercase;letter-spacing:.055em;font-size:1.13em;margin-left:7px}
+.playerRow[data-player="0"].ahead{outline-color:#fff6bd}
+.playerRow[data-player="0"].ahead b{color:#fff7c5;background:#064434}
 .playerRow b{text-align:left;font-weight:400;padding-left:6px}
 .playerRow svg{width:100%;height:40px}
-.playerRow .place,.playerRow .gain{color:var(--accent);font-size:.9em}
+.playerRow .place{color:var(--accent);font-size:.9em}
 .playerRow strong{font:28px score}
 .playerRow.ahead{background:linear-gradient(110deg,#fff1a8,#ffc344);color:#062e28;box-shadow:inset 4px 0 var(--accent),0 0 12px #ffc3443b}
 .playerRow.ahead span{color:#644412}
@@ -273,7 +276,7 @@ section{padding-bottom:.85em}
 .standings tbody tr:not(.leader):nth-child(odd){background:#e6eddf}
 @media(max-width:410px),(max-height:700px){
 .checking{padding:10px 11px 2px}
-.playerRow{grid-template-columns:22px 32px 1fr 38px 37px;font-size:18px;padding:3px}
+.playerRow{grid-template-columns:22px 32px 1fr 48px;font-size:18px;padding:3px}
 .playerRow svg{height:32px}
 .playerRow strong{font-size:23px}
 #positionText{font-size:20px;margin:8px 0}
@@ -1188,11 +1191,11 @@ function scoringSound(hole,leadChange,offset=0){
 }
 function boardMarkup(card){
  const rows=card.group.map((name,i)=>`<div class="playerRow" data-player="${i}">
- <span class="place">–</span>${icon([0,2,4,6][i])}<b>${name}</b><span class="gain">–</span><strong>0</strong></div>`).join('')
+ <span class="place">–</span>${icon([0,2,4,6][i])}<b>${name}</b><strong>0</strong></div>`).join('')
  return `<div class="clubHead"><canvas aria-hidden="true"></canvas><h2>Clubhouse</h2><div>${courses[card.course]} · Foursome</div></div>
  <div class="checking"><div id="checkLine"><b id="progressText">Checking scorecards</b><span id="holeCount">0 / 18</span></div>
  <div id="holeStrip">${'<i></i>'.repeat(18)}</div>
- <div class="playerRow legend"><span>#</span><b>Golfer</b><span>Hole</span><span>Total</span></div>
+ <div class="playerRow legend"><span>#</span><b>Golfer</b><span>Total</span></div>
  <div id="ranks">${rows}</div>
  <div id="positionText">Lowest score wins • Ties count</div>
  <div id="purse"><div id="prizeLabel">Potential payout</div><div id="prize">–</div><div id="terms">4× score value + ${money(state.pot)} pot</div></div>
@@ -1209,16 +1212,15 @@ function showHole(card,hole){
  row.style.order=sorted.indexOf(i)
  row.classList.toggle('ahead',totals[i]===best)
  row.querySelector('.place').textContent=sorted.indexOf(totals.indexOf(totals[i]))+1
- row.querySelector('.gain').textContent=card.scores[i][hole-1]
  row.querySelector('strong').textContent=totals[i]
  })
  if(!reduced())rows.forEach((row,i)=>{
  const dy=before[i]-row.offsetTop
  if(dy)row.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:265,easing:'ease-out'})
- row.querySelector('.gain').animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],230)
+ row.querySelector('strong').animate([{transform:'scale(1.18)'},{transform:'scale(1)'}],230)
  })
  $('progressText').textContent=hole===18?'Final scores':hole===9?'At the turn':hole<9?'Front nine':hole===17?'One hole left':'Back nine'
- $('holeCount').textContent='Hole '+hole+' / 18'
+ $('holeCount').textContent=left?hole+' / 18':''
  Array.from($('holeStrip').children).forEach((mark,i)=>mark.className=i<hole?'marked':'')
  const diff=Math.abs(gap)+' stroke'+(Math.abs(gap)===1?'':'s')
  $('positionText').textContent=!possible?(left?'Out of contention • ':'Finished ')+diff+' back':
