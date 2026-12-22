@@ -350,18 +350,23 @@ async function reels(a,m){
  }
  notice((m?'FREE • ':'')+(win?parts.join(' + ')+'  •  +'+gold(win):a.bonus?'TREASURE ISLAND':'NO WIN  •  SPIN AGAIN'))
  if(a.loot?.some(l=>l.s===6))await cinema(true,a.loot.find(l=>l.s===6).value*S.bet*(m||1))
- if(win)await count(win)
+ if(win)await count(win,m===5?'5× FREE SPIN':m?'PARROT’S PARDON':a.cache||a.hook?'SPIN TOTAL':'')
  else{miss();await wait(360)}
 }
-async function count(c){
+async function count(c,title=''){
  let big=c>=500*S.bet
- fanfare(c/(100*S.bet));if(big){burst();jackpot(c)}
- let steps=big?25:8
+ fanfare(c/(100*S.bet));if(big)burst()
+ const tally=big||title?jackpot(c,title):null
+ const steps=big?25:title?17:8
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  for(let i=1;i<=steps;i++){
- $('win').textContent=gold(S.last+Math.round(c*i/steps))
+ const value=still?c:Math.round(c*(1-(1-i/steps)**2))
+ if(tally)tally.textContent=gold(value)
+ $('win').textContent=gold(S.last+value)
  if(i===1||big&&i%8===0)coinSound()
- await wait(big?64:46)
+ await wait(big?44:46)
  }
+ if(tally){await wait(420);tally.closest('.haul').remove()}
  S.last+=c;S.cash+=c
 }
 function burst(item){
@@ -870,17 +875,19 @@ async function playWheel(w){
  return
  }
  await wait(980);hide()
- notice(title.toUpperCase()+'  •  +'+gold(w.value*S.bet));await count(w.value*S.bet)
+ notice(title.toUpperCase()+'  •  +'+gold(w.value*S.bet));await count(w.value*S.bet,title.toUpperCase())
 }
 
 draw(S.board);hud();notice('✦  3 MAPS OPEN THE CHEST  •  5 SHIPS SINK A GALLEON  ✦')
 if(S.queue.length){busy=true;hud();ask('<h2>Welcome aboard</h2>Finish your saved spin.',['Resume']).then(()=>{audio();run(true)})}
-function jackpot(c){
+function jackpot(c,title){
  const banner=document.createElement('div')
  banner.className='haul'
- banner.innerHTML=art(0)+'<div>'+(c>=S.bet*2500?'KING OF THE TIDE':'A ROUND FOR THE CREW')+'<strong>'+gold(c)+'</strong></div>'+art(0)
+ banner.innerHTML=art(0)+'<div>'+(title||(c>=S.bet*2500?'KING OF THE TIDE':'A ROUND FOR THE CREW'))+'<strong>'+gold(0)+'</strong></div>'+art(0)
  document.body.append(banner)
- banner.animate([{opacity:0,transform:'scale(.4) rotate(-7deg)'},{opacity:1,transform:'scale(1.07)',offset:.16},{transform:'scale(1)',opacity:1,offset:.81},{transform:'translateY(-36%)',opacity:0}],{duration:1650,easing:'ease-out'}).finished.then(()=>banner.remove())
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ banner.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1.06)',offset:.7},{transform:'scale(1)'}],{duration:300,easing:'ease-out'})
+ return banner.querySelector('strong')
 }
 </script></body></html>
 

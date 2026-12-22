@@ -411,6 +411,16 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 #miniReels{margin:22px auto;display:flex;gap:5px;position:relative;overflow:hidden;background:#ffe098;border:5px solid #ffc03b;border-radius:12px;height:min(24svh,135px)}
 #miniReels div{flex:1;height:100%;background:linear-gradient(#d3b886,#fffced 18% 82%,#d3b886)}
 #miniReels svg{width:100%;height:100%;display:block}
+#miniReels .miniMatch{position:relative;background:radial-gradient(#fff 18%,#ffffcd 58%,#5df1a8)}
+#miniReels .miniMatch:after{content:"";position:absolute;inset:2px;border:4px solid #007750;border-radius:10px;box-shadow:inset 0 0 0 2px #eaffb7,inset 0 0 17px #00cf76,0 0 6px #15fd98}
+#miniReels .miniMatch svg:first-child{filter:drop-shadow(0 3px 3px #024c3866);transform:scale(.92)}
+#miniReels .miniDim{filter:saturate(.45) brightness(.75)}
+#command b,#duelResult b{display:inline-block;color:#ffe068;font-variant-numeric:tabular-nums}
+#command .awardAmount{font:34px score;text-shadow:0 2px 4px #042819}
+@media(prefers-reduced-motion:no-preference){
+ #miniReels .miniMatch svg:first-child{animation:matchLift .36s ease-out}
+ @keyframes matchLift{0%{transform:scale(.82)}50%{transform:scale(1)}}
+}
 #clubs{margin:16px 0;display:grid;gap:6px}
 #clubs div{display:flex;align-items:center;gap:12px;padding:4px 15px;font:23px score;background:#04352a;border-radius:10px}
 #clubs svg{width:min(7vh,54px)}
@@ -955,7 +965,7 @@ const clubs=[
 ]
 let bag=[],keyRatio=1,pattern=0
 const pick=list=>list[Math.floor(Math.random()*list.length)]
-function swing(club){
+function swing(club,perfect=false){
  if(club==null){
  if(lastClub<0)club=0
  else{
@@ -970,15 +980,21 @@ function swing(club){
  keyRatio=2**(pick([-5,-3,-2,0,2,4])/12)
  const [label,id,speed,ring,decay,peak,takes]=clubs[club]
  const v=.94+Math.random()*.12,t=peak/(speed*v)
- const strike=pick(takes),pitch=ring*v,pan=Math.random()*.6-.3
+ const strike=pick(takes.filter(id=>id!=='ping')),pitch=ring*v,pan=Math.random()*.6-.3
  sample(id,0,club===6?.075:.29,speed*v,-.25,620)
- sample(strike,t,strike==='ping'?.14:.31,.8+Math.random()*.44,pan,850)
+ sample(strike,t,.31,.8+Math.random()*.44,pan,850)
  sample('flick',t+.006,.145,1.52*v,-pan,1100)
  note(pitch*.51,t,.071,.084,pitch*.45,'triangle')
  note(pitch,t,decay,.064,pitch*.998)
  note(pitch*1.57,t,.08,.028,pitch*1.56)
  if(club===5)sample('brush',t+.01,.1,1.62,pan,740)
- if(club!==6&&Math.random()<.55)sample('ping',t+.055,.049,.84+Math.random()*.26,-pan,1400)
+ if(perfect){
+ // The face rings on contact, with a short, brighter overtone.
+ const f=1610+pitch*.17
+ sample('ping',t,.19,v,pan,1150)
+ note(f,t+.003,.38,.081,f*.997)
+ note(f*1.61,t+.005,.16,.029,f*1.605)
+ }
  return label
 }
 function reelSound(i){
@@ -1431,7 +1447,8 @@ async function clubhouse(){
  }
  applause()
  if(won){
- celebrate($('prize'));$('purse').classList.add('champion')
+ countUp($('prize'),0,award,850)
+ celebrate($('purse'));$('purse').classList.add('champion')
  if(award>=5*state.staked/18)victoryMusic()
  else tune([523,659,784,1047,1319])
  }
@@ -1572,9 +1589,18 @@ async function miniSpins(dlg,choice,bet){
  total+=pay
  $('command').textContent=['','Triple!','Pair!','No match'][n]+(pay?' +'+money(pay):'')
  $('shopTotal').textContent=(i+1)+' / 5 • Total '+money(total)
- if(pay){tune(n===1?[523,784,1047]:[523,659]);celebrate($('miniReels'))}
+ if(pay){
+ $('command').innerHTML=(n===1?'Triple!':'Pair!')+' +<b></b>'
+ countUp($('command').firstElementChild,0,pay,450)
+ const reels=$('miniReels')
+ row.forEach((symbol,i)=>{
+ const matched=row.indexOf(symbol)!==row.lastIndexOf(symbol)
+ reels.children[i].classList.add(matched?'miniMatch':'miniDim')
+ })
+ tune(n===1?[523,784,1047]:[523,659]);celebrate(reels)
+ }
  else wheelTick(i)
- await sleep(680)
+ await sleep(pay?950:680)
  }
  return total
 }
@@ -1628,7 +1654,9 @@ async function cartVisit(){
  dlg.innerHTML='<h2>5× Free Spin</h2><div class="prizeHero">'+icon(7)+'</div><div class="odds">Play at five times your bet • No charge</div><button class="action" id="redeem">Spin free • '+money(price)+'</button>'
  await new Promise(resolve=>$('redeem').onclick=resolve)
  }else if(award){
- $('command').textContent='You won '+money(award)
+ $('command').innerHTML='You won <b class="awardAmount"></b>'
+ countUp($('command').firstElementChild,0,award,820)
+ coinRain(820)
  celebrate($('command'));tune([523,659,784,1047])
  await sleep(1300)
  }
@@ -2010,7 +2038,7 @@ function coinRain(ms){
  note(2093,ms/1000-.055,.28,.052)
 }
 function countUp(el,from,to,ms){
- if(reduced()){el.textContent=money(to);return}
+ if(reduced()||state.still){el.textContent=money(to);return}
  el.getAnimations().forEach(a=>a.cancel())
  const pulse=el.animate([{transform:'scale(1)'},{transform:'scale(1.14)',color:'#ffcb37'},{transform:'scale(1)'}],ms)
  function tick(){
@@ -2151,7 +2179,7 @@ async function spin(free=false,prizeBet=0){
  $('quip').textContent=state.cash>=100?'Lower your bet to play.':'Choose Refresh Funds in Paytable.'
  return
  }
- busy=true;unlock();const club=swing()
+ busy=true;unlock()
  $('links').replaceChildren();$('wins').replaceChildren()
  $('grid').classList.remove('hasLines','filterWins')
  if(free){
@@ -2164,7 +2192,6 @@ async function spin(free=false,prizeBet=0){
  $('balance').textContent=money(state.cash);$('win').textContent=money(0)
  $('grid').classList.toggle('freeReels',free)
  if(free)$('track').innerHTML='<b>'+(prizeBet?'5× PRO SHOP':'BREAKFAST BALL')+' • FREE '+money(bet)+' SPIN</b>'
- $('quip').textContent=prizeBet?'Pro Shop • Free '+money(bet)+' spin':free?'Breakfast Ball • Free '+money(bet)+' spin':club+' • Fore!'
  const cols=draw(),initial=evaluate(cols)
  if(!free)state.dry=initial.rate||initial.bonus?0:state.dry+1
  const path=!free&&state.dry>=4?connectPath(cols):null
@@ -2173,6 +2200,8 @@ async function spin(free=false,prizeBet=0){
  const extra=free?0:advanceCourse(bet,r)
  if(state.pending==='tour'||(!finishing&&(r.bonus||state.pending)))stopAuto()
  state.win=base+holes.reduce((a,h)=>a+h.pay,0)+extra;state.cash+=state.win;save()
+ const club=swing(undefined,state.win>(free?0:bet))
+ $('quip').textContent=prizeBet?'Pro Shop • Free '+money(bet)+' spin':free?'Breakfast Ball • Free '+money(bet)+' spin':club+' • Fore!'
  document.querySelectorAll('.hit').forEach(el=>el.classList.remove('hit'))
  await rollReels(cols)
  if(path)await drivePath(path)
@@ -2189,11 +2218,9 @@ async function spin(free=false,prizeBet=0){
  else if(k||free)tune([[523,659,784,1047],[523,784,659,988],[392,494,587,784],[659,587,784,988]][pattern].slice(0,3+k))
  else tune(pick([[440,554],[392,523],[523,659]]),.09)
  const start=state.cash-state.win
- const duration=k>=3?1050:460
- if(k>=3){
- coinRain(duration)
- countUp($('flash').querySelector('b'),0,base,duration)
- }
+ const duration=k>=3?1050:free||path?660:460
+ if(k>=3)coinRain(duration)
+ if(k>=3||free||path)countUp($('flash').querySelector('b'),0,base,duration)
  countUp($('win'),0,base,duration)
  countUp($('balance'),start,start+base,duration)
  coins($('flash'),$('win'),3+2*k)
@@ -2205,16 +2232,22 @@ async function spin(free=false,prizeBet=0){
  await bonusEntry()
  await playBonus(holes,bet)
  if(state.win>base+extra)coins($('grid'),$('balance'),9)
- const duration=state.win-base-extra>=5*bet?1150:480
- if(duration>480)coinRain(duration)
+ const prize=state.win-base-extra,duration=prize>=5*bet?1050:650
+ if(prize){
+ $('flash').innerHTML='Hole in One<b></b>'
+ countUp($('flash').querySelector('b'),0,prize,duration)
+ coinRain(duration)
+ }
  countUp($('balance'),state.cash-state.win+base,state.cash-extra,duration)
  countUp($('win'),base,state.win-extra,duration)
- await sleep(duration+80)
+ await sleep(duration+350)
+ $('flash').replaceChildren()
  $('quip').textContent='Bonus '+money(state.win-base-extra)+' • Net '+(net<0?'−':'+')+money(Math.abs(net))
  }
  if(extra){
  $('flash').innerHTML='Found a ball!<b>+'+money(extra)+'</b>'
  $('flash').insertAdjacentHTML('afterbegin',icon(0))
+ countUp($('flash').querySelector('b'),0,extra,500)
  celebrate($('flash'));tune([587,740,880],.08)
  coins($('flash'),$('win'),10)
  countUp($('win'),state.win-extra,state.win,500)
@@ -2608,13 +2641,19 @@ function board(cols,moving){
 }
 async function reveal(key,p){
  const outcome=room.result
- swing();board(outcome.cols,true)
+ swing(undefined,outcome.gold>500);board(outcome.cols,true)
  await sleep(1190)
  if(rendered!==key)return
  const {gold,strokes,rabbit,cols,bonus}=outcome
- $('matchTime').textContent=money(gold)
+ if(bonus)countUp($('matchTime'),0,gold,780)
+ else $('matchTime').textContent=money(gold)
  $('takeTurn').textContent='Next turn coming up'
- $('duelResult').textContent=p.name+' • '+strokes+' stroke'+(strokes===1?'':'s')+(bonus?' • Bonus +'+money(bonus):'')
+ $('duelResult').textContent=p.name+' • '+strokes+' stroke'+(strokes===1?'':'s')
+ if(bonus){
+ const amount=document.createElement('b')
+ $('duelResult').append(' • Bonus +',amount)
+ countUp(amount,0,bonus,780)
+ }
  const boardEl=$('miniBoard')
  for(const n of evaluate(cols).hits)boardEl.children[Math.floor(n/3)].firstChild.children[n%3].classList.add('won')
  if(!gold){
