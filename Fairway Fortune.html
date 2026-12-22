@@ -336,6 +336,18 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 .anticipation .rolling:after{background:linear-gradient(#cb750b96,#fff79a33 20%,transparent 50%,#fff5a326 80%,#cb750b96);box-shadow:inset 0 0 1.2em #ffb323;animation:focusGlow .54s alternate infinite ease-in-out}
 .flagged{background:radial-gradient(#fffde8,#ffdf65 70%,#f5a316);box-shadow:inset 0 0 0 .34em #f6ae12}
 .flagged svg{animation:pop .4s}
+.rolling.jet .cell svg{filter:blur(.26em);opacity:.84}
+.anticipation .reel:last-child{transform-origin:10% 50%;transition:transform .17s ease-out,box-shadow .17s}
+.anticipation.lastChance .reel:last-child{z-index:4;transform:scale(1.27,1.22);transition:transform .42s cubic-bezier(.2,.8,.28,1),box-shadow .24s;box-shadow:0 0 0 .2em #fffde6,0 0 0 .56em #ffb000,0 0 2.4em .8em #ffce31}
+.anticipation.lastChance .reel:last-child:after{animation-duration:.22s}
+@media(max-aspect-ratio:1/1){
+ .anticipation.lastChance .reel:last-child{transform:scale(1.23,1.15)}
+ @media(prefers-reduced-motion:no-preference){
+  .anticipation #grid{transform-origin:left center;transition:transform .17s ease-out}
+  .anticipation.lastChance #grid{transform:scaleX(.96);transition-duration:.29s}
+ }
+}
+@media(prefers-reduced-motion:reduce){.anticipation.lastChance .reel:last-child{transform:none;transition:none}}
 @keyframes focusGlow{to{box-shadow:inset 0 0 2em .45em #ffbd0a}}
 @media(prefers-reduced-motion:reduce){.anticipation .rolling,.anticipation .rolling.spotlight{transition:none}}
 #feature.cartGame{color:#fffbea;background:radial-gradient(ellipse at 50% 42%,#178569,#064e42 56%,#012d2a);border:4px solid #ffca52;padding:18px;box-shadow:0 10px 60px #001b1bd9}
@@ -2036,14 +2048,14 @@ async function rollReels(cols){
  let flags=0
  const trigger=cols.findIndex(col=>(flags+=col.filter(s=>s===8).length)>=2)
  const run={skip:false,start:performance.now(),still:state.still,
- trigger:trigger>=0&&trigger<4?trigger:5,landed:0,pulse:0,nextBeat:0}
+ trigger:flags===2&&trigger<4?trigger:5,landed:0,pulse:0,nextBeat:0}
  run.signal=new Promise(resolve=>run.finish=resolve)
  reelRun=run
  $('spin').innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 5v22l12-9v9l14-11L15 5v9z"/></svg>SKIP'
  $('spin').disabled=false
  $('window').classList.add('spinning')
  await Promise.all([...$('grid').children].map((el,i)=>rotateReel(el,cols[i],i,run)))
- $('window').classList.remove('spinning','anticipation')
+ $('window').classList.remove('spinning','anticipation','lastChance')
  $('grid').querySelectorAll('.flagged').forEach(cell=>cell.classList.remove('flagged'))
  $('spin').innerHTML=spinMarkup
  $('spin').disabled=true
@@ -2076,7 +2088,13 @@ function flagStop(run,el,i){
  sample('rustle',0,.22,.78)
  }
  $('quip').textContent=run.landed===2?'Two flags! One more for the bonus':'Hole in One Bonus unlocked!'
+ if(run.landed===2){
  el.nextElementSibling.classList.add('spotlight')
+ if(i===3){
+ $('window').classList.add('lastChance')
+ airPass(0,.47,.066,-.25,.66,500,2000)
+ }
+ }
 }
 async function rotateReel(el,arr,i,run){
  if(run.still)await Promise.race([sleep(110+i*32),run.signal])
@@ -2084,10 +2102,13 @@ async function rotateReel(el,arr,i,run){
  // Feed the strip down one symbol at a time. Five cells cover the three
  // visible rows and both edges, even while the machine is settling.
  const normal=780+i*125,triggerAt=780+run.trigger*125
- const boosted=i>run.trigger,tail=940+(i-run.trigger-1)*575
+ // The fast strip runs independently of the final symbols. Give the fifth
+ // reel its own beat, even when flag two arrives on the fourth reel.
+ const boosted=i>run.trigger,tail=(i-run.trigger)*410+(i===4?550:0)
  const duration=boosted?triggerAt+tail:normal
  const startRow=boosted?stripDistance(triggerAt/normal,7+i):0
- const steps=boosted?Math.ceil(startRow+(tail-95)*.022):7+i
+ const brake=54,settle=35,cruise=tail-settle-brake/2
+ const steps=boosted?Math.ceil(startRow+cruise*(i===4?.052:.047)):7+i
  const strip=[...arr,...Array.from({length:steps-3},()=>Math.floor(Math.random()*9))]
  const icons=art.map((_,j)=>icon(j))
  const nodes=[...el.children]
@@ -2105,13 +2126,14 @@ async function rotateReel(el,arr,i,run){
  if(boosted&&elapsed>=triggerAt){
  // Keep the strip at speed until a short mechanical brake and spring stop.
  const remaining=duration-elapsed,u=1-remaining/tail
- const speed=(steps-startRow)/(tail-95)
- if(remaining>145)distance=startRow+speed*(elapsed-triggerAt)
- else if(remaining>45)distance=steps-speed*(remaining-45)**2/200
- else distance=steps+.095*Math.sin(Math.PI*remaining/45)
- if(i===4&&now>=run.nextBeat&&t<.99){
+ const speed=(steps-startRow)/cruise
+ if(remaining>brake+settle)distance=startRow+speed*(elapsed-triggerAt)
+ else if(remaining>settle)distance=steps-speed*(remaining-settle)**2/(2*brake)
+ else distance=steps+.085*Math.sin(Math.PI*remaining/settle)
+ el.classList.toggle('jet',remaining>brake+settle)
+ if(i===4&&run.landed===2&&now>=run.nextBeat&&remaining>100){
  bonusPulse(run.pulse++)
- run.nextBeat=now+390-u*180
+ run.nextBeat=now+305-u*185
  }
  }
  const whole=Math.floor(distance)
@@ -2137,9 +2159,13 @@ async function rotateReel(el,arr,i,run){
  requestAnimationFrame(frame)
  })
  }
- el.innerHTML=reel(arr);el.classList.remove('rolling','spotlight')
+ el.innerHTML=reel(arr);el.classList.remove('rolling','spotlight','jet')
  flagStop(run,el,i)
  if(!run.skip||i===4)reelSound(i,arr.includes(8))
+ if(i===4&&!run.skip&&$('window').classList.contains('lastChance')&&!reduced()){
+ $('window').classList.remove('lastChance')
+ await Promise.race([sleep(175),run.signal])
+ }
 }
 function showLines(lines,cells,bet,rise){
  let credited=0,cumulative=0
