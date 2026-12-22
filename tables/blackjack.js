@@ -2,8 +2,17 @@
  const $ = id => document.getElementById(id)
  const money = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2})
  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
- const pause = ms => new Promise(resolve=>setTimeout(resolve,reduced.matches?15:ms))
- const tell = message => $('bjstatus').textContent=message
+ let fast=false,resume
+ const chips=[]
+ const pause=ms=>new Promise(resolve=>{
+   const timer=setTimeout(resolve,fast?0:reduced.matches?15:ms)
+   resume=()=>{clearTimeout(timer);resolve()}
+ })
+ function skip(){
+   fast=true;resume?.()
+   for(const a of $('felt').getAnimations({subtree:true}))a.finish()
+ }
+ const tell=message=>{Table.say(message);$('bjstatus').textContent=message}
  let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true
 
  // Paper sliding against the felt, followed by the tap of a card corner.
@@ -77,7 +86,9 @@
   $('betbar').hidden=!betting
   $('actions').hidden=betting
   Table.lock(!betting)
-  $('clearbet').disabled=!bet
+  if(phase!=='busy')fast=false
+  Table.skip(phase==='busy'&&!fast?skip:null)
+  $('undobet').disabled=$('clearbet').disabled=!bet
   $('deal').textContent=bet?'Deal '+money(bet):'Deal'
   $('deal').disabled=!bet||bet>Table.cash()
   $('hit').disabled=$('stand').disabled=phase!=='play'
@@ -97,22 +108,22 @@
   render()
   const target=cards===dealer?$('house'):$('players').children[hands.findIndex(h=>h.cards===cards)]
   const card=target.querySelector('.bjcard:last-child')
-  if(!reduced.matches){
+  if(!fast&&!reduced.matches){
    const a=$('shoe').getBoundingClientRect(),b=card.getBoundingClientRect()
    card.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) rotate(15deg) scale(.8)`},{transform:'none'}],{duration:245,easing:'cubic-bezier(.2,.7,.23,1)'})
   }
-  cardSound()
+  if(!fast)cardSound()
   await pause(270)
  }
  async function finish(){
   lock()
   tell('Dealer reveals')
-  if(!reduced.matches){
+  if(!fast&&!reduced.matches){
    $('house').querySelector('.bjcard:last-child').animate([{transform:'none'},{transform:'rotateY(90deg)'}],{duration:130,fill:'forwards'})
    await pause(130)
   }
   hidden=false;render();cardSound(true)
-  if(!reduced.matches) $('house').querySelector('.bjcard:last-child').animate([{transform:'rotateY(-90deg)'},{transform:'none'}],{duration:155})
+  if(!fast&&!reduced.matches) $('house').querySelector('.bjcard:last-child').animate([{transform:'rotateY(-90deg)'},{transform:'none'}],{duration:155})
   const natural=hands.length===1&&hands[0].cards.length===2&&score(hands[0].cards)===21
   await pause(280)
   if(!natural&&hands.some(h=>score(h.cards)<=21)){
@@ -132,7 +143,7 @@
   const net=payout-total()
   tell(net>0?(natural?'Blackjack!  +':'You win  +')+money(net):net<0?(d===21&&dealer.length===2?'Dealer blackjack':'Round lost')+'  −'+money(-net):hands.every(h=>h.result==='Push')?'Push · Bet returned':'Break even')
   phase='bet'
-  if(bet>Table.cash()) bet=0
+  if(bet>Table.cash()){bet=0;chips.length=0}
   render()
   if(net>0){
    $('bjprize').textContent=(natural?'Blackjack! ':'Win ')+'+'+money(net)
@@ -184,13 +195,27 @@
   if(phase!=='bet')return
   if(value>Table.cash()) return tell('Bet exceeds your balance')
   $('bjprize').textContent=''
+  if(!value)chips.length=0
   bet=value;hands=[];dealer=[]
   tell(bet?'Add chips or deal':'Choose chips to place your bet')
   render()
  }
  $('clearbet').onclick=()=>{Table.click();changeBet(0)}
  $('shoe').innerHTML=cardArt(null,true)
- Table.chips([1,5,10,25,100],v=>changeBet(bet+v))
+ const values=[1,5,10,25,100]
+ function undo(i){
+  if(phase!=='bet'||i<0)return
+  const [amount]=chips.splice(i,1)
+  Table.click();changeBet(bet-amount)
+ }
+ $('undobet').onclick=()=>undo(chips.length-1)
+ Table.onUndo($('wager'),()=>undo(chips.length-1))
+ Table.onUndo($('players'),()=>undo(chips.length-1))
+ Table.chips(values,v=>{
+  if(phase==='bet'&&bet+v<=Table.cash())chips.push(v)
+  changeBet(bet+v)
+ })
+ Array.from($('chips').children).forEach((el,i)=>Table.onUndo(el,()=>undo(chips.lastIndexOf(values[i]))))
  addEventListener('balancechange',()=>phase==='bet'&&bet>Table.cash()?changeBet(0):buttons())
  addEventListener('resize',fit)
  changeBet(0)

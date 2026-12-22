@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blackjack • Game Hub</title>
-<link rel="stylesheet" href="table.css">
-<link rel="stylesheet" href="blackjack.css">
+<link rel="stylesheet" href="table.css?v=summer2">
+<link rel="stylesheet" href="blackjack.css?v=summer2">
 <body data-game="Blackjack">
 <main id="blackjack">
  <div id="felt">
@@ -29,22 +29,21 @@
  </div>
  <div id="bjpanel">
   <div class="bjinfo"><span id="wager"></span><span id="bjstatus" role="status"></span></div>
-  <div id="betbar"><div id="chips" data-additive></div><div class="bjbuttons"><button id="clearbet">Clear</button><button id="deal" class="bjgold">Deal</button></div></div>
+  <div id="betbar"><div id="chips" data-additive></div><div class="bjbuttons"><button id="undobet">Undo</button><button id="clearbet">Clear</button><button id="deal" class="bjgold">Deal</button></div></div>
   <div id="actions" hidden><button id="split">Split</button><button id="double">Double</button><button id="stand">Stand</button><button id="hit" class="bjgold">Hit</button></div>
  </div>
 </main>
 <dialog id="rules">
 <h2>Blackjack</h2>
-<p>Choose chips to add to your bet, then deal. Beat the dealer without going over 21. Aces count as 1 or 11, face cards as 10. A fresh six-deck shoe is shuffled for each round.</p>
+<p>Choose chips to add to your bet, then deal. Right-click or hold a chip to remove that denomination. Undo removes your most recent chip. Beat the dealer without going over 21. Aces count as 1 or 11, face cards as 10. A fresh six-deck shoe is shuffled for each round.</p>
 <p><b>Hit</b> draws a card. <b>Stand</b> ends your turn. <b>Double</b> on your first two cards to match your bet and take just one more card.</p>
 <p><b>Split</b> a matching rank once for a second equal bet. Play left to right. You may double after splitting. Split aces receive one more card each.</p>
 <p>The dealer checks for blackjack before you act and stands on all 17s. A two-card 21 before splitting pays 3 to 2. Other wins pay even money. Ties return your bet. A natural beats any other 21.</p>
 <p>Finish the round before leaving. Leaving forfeits open bets.</p>
 </dialog>
 <script src="../wallet.js"></script>
-<script src="table.js"></script>
-<script src="blackjack-art.js"></script>
-<script src="blackjack.js"></script>
+<script src="table.js?v=summer2"></script>
+<script src="blackjack-art.js?v=summer2"></script>
+<script src="blackjack.js?v=summer2"></script>
 </body>
 </html>
-

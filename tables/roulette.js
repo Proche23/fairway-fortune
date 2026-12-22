@@ -1,9 +1,10 @@
 ;(()=>{
  const $=id=>document.getElementById(id)
- const layout=$('layout'), wheel=RouletteWheel
+ const layout=$('layout'),wheel=RouletteWheel
  let value=1,bets=[],previous=[],spinning=false
  const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2})
  const total=()=>bets.reduce((a,b)=>a+b.value,0)
+ const numbers=[],spots=[]
  function info(head,line){
    $('result').querySelector('b').textContent=head
    $('result').querySelector('span').textContent=line
@@ -14,10 +15,15 @@
    $('spin').disabled=spinning||!sum||sum>Table.cash()
    $('clear').disabled=$('undo').disabled=spinning||!sum
    $('repeat').disabled=spinning||sum>0||!previous.length
-   for(const el of layout.children){
+   const amounts=new Map()
+   for(const b of bets)amounts.set(b.el,(amounts.get(b.el)||0)+b.value)
+   for(const el of spots){
      el.disabled=spinning
+     const amount=amounts.get(el)||0
+     if(el.amount===amount)continue
+     el.amount=amount
+     el.setAttribute('aria-label',el.description+(amount?', '+money(amount)+' placed':''))
      el.querySelector('i')?.remove()
-     const amount=bets.reduce((s,b)=>b.el===el?s+b.value:s,0)
      if(amount){
        const tag=document.createElement('i')
        tag.textContent=amount
@@ -33,32 +39,69 @@
    layout.querySelector('.landed')?.classList.remove('landed')
    bets.push(...items)
    Table.click();update()
-   info('Bets open','Add chips or spin the wheel')
+   info('Bets open',items.length===1?items[0].el.description:'Previous bets restored')
  }
- function spot(label,style,multiplier,match){
+ function remove(el){
+   if(spinning)return
+   const i=bets.findLastIndex(b=>b.el===el)
+   if(i<0)return
+   const [chip]=bets.splice(i,1)
+   Table.click();update();info(money(chip.value)+' removed',el.description)
+ }
+ function preview(el){
+   for(const n of numbers)n.classList.toggle('covered',!!el?.covers.includes(n))
+   $('hint').textContent=el?.description||'Bet on a line or crossing • Right-click or hold to remove a chip'
+ }
+ // A single grid transposes on phones. Boundary targets share the adjacent cell's grid area.
+ function spot(label,style,x,y,values,w=1,h=1,name=label){
    const el=document.createElement('button')
    el.className=style
    el.textContent=label
-   el.onclick=()=>place([{el,value,match,multiplier}])
-   layout.append(el)
+   Object.entries({x,y,w,h}).forEach(([k,v])=>el.style.setProperty('--'+k,v))
+   const multiplier=36/values.length
+   el.description=name+' · '+(multiplier-1)+' to 1'
+   el.covers=values.map(n=>numbers[n]).filter(Boolean)
+   el.onpointerenter=()=>preview(el)
+   el.onpointerleave=()=>preview()
+   el.onfocus=()=>preview(el)
+   el.onblur=()=>preview()
+   Table.onUndo(el,()=>remove(el))
+   el.onclick=()=>place([{el,value,match:n=>values.includes(n),multiplier}])
+   layout.append(el);spots.push(el)
    return el
  }
- const straight=n=>spot(n,wheel.hue(n)+(n?'':' zero'),36,x=>x===n)
- const numbers=[straight(0)]
- for(let r=3;r>=1;r--){
-   for(let i=0;i<12;i++)numbers[3*i+r]=straight(3*i+r)
-   const col=spot('2:1','outside column c'+r,3,x=>x&&x%3===r%3)
-   col.setAttribute('aria-label','Column starting at '+r+' pays 2 to 1')
+ const range=(start,count)=>Array.from({length:count},(_,i)=>start+i)
+ const all=range(1,36)
+ numbers[0]=spot('0','green zero',1,1,[0],1,3)
+ for(const n of all)numbers[n]=spot(n,wheel.hue(n),2+Math.floor((n-1)/3),3-(n-1)%3,[n])
+ numbers.forEach(el=>el.covers=[el])
+ for(let r=1;r<=3;r++)spot('2:1','outside column',14,4-r,all.filter(n=>n%3===r%3),1,1,'Column '+r)
+ function seam(type,x,y,values,axis){
+   spot('','joint '+axis,x,y,values,1,1,type+' '+values.join(' / '))
  }
- for(let i=0;i<3;i++)spot((1+12*i)+'–'+(12+12*i),'outside dozen'+(i===1?'':' wide'),3,x=>Math.ceil(x/12)===i+1)
- spot('1–18','outside side edge',2,x=>x&&x<=18)
- spot('Even','outside side',2,x=>x&&!(x%2))
- spot('Red','red side',2,x=>wheel.hue(x)==='red')
- spot('Black','black side',2,x=>wheel.hue(x)==='black')
- spot('Odd','outside side',2,x=>x%2)
- spot('19–36','outside side edge',2,x=>x>18)
+ for(let i=0;i<12;i++){
+   const x=2+i,base=1+3*i
+   for(let j=0;j<3;j++){
+     const n=base+j,y=3-j
+     seam('Split',x,y,[i?n-3:0,n],'vertical')
+     if(j<2){
+       seam('Split',x,y,[n,n+1],'horizontal')
+       if(i)seam('Corner',x,y,[n-3,n-2,n,n+1],'cross')
+       else seam('Trio',x,y,[0,n,n+1],'cross')
+     }
+   }
+   spot(base+'–'+(base+2),'street',x,4,range(base,3),1,1,'Street '+base+'–'+(base+2))
+   const start=i?base-3:0
+   seam(i?'Six line':'First four',x,4,range(start,i?6:4),'cross line')
+ }
+ for(let i=0;i<3;i++)spot((1+12*i)+'–'+(12+12*i),'outside dozen',2+4*i,5,range(1+12*i,12),4)
+ ;['1–18','Even','Red','Black','Odd','19–36'].forEach((label,i)=>{
+   const match=[n=>n<=18,n=>!(n%2),n=>wheel.hue(n)==='red',n=>wheel.hue(n)==='black',n=>n%2,n=>n>=19][i]
+   spot(label,(i===2?'red':i===3?'black':'outside')+' side',2+2*i,6,all.filter(match),2)
+ })
+ preview()
  Table.chips([1,5,10,25,100],n=>value=n)
- $('undo').onclick=()=>{bets.pop();Table.click();update();info('Bets open','Last chip removed')}
+ $('undo').onclick=()=>remove(bets.at(-1)?.el)
  $('clear').onclick=()=>{bets=[];Table.click();update();info('Bets open','Choose a chip, then tap a bet')}
  $('repeat').onclick=()=>place(previous)
  addEventListener('balancechange',()=>{
@@ -69,10 +112,10 @@
    const ctx=Table.audio()
    if(!ctx)return
    const t=ctx.currentTime
-   for(const hz of [580,1490,3690]){
+   for(const hz of [360,1140,2440]){
      const osc=ctx.createOscillator(),g=ctx.createGain()
      osc.frequency.value=hz*(1.1-.45*p+Math.random()*.15)
-     g.gain.setValueAtTime((p>.62?.067:.034)*580/hz,t)
+     g.gain.setValueAtTime((p>.62?.046:.016)*580/hz,t)
      g.gain.exponentialRampToValueAtTime(.0001,t+.032)
      osc.connect(g).connect(Table.output);osc.start();osc.stop(t+.035)
    }
@@ -80,13 +123,13 @@
  function roll(){
    const c=Table.audio()
    if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-   const b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),a=b.getChannelData(0)
+   const b=c.createBuffer(1,c.sampleRate*5,c.sampleRate),a=b.getChannelData(0)
    for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*(.7+.3*Math.cos(i*.017))
    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain(),t=c.currentTime
    src.buffer=b;filter.type='bandpass';filter.Q.value=3
-   filter.frequency.setValueAtTime(1800,t);filter.frequency.exponentialRampToValueAtTime(250,t+3.5)
-   gain.gain.setValueAtTime(.01,t);gain.gain.linearRampToValueAtTime(.26,t+.14);gain.gain.exponentialRampToValueAtTime(.005,t+3.55)
-   src.connect(filter).connect(gain).connect(Table.output);src.start()
+   filter.frequency.setValueAtTime(1800,t);filter.frequency.exponentialRampToValueAtTime(250,t+4.5)
+   gain.gain.setValueAtTime(.01,t);gain.gain.linearRampToValueAtTime(.16,t+.14);gain.gain.exponentialRampToValueAtTime(.005,t+4.55)
+   src.connect(filter).connect(gain).connect(Table.output);src.start();return src
  }
  $('spin').onclick=async()=>{
    const stake=total()
@@ -100,8 +143,9 @@
      settled=true
    }
    addEventListener("pagehide",settle,{once:true})
-   roll()
+   const rolling=roll()
    await wheel.spin(n,tick)
+   rolling?.stop()
    removeEventListener("pagehide",settle)
    settle()
    tick(1)
@@ -117,4 +161,7 @@
  }
  update()
 })()
+
+
+
 

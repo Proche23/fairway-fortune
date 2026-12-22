@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>European Roulette • Game Hub</title>
-<link rel="stylesheet" href="table.css">
-<link rel="stylesheet" href="roulette.css">
+<link rel="stylesheet" href="table.css?v=summer2">
+<link rel="stylesheet" href="roulette.css?v=summer2">
 <body data-game="Roulette">
 <main id="roulette">
  <div class="felt">
@@ -13,7 +13,7 @@
    <div id="result" aria-live="polite"><b>European Roulette</b><span>Choose a chip, then tap a bet</span></div>
    <div id="history" aria-label="Recent spins, newest first"></div>
   </div>
-  <div id="layout" aria-label="Roulette bets"></div>
+  <div id="layout" aria-label="Roulette bets"></div><div id="hint"></div>
  </div>
  <div class="rack">
   <div id="chips"></div>
@@ -22,15 +22,15 @@
   <button id="spin">Spin</button>
  </div>
 </main>
-<dialog id="rules">
+<dialog id="spinView" aria-label="Spinning wheel"><button id="skip">Skip spin</button></dialog><dialog id="rules">
 <h2>European Roulette</h2>
 <p>Choose a chip and tap one or more spaces to bet. Tap again to add chips. Undo removes the latest chip. Rebet restores the previous bets on an empty layout.</p>
-<p>Spin commits the total bet. The ball lands in one of 37 equally likely pockets. Zero only pays a direct bet on 0.</p>
-<ul><li>One number pays 35 to 1.</li><li>A dozen or column (2 to 1) pays 2 to 1. Each column covers every third number starting at 1, 2 or 3.</li><li>Red, black, even, odd and either half pay 1 to 1.</li></ul>
+<p>Spin commits the total bet. The ball lands in one of 37 equally likely pockets. Skip spin reveals the same result immediately. Zero wins only on inside bets that include it.</p>
+<p>Right-click a spot, hold it on a touchscreen or press Delete while focused to remove its latest chip.</p><ul><li>One number pays 35 to 1. A line between two numbers is a split paying 17 to 1.</li><li>Tap a crossing for a corner (8 to 1) or a trio with zero (11 to 1).</li><li>The narrow strip lists three-number streets (11 to 1). Diamonds between streets cover six numbers (5 to 1). The first diamond covers 0, 1, 2 and 3 (8 to 1).</li><li>A dozen or column (2 to 1) pays 2 to 1. Each column covers every third number starting at 1, 2 or 3.</li><li>Red, black, even, odd and either half pay 1 to 1.</li></ul>
 <p>Winning bets also return their stakes. The result shows the net change across all bets.</p>
 </dialog>
 <script src="../wallet.js"></script>
-<script src="table.js"></script>
-<script src="roulette-wheel.js"></script>
-<script src="roulette.js"></script>
+<script src="table.js?v=summer2"></script>
+<script src="roulette-wheel.js?v=summer2"></script>
+<script src="roulette.js?v=summer2"></script>
 </body></html>

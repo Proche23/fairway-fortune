@@ -45,7 +45,9 @@ function showDice(pair,animate=false){
   ],duration)
  })
 }
+let contacts=[]
 function rattle(speed){
+ contacts=[]
  const ctx=Table.audio()
  if(!ctx)return
  // Pair short filtered noise bursts with a resonant knock for each contact.
@@ -61,6 +63,7 @@ function rattle(speed){
   filter.type='bandpass';filter.frequency.value=f*4;filter.Q.value=1.4
   src.connect(filter).connect(gain).connect(Table.output)
   gain.gain.setValueAtTime(amp,t);gain.gain.exponentialRampToValueAtTime(.001,t+.055)
+  contacts.push(src,osc)
   src.start(t)
   osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(f*.45,t+.025)
   const tone=ctx.createGain()
@@ -87,7 +90,7 @@ function bets(){
  for(const [id,v] of pending)all[id]=(all[id]||0)+v
  return all
 }
-function say(title,text){$('#call').textContent=title;$('#outcome').textContent=text}
+function say(title,text){Table.say(title+(state.point?" · Point "+state.point:""));$('#call').textContent=title;$('#outcome').textContent=text}
 function draw(){
  const all=bets(),p=state.point
  $('#puck b').classList.toggle('on',!!p)
@@ -95,8 +98,8 @@ function draw(){
  $('#puck span').textContent=p?'Point is '+p:'Come-out roll'
  $('#stakes b').textContent=fmt(sum(all))
  $('#undo').disabled=$('#clear').disabled=busy||!pending.length
- $('#roll').disabled=busy||(!p&&!sum(all))
- $('#roll').textContent=busy?'Rolling…':p&&!sum(all)?'Free roll':'Roll dice'
+ $('#roll').disabled=!busy&&(!p&&!sum(all))
+ $('#roll').textContent=busy?'Skip roll':p&&!sum(all)?'Free roll':'Roll dice'
  $('#trail').innerHTML='Last rolls '+Array.from({length:6},(_,i)=>'<span>'+(state.history[i]||'–')+'</span>').join('')
  for(const b of buttons){
   const id=b.dataset.id
@@ -179,10 +182,22 @@ for(const b of buttons)b.onclick=()=>{
 }
 $('#undo').onclick=()=>{pending.pop();Table.click();draw()}
 $('#clear').onclick=()=>{pending=[];Table.click();draw()}
-$('#roll').onclick=()=>exclusive(roll)
+$('#roll').onclick=()=>exclusive(()=>{
+ if(!busy)return roll()
+ const latest=read()
+ if(!latest.rolling||latest.id!==state.id)return load()
+ for(const source of contacts)source.stop()
+ for(const a of $('#dice').getAnimations({subtree:true}))a.finish()
+ settle()
+})
+for(const b of buttons)Table.onUndo(b,()=>{
+ if(busy)return
+ const i=pending.findLastIndex(([id])=>id===b.dataset.id)
+ if(i<0)return
+ pending.splice(i,1);Table.click();draw();say('Chip removed','Bets open')
+})
 Table.chips([1,5,10,25,100],v=>chip=v)
 addEventListener('storage',e=>{if(e.key===key)load()})
 addEventListener('pageshow',e=>{if(e.persisted)load()})
 load()
 })()
-

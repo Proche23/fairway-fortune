@@ -70,26 +70,47 @@ const RouletteWheel=(()=>{
  }
  paint(0,.32,480)
  function spin(n,tick){
-   const start=performance.now(),length=matchMedia('(prefers-reduced-motion: reduce)').matches?280:3850
+   const view=document.getElementById('spinView'),skip=document.getElementById('skip')
+   const home=canvas.parentNode
+   view.prepend(canvas);view.showModal()
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+   const duration=reduced?1900:5300
+   // Keep both rotations continuous. At pocket entry the ball couples to the rotor.
    const target=-order.indexOf(n)*arc
-   const turn=tau*2+((target-angle)%tau+tau)%tau
-   let last=0
+   const offset=((target-angle)%tau+tau)%tau
+   const turn=(reduced?(offset<.6?1:0):2)*tau+offset
+   const end=angle+turn
+   const travel=(reduced?1:6)*tau
+   const start=performance.now()
+   let frameId,last=-1
    return new Promise(resolve=>{
-     function frame(now){
-       let p=Math.min(1,Math.max(0,(now-start)/length))
-       if(length<300&&p<1)return requestAnimationFrame(frame)
-       const fall=Math.min(1,Math.max(0,(p-.63)/.27))
-       const rotor=angle+turn*(1-(1-p)**2)
-       const bounce=Math.sin(fall*4*pi)*(1-fall)
-       const ball=tau*5*(1-p)**2.25*(1-fall)+bounce*.24+(rotor-angle-turn)*fall
-       const radius=480-160*fall+Math.abs(bounce)*20
-       const click=Math.floor((tau*5-ball)/(p<.62?pi/2:arc))
-       if(click!==last&&p<.88){last=click;tick(p)}
-       paint(rotor,ball,radius)
-       if(p<1)requestAnimationFrame(frame)
-       else{angle=target;resolve()}
+     function finish(){
+       cancelAnimationFrame(frameId)
+       angle=target;paint(angle,0,320)
+       home.prepend(canvas);view.close()
+       resolve()
      }
-     requestAnimationFrame(frame)
+     skip.onclick=finish
+     view.oncancel=e=>{e.preventDefault();finish()}
+     function frame(now){
+       const p=Math.max(0,Math.min(1,(now-start)/duration))
+       const rotor=angle+turn*(1-(1-p)**1.65)
+       const drop=Math.max(0,Math.min(1,(p-.60)/.23))
+       const approach=Math.max(0,1-p/.83)
+       const bounce=Math.sin(drop*4*pi)*(1-drop)*drop*4
+       const b=-travel*(1-approach**1.8)+(rotor-end)*drop*drop+.12*bounce
+       const radius=480-160*drop*drop*(3-2*drop)+Math.abs(bounce)*27
+       const beat=Math.floor((rotor-b)/(drop>0?arc:pi/4))
+       if(beat!==last&&p<.83){last=beat;tick(p)}
+       paint(rotor,b,radius)
+       if(!reduced&&p<.6){
+         screen.beginPath();screen.arc(0,0,radius,b-pi/2,b-pi/2+.27*(1-p))
+         screen.strokeStyle='#fff9d950';screen.lineWidth=14;screen.stroke()
+       }
+       if(p<1)frameId=requestAnimationFrame(frame)
+       else finish()
+     }
+     frameId=requestAnimationFrame(frame)
    })
  }
  return {spin,hue}
