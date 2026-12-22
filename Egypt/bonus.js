@@ -38,7 +38,7 @@ function reelPlan(r,old,bonus){
    const quick=lateBonus||(!bonus&&seen===2)
    const focus=quick&&x===open.at(-1)
    const start=lateBonus?Math.max(220,end):end
-   const steps=quick?(focus?24:6+index*3):4+index*2
+   const steps=quick?(focus?16:5+index*2):4+index
    const normal=steps*(bonus?74:88)+175
    const brake=quick?start+(focus?1180:92):Math.max(normal,end+80)
    const timing=reelMotion(steps,bonus,quick&&!focus?0:undefined,brake,focus)
@@ -64,18 +64,19 @@ function rowTravel(plan,lead){
  }
  return {frames:poses,duration:total}
 }
-function rollGuardian(pillar,lead){
- const copy=pillar.cloneNode(true)
- copy.querySelector('[id^=cut]')?.remove()
- copy.setAttribute('aria-hidden','true')
- pillar.after(copy)
- const opts={duration:lead+235,fill:'both',easing:'cubic-bezier(.28,0,.23,1)'}
- const run=(el,y)=>el.animate([0,103,100].map((p,i)=>({
-   offset:[0,.82,1][i],transform:'translateY('+(p+y)+'%)'
- })),opts)
- const exit=run(copy,0)
- const enter=run(pillar,-100)
- return enter.finished.then(()=>{exit.cancel();copy.remove();enter.cancel()})
+function updateGuardians(retained,lead){
+ const exits=[]
+ for(const pillar of Array.from($('columns').children)){
+   const col=retained.find(c=>c.x===Number(pillar.dataset.x))
+   if(col){
+     pillar.querySelector('b').textContent='WILD · '+col.left+(col.left===1?' turn':' turns')
+   }else{
+     const out=pillar.animate([{transform:'none'},{transform:'translateY(101%)'}],
+       {duration:lead,easing:'cubic-bezier(.42,0,.68,.50)',fill:'forwards'})
+     exits.push(out.finished.then(()=>pillar.remove()))
+   }
+ }
+ return exits
 }
 function spotlight(x,indexes,plan,bonus,reel){
  const board=$('board')
@@ -83,15 +84,16 @@ function spotlight(x,indexes,plan,bonus,reel){
  const opts={delay:plan.start,duration:length+240,easing:'ease-out'}
  const origin=(x*20+10)+'% '+(indexes.length===1?(Math.floor(indexes[0]/5)*25+12.5):50)+'%'
  const zoom='scale('+Math.min(1.065,1+(innerWidth/$('frame').offsetWidth-1)/2)+')'
- $('frame').animate([{transform:'none',transformOrigin:origin},{transform:zoom,transformOrigin:origin,offset:.23},
+ if(!$('columns').childElementCount&&!board.querySelector('.locked'))$('frame').animate([{transform:'none',transformOrigin:origin},{transform:zoom,transformOrigin:origin,offset:.23},
    {transform:zoom,transformOrigin:origin,offset:.84},{transform:'none',transformOrigin:origin}],opts)
  reel.style.transformOrigin=(x===4?'right':x===0?'left':'center')+' center'
  reel.animate([{transform:'none'},{transform:'scaleX(1.11)',offset:.21},
    {transform:'scaleX(1.11)',offset:.84},{transform:'none'}],{...opts,duration:length})
  const t=plan.start/1000
  for(let j=0;j<6;j++){
-   note(95+j*21,t+j*.16,.18,.18,'triangle',55)
-   bell(3+j,t+j*.16)
+   const beat=t+j*length/6900
+   note(95+j*21,beat,.18,.18,'triangle',55)
+   bell(3+j,beat)
  }
  setTimeout(()=>{
    gust=1
@@ -103,20 +105,32 @@ function spotlight(x,indexes,plan,bonus,reel){
 async function roll(r,old,bonus){
  const cells=$('board').children
  const retained=r.columns.filter(c=>c.left<3)
- renderColumns(retained)
- const lead=motion()?(bonus?440:620):750
+
+ const factor=fast ? .38 : .66
+ const lead=bonus?340:400
+ const board=$('board')
+ const pitch=(board.clientHeight+2)/4
+ const width=(board.clientWidth-8)/5
+ board.classList.add('inMotion')
  const drums=document.createElement('div')
  drums.className='drums'
  drums.setAttribute('aria-hidden','true')
  $('board').append(drums)
- const guardians=Array.from($('columns').children).map(pillar=>rollGuardian(pillar,lead))
+ const guardians=updateGuardians(retained,lead*factor)
  await Promise.all([...guardians,...reelPlan(r,old,bonus).map(async plan=>{
    const {x,steps,brake,kind,focus}=plan
-   const {frames,duration}=rowTravel(plan,lead)
+   const {frames,duration:baseDuration}=rowTravel(plan,lead)
+   const duration=baseDuration*factor
    // Extra symbols above and below keep the window filled through the rebound.
    const tape=Array.from({length:steps+10},()=>Math.floor(Math.random()*9))
    for(let y=0;y<4;y++){
      const i=x+5*y
+     if(bonus&&old[i]===9){
+       // Keep the held tile above the drum. Never feed copies of it down the strip.
+       tape[y+1]=Math.floor(Math.random()*8)
+       tape[y+steps+5]=Math.floor(Math.random()*8)
+       continue
+     }
      tape[y+1]=r.landed[i]
      tape[y+steps+5]=old[i]
    }
@@ -124,20 +138,21 @@ async function roll(r,old,bonus){
    for(let y=0;y<4;y++){
      const i=x+y*5,slot=cells[i]
      slot.classList.remove('hit')
+     if(bonus&&old[i]===9)continue
      indexes.push(i)
      slot.className='cell rolling'
      slot.replaceChildren()
    }
-   // Locked beetles ride the strip and land in their original positions.
+   // Only open windows show the moving strip.
    const reel=document.createElement('div')
    reel.className='drum'
    reel.style.gridColumn=x+1
-   reel.innerHTML='<div class="strip">'+tape.map(v=>'<div class="tileFace symbol'+v+'">'+art(v)+'</div>').join('')+'</div>'
+   reel.append(makeStrip(tape,x,width,pitch))
    drums.append(reel)
    const travel=reel.firstChild.animate(frames,{duration,fill:'both'})
-   if(motion()&&focus)spotlight(x,indexes,{...plan,start:plan.start+lead,duration},bonus,reel)
-   else if(x===0)for(let j=1;j<steps+4;j++)note(1300,j*(brake+lead)/(steps+4)/1000,.034,.036,'triangle',360)
-   await wait(brake+lead)
+   if(motion()&&focus)spotlight(x,indexes,{...plan,start:(plan.start+lead)*factor,duration},bonus,reel)
+   else if(x===0)for(let j=1;j<steps+4;j++)note(1300,j*(brake+lead)*factor/(steps+4)/1000,.034,.036,'triangle',360)
+   await wait((brake+lead)*factor)
    note(700+x*65,0,.064,.16,'triangle',90)
    if(kind){
      note(1150,.075,.043,.062,'triangle',430)
@@ -153,7 +168,8 @@ async function roll(r,old,bonus){
    }
  })])
  drums.remove()
- await wait(120)
+ board.classList.remove('inMotion')
+ await wait(fast?30:65)
 }
 function guardianSky(anubis){
  const energy=anubis
@@ -172,26 +188,23 @@ function guardianSky(anubis){
    '<svg class="storm" viewBox="0 0 100 340" preserveAspectRatio="none">'+energy+'</svg>'+
    '<div class="rings"><u></u><u></u><u></u></div>'
 }
-function renderColumns(columns){
- $('columns').innerHTML=columns.map(({x,person,left})=>{
+function renderColumns(columns,append=false){
+ const html=columns.map(({x,person,left})=>{
    const anubis=person===7
    const name=Temple.names[person]
-   const id='cut'+x
-   // The two staffs and robe hems cross the midpoint of the original illustration.
-   const boundary='542 0 542 1240 490 1340 490 1536'
-   const poly=anubis?'0 0 '+boundary+' 0 1536':'1024 0 '+boundary+' 1024 1536'
    return '<div class="pillar '+(anubis?'jackal':'queen')+'" data-x="'+x+'" style="grid-column:'+(x+1)+'">'+
      '<div class="sanctum" aria-hidden="true">'+guardianSky(anubis)+
      Array.from({length:15},(_,i)=>'<div class="mote" style="left:'+((i*37)%99)+'%;animation-delay:-'+(i*.53)+'s;animation-duration:'+(2+i%5*.65)+'s"></div>').join('')+
-     '</div><span>'+name+'</span><svg role="img" aria-label="'+name+' full wild column" viewBox="'+(anubis?-4:486)+' -14 552 1564" preserveAspectRatio="xMidYMid meet">'+
-     '<clipPath id="'+id+'"><polygon points="'+poly+'"/></clipPath><image href="guardians.png" width="1024" height="1536" clip-path="url(#'+id+')"/></svg>'+
+     '</div><span>'+name+'</span><div class="portrait" role="img" aria-label="'+name+' full wild column"><div></div></div>'+
      '<b>WILD · '+left+(left===1?' turn':' turns')+'</b></div>'
  }).join('')
+ if(!append)$('columns').replaceChildren()
+ $('columns').insertAdjacentHTML('beforeend',html)
 }
 async function expandColumns(r){
  if(!r.arrivals.length)return
  await wait(280)
- renderColumns(r.columns)
+ renderColumns(r.arrivals,true)
  $('status').textContent=r.arrivals.map(c=>Temple.names[c.person]).join(' + ')+' • 3 turns'
  for(const c of r.arrivals){
    const pillar=$('columns').querySelector('[data-x="'+c.x+'"]')
@@ -318,5 +331,7 @@ function showLines(hits,bet){
  }
  lineTimer=setTimeout(next,1300)
 }
+
+
 
 

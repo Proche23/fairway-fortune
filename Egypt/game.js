@@ -4,7 +4,9 @@ const state={bet:5,free:0,total:0,volume:50,music:42,muted:false,board:[0,5,3,1,
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
-let busy=false,automatic=false,autoTimer
+let busy=false,automatic=false,autoTimer,remaining=0,fast=false
+const picker=$('picker')
+try{fast=localStorage.getItem('scarab.fast')==='1'}catch{}
 state.columns=[]
 function save(){
  const {bet,free,total,board,music,columns}=state
@@ -64,14 +66,16 @@ function hud(){
  const short=!state.free&&state.cash<state.bet*100
  if(!busy&&short)automatic=false
  $('spin').disabled=busy||automatic||short
- $('auto').disabled=!automatic&&short
- $('auto').textContent=automatic?'■ Stop':'↻ Auto'
+ $('auto').disabled=!automatic&&(short||busy)
+ $('auto').textContent=automatic?'■ Stop '+remaining:'↻ Auto'
+ $('fast').setAttribute('aria-pressed',String(fast))
  $('auto').setAttribute('aria-pressed',String(automatic))
  $('halt').hidden=!automatic
  $('less').disabled=busy||automatic||state.free||state.bet===1
  $('more').disabled=busy||automatic||state.free||state.bet===100
  $('sound').textContent=state.muted||!state.volume?'♫ ×':'♫'
  $('volume').value=state.volume
+ $('level').textContent=state.volume+'%'
  $('music').value=state.music
  if(!busy&&short)$('status').textContent='Lower bet or refresh funds in Hub'
 }
@@ -96,14 +100,19 @@ function refresh(){
  hud()
 }
 Bank.connect('egypt',state,refresh)
+state.volume=50
 addEventListener('storage',e=>{if(e.key===key)refresh()})
 refresh()
 async function play(){
- if(busy||panel.open)return
+ if(busy||panel.open||picker.open)return
  unlock()
  restore()
  const {bet,free,board}=state,bonus=free>0
  if(!bonus&&state.cash<bet*100)return hud()
+ if(automatic&&!bonus){
+   if(!remaining)return stopAuto()
+   remaining--
+ }
  busy=true
  try{
    hud()
@@ -157,13 +166,15 @@ async function play(){
    busy=false
    Bank.sync('egypt',state)
    music(!!state.free)
+   if(!remaining&&!state.free)automatic=false
    hud()
-   if(automatic)scheduleAuto(state.total?1050:500)
+   if(automatic)scheduleAuto(state.total?(fast?430:820):(fast?120:300))
  }
 }
 function stopAuto(){
  clearTimeout(autoTimer)
  automatic=false
+ remaining=0
  hud()
 }
 function scheduleAuto(delay){
@@ -176,9 +187,29 @@ function scheduleAuto(delay){
 $('auto').onclick=()=>{
  if(automatic)return stopAuto()
  unlock()
- automatic=true
- hud()
- if(!busy)scheduleAuto(0)
+ bell(4)
+ $('stake').textContent=money(state.bet*100)+' per paid spin. Free spins don’t use up your count.'
+ picker.showModal()
+}
+for(const count of [5,10,25,50,100]){
+ const option=document.createElement('button')
+ option.textContent=count
+ option.onclick=()=>{
+   picker.close()
+   unlock()
+   remaining=count
+   automatic=true
+   hud()
+   scheduleAuto(0)
+ }
+ $('counts').append(option)
+}
+$('fast').onclick=()=>{
+ unlock()
+ fast=!fast
+ try{localStorage.setItem('scarab.fast',fast?'1':'0')}catch{}
+ $('fast').setAttribute('aria-pressed',String(fast))
+ bell(fast?9:3)
 }
 $('halt').onclick=stopAuto
 addEventListener('pagehide',stopAuto)

@@ -166,3 +166,38 @@ aside:has(#countPrize){inset:50% 0 auto;transform:translateY(-50%);border:0;back
 @keyframes stream{to{stroke-dashoffset:-378}}
 @keyframes surge{0%{opacity:0;transform:translateY(0) scale(.7)}15%{opacity:.85}100%{opacity:0;transform:translateY(-700%) scale(1.35)}}
 @media(prefers-reduced-motion:reduce){.sanctum *{animation:none!important}}
+.audio,.audio label{display:flex;align-items:center;gap:6px}
+.audio label{background:#28150ee6;border:1px solid #deaa5d;border-radius:10px;padding:4px 7px;color:#ffdf9c;font-size:16px}
+#volume{width:min(9vw,118px);margin:0;height:28px;accent-color:#ffcb54}
+#level{min-width:34px}
+#ribbon{padding:3px 1.6%;gap:1%}
+#fast{min-height:28px;padding:2px 10px;border:1px solid #d79c47;box-shadow:none;white-space:nowrap;border-radius:7px}
+#fast[aria-pressed=true]{background:#ffcf69;color:#3a1605;box-shadow:0 0 10px #f7b942aa}
+#picker{width:min(92vw,420px)}
+#counts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#counts button{font:24px Bold;color:#ffe79d;padding:10px 0}
+#picker p:last-child{font-size:14px;color:#ffd483;margin-bottom:0}
+#auto[aria-pressed=true]{font-size:1em}
+@media(max-width:1260px) and (orientation:landscape){
+ .audio label{position:absolute;left:calc(8svh + 30px);top:50%;transform:translateY(-50%);font-size:min(2.5svh,16px)}
+ #volume{width:7vw;height:3svh}
+ header h1{font-size:min(3.4vw,6svh)}
+}
+@media(orientation:portrait){
+ .audio label{position:static;font-size:14px}
+ #volume{width:min(26vw,136px)}
+ #ribbon{font-size:3.1vw}
+ #fast{padding:2px 6px}
+ #auto[aria-pressed=true]{font-size:1.28em}
+}
+@media(orientation:portrait) and (min-width:701px){header h1{top:100%}header{margin-bottom:4svh}}
+@media(max-height:520px) and (orientation:landscape){#fast{min-height:0}#level{min-width:22px}}
+.strip canvas{position:static;display:block;width:100%;pointer-events:none}#board.inMotion~#columns .pillar>svg{animation-play-state:paused}
+.portrait{container-type:size;display:grid;place-items:center;width:100%;height:100%;z-index:1}
+.portrait>div{width:min(100%,35.29cqh);aspect-ratio:552/1564;background:url(guardians.png) no-repeat;background-size:185.5% 98.21%;background-position:-.85% 50%}
+.jackal .portrait>div{clip-path:polygon(0 0,99% 0,99% 80%,89.5% 86%,89.5% 100%,0 100%)}
+.queen .portrait>div{background-position:103% 50%;clip-path:polygon(10% 0,100% 0,100% 100%,0 100%,0 86%,10% 80%)}
+#board.inMotion~#columns .sanctum .storm{animation-play-state:paused}
+#board.inMotion~#columns .sanctum :is(.bolt,.silk,.orb,.rings u){animation-play-state:paused}
+#board .cell.locked .glyph{animation:none}
+#board .cell.locked{position:relative;z-index:2}

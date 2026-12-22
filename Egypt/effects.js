@@ -14,7 +14,7 @@ function desert(){
  let t=0,last=-100
  function sweep(now){
    if(motion())requestAnimationFrame(sweep)
-   if(now-last<32)return
+   if(now-last<32||$("board").classList.contains("inMotion"))return
    last=now
    const w=innerWidth,h=innerHeight
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -120,3 +120,4 @@ async function countWin(amount,bet,full,summary){
    banner.replaceChildren()
  }
 }
+

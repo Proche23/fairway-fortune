@@ -3,15 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" as="image" href="jade.png"><link rel="preload" as="image" href="rise.png"><link rel="preload" as="image" href="guardians.png"><title>Scarab Ascension</title>
 <link rel="preload" as="image" href="royals.png">
-<link rel="stylesheet" href="style.css?v=rowroll">
-<link rel="stylesheet" href="dunes.css?v=rowroll">
+<link rel="stylesheet" href="style.css?v=swift">
+<link rel="stylesheet" href="dunes.css?v=swift">
 </head><body>
 <canvas aria-hidden="true"></canvas>
-<header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
+<header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div class="audio"><label><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="50"><output id="level" for="volume">50%</output></label><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
 <section><span id="boost">20 lines</span><span id="status" role="status"></span><span id="bugs"></span></section>
 <div id="frame"><div id="board"></div><div id="columns"></div><svg id="wins" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"></svg><aside hidden></aside></div>
-<div id="ribbon"><span id="feature"></span><span id="result"></span></div>
+<div id="ribbon"><button id="fast" aria-label="Fast mode" aria-pressed="false">» Fast</button><span id="feature"></span><span id="result"></span></div>
 <footer>
 <div>Balance<b id="cash"></b></div>
 <div class="bets"><button id="less" aria-label="Decrease bet">−</button><div>Bet<b id="bet"></b></div><button id="more" aria-label="Increase bet">+</button></div>
@@ -26,7 +26,7 @@
 <dialog><form method="dialog"><button aria-label="Close">×</button></form>
 <h2>Scarab Ascension</h2>
 <p>One spin plays all 20 lines. Match three or more symbols from the left. Scarabs substitute for any symbol. Only the highest win on each line pays.</p>
-<p>Auto repeats paid and free spins at your selected bet. Stop or Escape ends the run after the current spin. Opening help, leaving the tab or running out of play dollars stops Auto.</p><h3>Anubis awakens</h3>
+<p>Auto runs your selected number of paid spins, plus any free spins you earn. Fast shortens reel travel and the pause between pulls. Stop or Escape ends the run after the current spin. Opening help, leaving the tab or running out of play dollars stops Auto.</p><h3>Anubis awakens</h3>
 <p>Land 3+ wild beetles anywhere to start the bonus. Each gives you a free spin. All wild rows and columns expand before lines pay. Colored lines trace winning matches.</p>
 <p>Every new beetle on a free spin adds another spin. Two or more beetles in one horizontal row on the same pull turn all five spaces into wild beetles. Those wilds stay until the bonus ends. They never add spins.</p>
 <p>A lone beetle counts as wild for that pull and disappears after scoring. Each new locked row awards a prize in order of completion — 1×, 2×, 5× and 100× your bet. Fill the board or run out of spins to finish.</p>
@@ -37,10 +37,20 @@
 <h3>Paid spin payouts × total bet</h3><table id="rates"></table>
 <h3>Paylines</h3><div id="paths"></div>
 <p><label>Music <input type="range" id="music"></label></p>
-<label>Master volume <input type="range" id="volume"></label>
+
 </dialog>
-<script src="../wallet.js"></script><script src="engine.js?v=rowroll"></script><script src="sound.js?v=rowroll"></script><script src="bonus.js?v=rowroll"></script><script src="game.js?v=rowroll"></script><script src="effects.js?v=rowroll"></script>
+<dialog id="picker" aria-labelledby="pickTitle">
+<form method="dialog"><button aria-label="Cancel">×</button></form>
+<h2 id="pickTitle">Auto spin</h2>
+<p id="stake"></p>
+<div id="counts"></div>
+<p>Choose a count to start. Press Stop anytime.</p>
+</dialog>
+<script src="../wallet.js"></script><script src="engine.js?v=swift"></script><script src="sound.js?v=swift"></script><script src="drums.js?v=swift"></script><script src="bonus.js?v=swift"></script><script src="game.js?v=swift"></script><script src="effects.js?v=swift"></script>
 </body></html>
+
+
+
 
 
 
