@@ -1,0 +1,105 @@
+@font-face{font-family:DiceBold;src:url(../game/barlow-condensed-latin-800-normal.woff2)}
+#craps{--ink:#fff7da;--gold:#ffda88;--line:#d7f6ffb3;--die:clamp(60px,6.4vw,85px);color:var(--ink);margin:18px auto;width:min(96vw,1150px);text-align:center}
+#craps *{box-sizing:border-box}
+#pit{background:radial-gradient(ellipse at 25% 30%,#1b6793,transparent 55%),linear-gradient(145deg,#043756,#104c72 60%,#032a48);position:relative;isolation:isolate;display:grid;grid-template-columns:35% 1fr;gap:2%;padding:24px;border:4px ridge #e5bb71;border-radius:44px;box-shadow:0 11px 22px #0006,inset 0 2px 20px #0009}
+#pit:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:.28;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+#pit:after{content:"";position:absolute;inset:7px;border-radius:34px;pointer-events:none;border:1px dashed #ffe9ad80}
+#throw{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-width:0}
+#puck{display:flex;align-items:center;gap:12px;font:24px DiceBold;text-transform:uppercase;letter-spacing:2px}
+#puck b{width:56px;border-radius:50%;aspect-ratio:1;background:linear-gradient(#213846,#030c17);border:3px double var(--ink);box-shadow:0 4px 0 #06131c,0 5px 7px #0019;font:22px/50px DiceBold;letter-spacing:0}
+#puck b.on{color:#081729;background:linear-gradient(#fff,#e3d4b6);border-color:#132231}
+#dice{display:flex;align-items:center;justify-content:center;gap:calc(var(--die)*.9);height:calc(var(--die)*2.1);position:relative;width:100%;pointer-events:none;z-index:3}
+.die{width:var(--die);height:var(--die);position:relative}
+.die:after{content:"";position:absolute;inset:20% 0 -26%;background:#001523ac;filter:blur(8px);transform:rotate(14deg);border-radius:20%;z-index:-1}
+.die:last-child:after{transform:rotate(-17deg)}
+.die>div,.cube{width:100%;height:100%;transform-style:preserve-3d}
+.die>div{transform:rotateZ(15deg) rotateX(-19deg) rotateY(19deg)}
+.die:last-child>div{transform:rotateZ(-16deg) rotateX(-16deg) rotateY(-20deg)}
+.cube>div{position:absolute;inset:0;border-radius:12%;background:linear-gradient(140deg,#ff7975,#e8172d 39%,#aa001c);box-shadow:inset 0 0 3px 1px #ffb99c,inset 0 -4px 6px #930010,inset 0 5px 6px #fff4;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9%;backface-visibility:hidden}
+.cube>div:before{content:"";position:absolute;inset:0;border-radius:inherit;background:#3b000ed1;opacity:.45}
+.cube .top:before{opacity:0}
+.cube i{border-radius:50%;margin:11%;background:radial-gradient(at 55% 65%,white 20%,#fff9e3 60%,#c8a598);box-shadow:0 1px 1px #ff6767,0 -1px 2px #560000;position:relative}
+#call{font:clamp(27px,3vw,38px)/1 DiceBold;color:var(--gold);text-shadow:0 3px 2px #021327aa}
+#outcome{font:600 15px/1.4 system-ui;min-height:2.8em;margin-top:7px;text-wrap:balance}
+#trail{display:flex;gap:5px;align-items:center;font:17px DiceBold;color:#cae8ff}
+#trail span{display:block;width:30px;border-radius:50%;line-height:30px;background:#062641a8}
+#trail span:first-of-type{color:#112a3d;background:var(--gold)}
+#layout{font:22px DiceBold;text-transform:uppercase}
+#craps button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+#craps button:disabled{cursor:default}
+#layout button{position:relative;background:#06294524;border:none;box-shadow:0 0 0 1px var(--line);text-transform:uppercase;line-height:1.08;padding:8px 0}
+#layout small{display:block;font:16px DiceBold;color:#c3e6ff}
+#places,.props,.lines{display:grid;grid-template-columns:repeat(6,1fr);gap:1px}
+#places button{font:38px/1 DiceBold}
+#places button.point{background:#ffd57433;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+#places button:first-child,.lines button:first-child{border-radius:12px 0 0 12px}
+#places button:last-child,.lines button:last-child{border-radius:0 12px 12px 0}
+#layout .group{font:14px DiceBold;letter-spacing:3px;color:#b6dbf5;display:flex;align-items:center;gap:12px;margin:7px 0}
+#layout .group:first-child{margin-top:0}
+.group:before,.group:after{content:"";height:1px;background:#cfe6ff55;flex:1}
+#layout [data-id=field]{width:100%;border-radius:12px 12px 0 0;margin-bottom:1px}
+#layout [data-id=field] small{display:inline;margin-left:8px}
+.numbers{display:flex;justify-content:center;align-items:center;gap:4%;font:30px DiceBold;margin-bottom:3px}
+.numbers em{font:24px/34px DiceBold;width:36px;border:1px solid;border-radius:50%;color:var(--gold)}
+.props button{grid-column:span 2}
+#layout [data-id=seven]{color:#ffdfaf;background:#73082644}
+#layout .props button:first-child{border-radius:0 0 0 12px}
+#layout .props button:last-child{border-radius:0 0 12px 0}
+.lines button{grid-column:span 3;font-size:26px!important;letter-spacing:.06em}
+#layout [data-id=pass]{background:#ffcf6726;color:#ffe1a2}
+#layout .lines button:disabled{background:#05172e66;color:#abbdc8}
+#layout button.mark{animation:hit 1.5s ease-out}
+@keyframes hit{0%,45%{background:#ffe48d6b;box-shadow:inset 0 0 0 3px #ffeb9c}}
+#layout button:focus-visible{outline:3px solid white;z-index:2}
+@media(hover:hover){#layout button:enabled:hover{background:#d2eaff33}#actions button:enabled:hover{filter:brightness(1.17)}}
+#layout button:enabled:active{background:#fff3}
+#layout button[data-bet]:after{content:attr(data-bet);position:absolute;right:3%;bottom:4%;min-width:36px;height:36px;padding:0 2px;box-sizing:border-box;line-height:30px;border-radius:50%;background:#a11228;border:3px dashed white;box-shadow:0 3px #670313,0 5px 9px #021328aa;letter-spacing:0;color:white;font-family:DiceBold;font-size:15px;animation:bet .16s ease-out}
+@keyframes bet{from{transform:translateY(8px) scale(1.12)}}
+#rail,#actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rail{padding:20px 2%}
+#stakes{display:grid;font:26px DiceBold;line-height:1.1}
+#stakes span{font:14px system-ui;color:#c0d4d9}
+#actions button{background:#10292f;border:1px solid #739094;border-radius:10px;font:20px DiceBold;height:50px;padding:0 18px}
+#actions button:disabled{opacity:.56}
+#actions #roll{background:linear-gradient(#ffebac,#dba24b);color:#301d06;border:1px solid #ffe797;min-width:156px;box-shadow:0 4px #875521;text-transform:uppercase;font-size:24px}
+@media(max-width:840px){
+ #craps{--die:50px;margin-top:10px}
+ #pit{grid-template-columns:1fr;gap:12px;padding:17px;border-radius:26px}
+ #pit:after{border-radius:18px;inset:5px}
+ #throw{display:grid;grid-template-columns:45% 55%;row-gap:5px}
+ #puck{font-size:16px;letter-spacing:.5px;gap:7px;justify-content:center}
+ #puck b{width:32px;font:14px/26px DiceBold}
+ #dice{grid-row:1/3;height:100px;gap:19%}
+ #outcome{font-size:12px;margin-top:3px}
+ #call{font-size:22px}
+ #trail{grid-column:1/-1;justify-content:center;font-size:14px}
+ #trail span{width:23px;line-height:23px}
+ #layout{font-size:18px}
+ #layout small{font-size:13px}
+ #layout button{padding:5px 0}
+ #layout .group{margin:5px 0;font-size:12px}
+ #places button{font-size:28px}
+ .numbers{font-size:23px}
+ .numbers em{font:20px/26px DiceBold;width:28px}
+ .lines button{font-size:20px!important}
+ #rail{flex-wrap:wrap;padding:12px 1%}
+ #actions{flex:1;gap:5px}
+ #actions button{padding:0 12px;height:44px;font-size:17px}
+ #actions #roll{flex:1;min-width:90px;font-size:20px}
+ #layout button[data-bet]:after{min-width:28px;height:28px;font:13px/24px DiceBold;border-width:2px}
+}
+@media(max-width:660px){#rail #chips{width:100%;justify-content:center}}
+@media(max-width:380px){#craps{--die:39px}#actions button{padding:0 7px}#puck{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#layout button,#layout button:after{animation:none!important}}
+
+@media(min-width:841px) and (min-height:700px){
+ #craps{margin-top:clamp(22px,6vh,82px)}
+ #layout button{padding-block:clamp(9px,1.65vh,20px)}
+ #rail{padding-block:30px}
+}
+@media(min-width:381px) and (max-width:410px){#craps{--die:46px}}
+@media(max-width:840px) and (min-height:775px){
+ #pit{padding-block:26px;gap:18px}
+ #layout button{padding-block:8px}
+ #rail{gap:19px;padding-block:21px}
+}

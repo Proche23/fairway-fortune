@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>European Roulette • Game Hub</title>
+<link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="roulette.css">
+<body data-game="Roulette">
+<main id="roulette">
+ <div class="felt">
+  <canvas id="wheel" aria-label="Single-zero roulette wheel"></canvas>
+  <div class="round">
+   <div id="result" aria-live="polite"><b>European Roulette</b><span>Choose a chip, then tap a bet</span></div>
+   <div id="history" aria-label="Recent spins, newest first"></div>
+  </div>
+  <div id="layout" aria-label="Roulette bets"></div>
+ </div>
+ <div class="rack">
+  <div id="chips"></div>
+  <div class="edit"><button id="undo">Undo</button><button id="clear">Clear</button><button id="repeat">Rebet</button></div>
+  <div class="stake">Total bet <strong id="total"></strong></div>
+  <button id="spin">Spin</button>
+ </div>
+</main>
+<dialog id="rules">
+<h2>European Roulette</h2>
+<p>Choose a chip and tap one or more spaces to bet. Tap again to add chips. Undo removes the latest chip. Rebet restores the previous bets on an empty layout.</p>
+<p>Spin commits the total bet. The ball lands in one of 37 equally likely pockets. Zero only pays a direct bet on 0.</p>
+<ul><li>One number pays 35 to 1.</li><li>A dozen or column (2 to 1) pays 2 to 1. Each column covers every third number starting at 1, 2 or 3.</li><li>Red, black, even, odd and either half pay 1 to 1.</li></ul>
+<p>Winning bets also return their stakes. The result shows the net change across all bets.</p>
+</dialog>
+<script src="../wallet.js"></script>
+<script src="table.js"></script>
+<script src="roulette-wheel.js"></script>
+<script src="roulette.js"></script>
+</body></html>

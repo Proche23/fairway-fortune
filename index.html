@@ -44,11 +44,34 @@ footer small{max-width:55%}
 main{width:min(94vw,1160px)}
 #egypt h2{font:bold clamp(23px,2.9vw,34px)/1 Georgia;text-transform:uppercase;color:#ffdc77}
 @media(min-width:681px) and (max-width:930px){section{gap:10px}.cover,footer{padding-inline:10px}article a{min-width:66px}.cover small{font-size:16px}}
+.categories{padding:0;gap:5px}
+.categories a{min-width:0;background:transparent;color:#d2e4da;border-color:transparent}
+.categories a[aria-current]{background:#143636;color:#ffdf97;border-color:#c7a465}
+.categories a:hover{background:#1c4847}
+.shelf{display:flex;align-items:center;gap:16px;margin:18px 0 0;color:#ffdfa0;font:25px Bold}
+.shelf:after{content:"";height:1px;background:linear-gradient(90deg,#c7a46599,#c7a46522);flex:1}
+[hidden]{display:none}
+article{min-width:0}
+.cover{height:clamp(170px,24vh,248px);padding:16px}
+.tables .cover{background:linear-gradient(transparent 28%,#091b2099 63%,#091b20),var(--art) center top/cover}
+.tables h2{font-size:clamp(32px,3.2vw,43px)}
+article footer{padding:0 16px 14px}
+@media(max-width:930px){.cover,article footer{padding-inline:10px}}
+@media(max-width:680px){
+.categories{gap:1px}.funds{gap:3px;margin-top:12px}
+.categories a,#refresh{font-size:clamp(14px,4.3vw,17px);padding:7px 6px}
+.shelf{margin-top:12px;font-size:21px}
+.cover{height:132px;padding:12px}.tables .cover{background:linear-gradient(transparent 55%,#091b20),linear-gradient(90deg,#091b20 calc(100% - 225px),transparent calc(100% - 120px)),var(--art) right top/auto 112% no-repeat}
+article footer{padding:0 12px 10px}
+}
 </style>
 <main>
 <header><h1>Game Hub</h1><div><small>Shared play balance</small><b id="wallet"></b></div></header>
-<div class="funds"><p class="prompt">Choose a game</p><button id="refresh">Refresh Funds</button></div>
-<section aria-label="Games">
+<div class="funds"><nav class="categories" aria-label="Game categories">
+<a href="#all">All Games</a><a href="#slots">Slots</a><a href="#tables">Table Games</a>
+</nav><button id="refresh">Refresh Funds</button></div>
+<div class="shelf slots">Slots</div>
+<section class="slots" aria-label="Slots">
 <article id="golf"><div class="cover" style="--art:url('game/pine.jpg')"><h2>Fairway Fortune</h2><small>25 courses • Solo or 2–8 player duels</small></div>
 <footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=funds2">Play</a></footer></article>
 <article id="pirate"><div class="cover" style="--art:url('Pirate Game/assets/0.jpg')"><h2>Blackwake Bounty</h2><small>Four islands • Naval battles</small></div>
@@ -56,10 +79,30 @@ main{width:min(94vw,1160px)}
 <article id="egypt"><div class="cover" style="--art:url('Egypt/gates.png');background-position:left center"><h2>Scarab Ascension</h2><small>Wild guardians • Auto spin</small></div>
 <footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=swift">Play</a></footer></article>
 </section>
+<div class="shelf tables">Table Games</div>
+<section class="tables" aria-label="Table Games">
+<article><div class="cover" style="--art:url('tables/roulette.jpg')"><h2>Roulette</h2><small>European • Single zero</small></div>
+<footer><small>Straight up pays 35 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html">Play</a></footer></article>
+<article><div class="cover" style="--art:url('tables/craps.jpg')"><h2>Craps</h2><small>Pass Line • Field • Place bets</small></div>
+<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html">Play</a></footer></article>
+<article><div class="cover" style="--art:url('tables/blackjack.jpg')"><h2>Blackjack</h2><small>Six decks • Dealer stands on 17</small></div>
+<footer><small>Blackjack pays 3 to 2</small><a aria-label="Play Blackjack" href="tables/blackjack.html">Play</a></footer></article>
+</section>
 <p id="message" role="status">All games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
 </main>
 <script src="wallet.js?v=funds2"></script>
 <script>
+function category(){
+ const selected=['#tables','#slots'].includes(location.hash)?location.hash:'#all'
+ for(const a of document.querySelectorAll('.categories a')){
+   if(a.hash===selected)a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ }
+ for(const group of document.querySelectorAll('.slots,.tables')){
+   group.hidden=selected!=='#all'&&!group.classList.contains(selected.slice(1))
+ }
+}
+addEventListener('hashchange',category);category()
 function render(){
  document.getElementById('wallet').textContent=(Bank.read()/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 }
@@ -69,3 +112,4 @@ document.getElementById('refresh').onclick=()=>{
 }
 addEventListener('pageshow',render);addEventListener('storage',render);render()
 </script></html>
+

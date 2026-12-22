@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackjack • Game Hub</title>
+<link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="blackjack.css">
+<body data-game="Blackjack">
+<main id="blackjack">
+ <div id="felt">
+  <div id="shoe" aria-hidden="true"></div>
+  <svg class="filigree" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true">
+   <defs><g id="wing" fill="none" stroke="currentColor">
+    <path d="M 3 136 Q 123 221 303 236 M 3 147 Q 130 235 288 241 M3 157 Q114 234 262 244"/>
+    <path d="M 3 327 Q 100 386 303 389 M 3 334 Q 108 395 272 394"/>
+    <path d="M 288 235 l 10 -4 l 10 5 l -11 4 Z" fill="currentColor"/>
+   </g></defs>
+   <use href="#wing"/><use href="#wing" transform="translate(1000 0) scale(-1 1)"/>
+  </svg>
+  <div id="house"></div>
+  <div id="bjprize" aria-hidden="true"></div>
+  <svg class="stamp" viewBox="0 0 460 90" aria-hidden="true">
+   <defs><path id="arc" d="M 0 20 Q 230 108 460 20"/></defs>
+   <path d="M4 1Q230 91 456 1M4 28Q230 118 456 28" fill="none" stroke="currentColor" stroke-width="1.4"/>
+   <text text-anchor="middle" font-family="Georgia,serif" font-size="19" letter-spacing="1.7" fill="currentColor" font-weight="bold"><textPath href="#arc" startOffset="50%">♦  BLACKJACK PAYS 3 TO 2  ♦</textPath></text>
+   <text x="230" y="89" text-anchor="middle" fill="currentColor" font-family="Bold" font-size="14" letter-spacing="2">DEALER STANDS ON ALL 17s</text>
+  </svg>
+  <div id="players"></div>
+ </div>
+ <div id="bjpanel">
+  <div class="bjinfo"><span id="wager"></span><span id="bjstatus" role="status"></span></div>
+  <div id="betbar"><div id="chips" data-additive></div><div class="bjbuttons"><button id="clearbet">Clear</button><button id="deal" class="bjgold">Deal</button></div></div>
+  <div id="actions" hidden><button id="split">Split</button><button id="double">Double</button><button id="stand">Stand</button><button id="hit" class="bjgold">Hit</button></div>
+ </div>
+</main>
+<dialog id="rules">
+<h2>Blackjack</h2>
+<p>Choose chips to add to your bet, then deal. Beat the dealer without going over 21. Aces count as 1 or 11, face cards as 10. A fresh six-deck shoe is shuffled for each round.</p>
+<p><b>Hit</b> draws a card. <b>Stand</b> ends your turn. <b>Double</b> on your first two cards to match your bet and take just one more card.</p>
+<p><b>Split</b> a matching rank once for a second equal bet. Play left to right. You may double after splitting. Split aces receive one more card each.</p>
+<p>The dealer checks for blackjack before you act and stands on all 17s. A two-card 21 before splitting pays 3 to 2. Other wins pay even money. Ties return your bet. A natural beats any other 21.</p>
+<p>Finish the round before leaving. Leaving forfeits open bets.</p>
+</dialog>
+<script src="../wallet.js"></script>
+<script src="table.js"></script>
+<script src="blackjack-art.js"></script>
+<script src="blackjack.js"></script>
+</body>
+</html>
+

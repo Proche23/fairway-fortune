@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Craps • Game Hub</title>
+<link rel="stylesheet" href="table.css"><link rel="stylesheet" href="craps.css">
+<body data-game="Craps">
+<main id="craps">
+<div id="pit">
+ <div id="throw">
+  <div id="puck"><b>OFF</b><span>Come-out roll</span></div>
+  <div id="dice" aria-hidden="true"></div>
+  <div aria-live="polite"><div id="call">Place your bets</div><div id="outcome">Choose a chip, then tap the felt.<br>Try the Pass Line to start.</div></div>
+  <div id="trail">Last rolls</div>
+ </div>
+ <div id="layout">
+  <div class="group">Place bets</div>
+  <div id="places"></div>
+  <div class="group">One roll</div>
+  <button data-id="field"><span class="numbers"><em>2</em> <span>3</span><span>4</span><span>9</span><span>10</span><span>11</span> <em>12</em></span>Field <small>1:1 &nbsp; · &nbsp; 2 and 12 pay double</small></button>
+  <div class="props">
+   <button data-id="craps">Any Craps <small>2, 3, 12 &nbsp; · &nbsp; 7:1</small></button>
+   <button data-id="seven">Any 7 <small>4:1</small></button>
+   <button data-id="yo">Eleven <small>15:1</small></button>
+  </div>
+  <div class="group">Line bets</div>
+  <div class="lines">
+   <button data-id="pass">Pass Line <small>1:1</small></button>
+   <button data-id="dont">Don’t Pass <small>1:1 · Bar 12</small></button>
+  </div>
+ </div>
+</div>
+<div id="rail">
+ <div id="chips"></div>
+ <div id="stakes"><span>On table</span><b>$0</b></div>
+ <div id="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="roll">Roll dice</button></div>
+</div>
+</main>
+<dialog id="rules">
+<h2>How to play craps</h2>
+<p>Pick a chip and tap a bet to add it. Undo or clear new chips before rolling. Roll the dice to play all bets together. You can roll again with just the bets still in play.</p>
+<h3>Line bets</h3>
+<p>With the puck OFF, Pass Line wins on 7 or 11 and loses on 2, 3 or 12. Don’t Pass wins on 2 or 3, pushes on 12 and loses on 7 or 11.</p>
+<p>Any other total becomes the point and locks line bets. Hit the point before 7 to win Pass Line. Roll 7 first to win Don’t Pass. Either result turns the puck OFF. With a point but no bets, use Free Roll to keep rolling at no cost until the point or a 7 appears. Both pay even money.</p>
+<h3>Place bets</h3>
+<p>Your number must roll before a 7. These bets work on every roll, even on the come-out. They stay in play until they win or lose. Wins return the stake plus the printed profit, rounded to the nearest cent.</p>
+<h3>One roll</h3>
+<p>Field wins on 2, 3, 4, 9, 10, 11 and 12. It pays even money except 2 and 12 pay 2:1. Any Craps covers 2, 3 or 12. Any 7 and Eleven cover their exact totals. All other totals lose these bets.</p>
+<p>On table includes both new chips and committed bets. Results show the net change for settled bets only. Unsettled bets stay on this device when you leave.</p>
+</dialog>
+<script src="../wallet.js"></script><script src="table.js"></script><script src="craps.js"></script>
+</body></html>
+
+
