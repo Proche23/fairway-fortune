@@ -424,6 +424,11 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 .aceScene strong,.entry strong{font:clamp(42px,11vw,138px)/1.12 score;text-transform:uppercase;letter-spacing:.02em;color:#fffad3;-webkit-text-stroke:.085em #043b30;paint-order:stroke;text-shadow:0 .055em #074c39,0 .085em #ffbb24,0 .12em .12em #092f2c;animation:aceTitle 1.25s both}
 @keyframes aceTitle{0%{transform:translateY(55%) scale(.35) rotate(-7deg);opacity:0}38%{transform:translateY(-8%) scale(1.1) rotate(-3deg);opacity:1}62%{transform:scale(.98)}100%{transform:translateY(-3%) scale(1.04)}}
 .entry b{display:block;margin-top:.6em}
+.entry.breakfast strong{animation:none}
+.entry.breakfast div{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motionOff) .entry.breakfast div{animation:pop .16s ease-out}
+}
 #miniReels{margin:12px auto;display:grid;gap:5px;padding:6px;background:#02322d;border:2px solid #efc665;border-radius:15px}
 #miniReels .miniRow{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr)) 28%;align-items:center;gap:4px;height:clamp(34px,10svh,77px);color:#bae1cd;font:18px score}
 #miniReels .miniSlot{display:block;overflow:hidden;height:100%;border-radius:9px;background:linear-gradient(#d3b886,#fffced 18% 82%,#d3b886)}
@@ -4212,7 +4217,7 @@ async function playHole(free,prizeBet){
  toast.innerHTML='<div>'+icon(0)+'<strong>Breakfast Ball</strong><b>FREE '+money(average())+' SPIN</b></div>'
  document.body.append(toast)
  tune([587,880,1175]);celebrate(toast.firstChild)
- await sleep(1650)
+ await sleep(state.fast?350:550)
  toast.remove()
  busy=false
  return spin(true)
