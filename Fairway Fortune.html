@@ -424,8 +424,23 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 .aceScene strong,.entry strong{font:clamp(42px,11vw,138px)/1.12 score;text-transform:uppercase;letter-spacing:.02em;color:#fffad3;-webkit-text-stroke:.085em #043b30;paint-order:stroke;text-shadow:0 .055em #074c39,0 .085em #ffbb24,0 .12em .12em #092f2c;animation:aceTitle 1.25s both}
 @keyframes aceTitle{0%{transform:translateY(55%) scale(.35) rotate(-7deg);opacity:0}38%{transform:translateY(-8%) scale(1.1) rotate(-3deg);opacity:1}62%{transform:scale(.98)}100%{transform:translateY(-3%) scale(1.04)}}
 .entry b{display:block;margin-top:.6em}
-#miniReels{margin:22px auto;display:flex;gap:5px;position:relative;overflow:hidden;background:#ffe098;border:5px solid #ffc03b;border-radius:12px;height:min(24svh,135px)}
-#miniReels div{flex:1;height:100%;background:linear-gradient(#d3b886,#fffced 18% 82%,#d3b886)}
+#miniReels{margin:12px auto;display:grid;gap:5px;padding:6px;background:#02322d;border:2px solid #efc665;border-radius:15px}
+#miniReels .miniRow{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr)) 28%;align-items:center;gap:4px;height:clamp(34px,10svh,77px);color:#bae1cd;font:18px score}
+#miniReels .miniSlot{display:block;overflow:hidden;height:100%;border-radius:9px;background:linear-gradient(#d3b886,#fffced 18% 82%,#d3b886)}
+#miniReels em{display:block;height:100%}
+#miniReels .rowPrize{font-size:clamp(14px,4.4vw,20px);font-variant-numeric:tabular-nums}
+#miniReels .paidRow .rowPrize{color:#ffdf76}
+#feature #miniReels small{color:#bdffda;font:15px score}
+#miniReels+#command{min-height:45px;display:flex;align-items:center;justify-content:center;gap:7px}
+@media(max-height:500px){
+ #feature:has(#miniReels){padding:6px 12px}
+ #feature:has(#miniReels) h2{font-size:23px}
+ #feature:has(#miniReels) .odds{margin:0;font-size:16px}
+ #miniReels{margin:4px auto;gap:2px;padding:3px}
+ #miniReels+#command{min-height:30px}
+ #miniReels+#command .awardAmount{font-size:22px}
+ #feature #miniReels small{font-size:12px}
+}
 #miniReels svg{width:100%;height:100%;display:block}
 #miniReels .miniMatch{position:relative;background:radial-gradient(#fff 18%,#ffffcd 58%,#5df1a8)}
 #miniReels .miniMatch:after{content:"";position:absolute;inset:2px;border:4px solid #007750;border-radius:10px;box-shadow:inset 0 0 0 2px #eaffb7,inset 0 0 17px #00cf76,0 0 6px #15fd98}
@@ -1459,7 +1474,8 @@ function landscape(index=0){
  wildlife(index)
 }
 function paintCourse(index,c,includePin=true,animated=false){
- const [,sky,flora,terrain,mark]=worldTour[index],d=c.getContext('2d'),mini=c.width<800
+ const [,sky,flora,terrain,mark]=worldTour[index],mini=c.width<800
+ let d=c.getContext('2d')
  d.setTransform(c.width/1920,0,0,c.height/1080,0,0)
  let seed=741+index*493
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -1631,10 +1647,22 @@ function paintCourse(index,c,includePin=true,animated=false){
  })
  box(0,580,1920,500,grad(580,1080,sand?'#ebbb45':'#b5de40','#60ac28','#174d20'))
  // Keep near trees outside the sweep of the moving landmarks.
+ // Cache only the palms overlapping the eruption, using the exact same geometry.
+ const palms=animated&&mark==='lava'?document.createElement('canvas'):null
+ if(palms){
+ palms.width=palms.height=512
+ palms.getContext('2d').setTransform(2,0,0,2,-320,0)
+ }
  for(let x of [-4,78,1811,1910]){
  const scale=1+rand()*.77
  if(x<100&&['mill','wheel','balloons'].includes(mark))tree(x-85,599,scale*.49)
  else tree(x,599,scale)
+ if(palms&&x<100){
+ const scene=d
+ d=palms.getContext('2d')
+ tree(x,599,scale)
+ d=scene
+ }
  }
  if(!mini)for(let i=0;i<190;i++)oval(rand()*1920,586+rand()*24,rand()*14,2,'#20391038')
  const pond='M0 617Q226 595 710 652L570 859Q320 731 0 808Z'
@@ -1672,7 +1700,7 @@ function paintCourse(index,c,includePin=true,animated=false){
  else if(index===16)box(0,862,1920,218,grad(862,1078,'#ffffff00','#e8fdffec'))
  else if(!mid.startsWith('#8')&&parseInt(mid.slice(1,3),16)>210)box(0,300,1920,780,grad(300,1080,'#ff721100','#ff72113b'))
  glow(sx,sy,590,night?'#8fbaff30':'#fff6be4a')
- return {sx,sy,shore:ocean?550:579}
+ return {sx,sy,shore:ocean?550:579,palms}
 }
 const courseMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let systemReduced=courseMotion.matches
@@ -1767,10 +1795,17 @@ function wildlife(index,layer=document.getElementById('wildlife'),lighting=breez
  d.clearRect(0,0,1920,1080)
  d.lineCap='round'
  const wind=.68*sin(t*2.5)+.32*sin(t*4.1)
- skyAndPin(t,wind)
  const mark=worldTour[index][4]
+ if(!lighting.palms)skyAndPin(t,wind)
  d.save();d.translate(294,shore)
  movingLandmark(d,mark,t);d.restore()
+ if(lighting.palms){
+ d.save()
+ d.globalCompositeOperation='destination-out'
+ d.drawImage(lighting.palms,160,0,256,256)
+ d.restore()
+ skyAndPin(t,wind)
+ }
  for(let j=0;j<7;j++){
  const phase=(t*.56+j*.37)%1
  d.beginPath();d.ellipse(45+j*71,656+j*47%80,4+phase*45,1+phase*7,0,0,Math.PI*2)
@@ -2752,34 +2787,37 @@ function shopDraw(){
 }
 async function miniSpins(dlg,choice,bet){
  let total=0
- dlg.innerHTML='<h2>Five Free Spins</h2><div class="odds">Pair 0.25× • Triple 2×</div><div id="miniReels"></div><div id="command"></div><div class="odds" id="shopTotal"></div>'
- for(let i=0;i<5;i++){
- const row=choice.rows[i]
- swing(undefined,new Set(row).size===1)
- $('command').textContent='Free spin '+(i+1)+' / 5'
- $('miniReels').innerHTML=row.map(n=>'<div>'+[n,1,3,4,5,1,4].map(icon).join('')+'</div>').join('')
- if(!state.still&&!reduced())await Promise.all([...$('miniReels').children].map((strip,k)=>strip.animate([{transform:'translateY(-600%)'},{transform:'translateY(0)'}],{duration:540+145*k,easing:'cubic-bezier(.25,.28,.42,1)'}).finished))
- else await sleep(350)
+ dlg.innerHTML='<h2>Five Free Spins</h2><div class="odds">Pair 0.25× · Triple 2×</div><div id="miniReels"></div><div id="command" role="status">Spinning all five rows…</div>'
+ const reels=$('miniReels')
+ const rows=choice.rows.map((row,i)=>{
  const n=new Set(row).size,pay=Math.round(bet*[0,2,.25,0][n])
  total+=pay
- shareBonus('five',total,i+1,i===4)
- $('command').textContent=['','Triple!','Pair!','No match'][n]+(pay?' +'+money(pay):'')
- $('shopTotal').textContent=(i+1)+' / 5 • Total '+money(total)
- if(pay){
- $('command').innerHTML=(n===1?'Triple!':'Pair!')+' +<b></b>'
- countUp($('command').firstElementChild,0,pay,450)
- const reels=$('miniReels')
- row.forEach((symbol,i)=>{
- const matched=row.indexOf(symbol)!==row.lastIndexOf(symbol)
- reels.children[i].classList.add(matched?'miniMatch':'miniDim')
+ const slots=row.map((symbol,k)=>{
+ const strip=[symbol,...Array.from({length:6},(_,j)=>[1,3,4,5][(i+2*k+j)%4])]
+ return '<span class="miniSlot"><em>'+strip.map(icon).join('')+'</em></span>'
+ }).join('')
+ reels.insertAdjacentHTML('beforeend','<div class="miniRow"><b>'+(i+1)+'</b>'+slots+'<span class="rowPrize">—</span></div>')
+ return {row,n,pay,el:reels.lastElementChild}
  })
- const rise=comboRise([n===1?3:2])
- if(!state.still&&!reduced())reels.querySelectorAll('.miniMatch svg:first-child').forEach((tile,j)=>tile.style.animationDelay=rise.lines[0][j]+'s')
- celebrate(reels)
+ const triple=rows.some(r=>r.n===1)
+ swing(undefined,triple)
+ if(!state.still&&!reduced()){
+ await Promise.all([...reels.querySelectorAll('em')].map((strip,i)=>strip.animate(
+ [{transform:'translateY(-600%)'},{transform:'translateY(3%)',offset:.94},{transform:'translateY(0)'}],
+ {duration:(state.fast?.62:1)*(600+i%3*135+Math.floor(i/3)*32),easing:'cubic-bezier(.24,.25,.4,1)'}
+ ).finished))
+ }else await sleep(200)
+ for(const {row,n,pay,el} of rows){
+ el.querySelectorAll('.miniSlot').forEach((slot,k)=>{
+ slot.firstChild.replaceChildren(slot.firstChild.firstChild)
+ slot.classList.add(row.indexOf(row[k])!==row.lastIndexOf(row[k])?'miniMatch':'miniDim')
+ })
+ el.querySelector('.rowPrize').innerHTML=pay?'<small>'+(n===1?'Triple':'Pair')+'</small>+'+money(pay):'No match'
+ if(pay)el.classList.add('paidRow')
  }
- else miss(false)
- await sleep(pay?950:680)
- }
+ shareBonus('five',total,5,true)
+ if(total)comboRise([triple?3:2])
+ else{miss(false);$('command').textContent='No matches · '+money(0);await sleep(state.fast?780:1150)}
  return total
 }
 async function clubRaffle(dlg,choice,bet){
