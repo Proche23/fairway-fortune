@@ -1,7 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s), key='slotHub.craps.1'
 const fmt=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})
-const places={4:[9,5],5:[7,5],6:[7,6],8:[7,6],9:[7,5],10:[9,5]}
+const places={4:[2,1],5:[3,2],6:[6,5],8:[6,5],9:[3,2],10:[2,1]}
 for(const [n,pay] of Object.entries(places)){
  $('#places').insertAdjacentHTML('beforeend','<button data-id="'+n+'"><span class="label">'+n+'<small>'+pay.join(':')+'</small></span></button>')
 }
@@ -231,13 +231,16 @@ function rattle(style){
 function result(id,n,p){
  if(places[id])return +id===n?places[id][0]/places[id][1]:n===7?-1:null
  const craps=[2,3,12].includes(n)
- if(id==='craps')return craps?7:-1
- if(id==='seven')return n===7?4:-1
- if(id==='yo')return n===11?15:-1
- if(id==='field')return n===2||n===12?2:[3,4,9,10,11].includes(n)?1:-1
+ if(id==='craps')return craps?8:-1
+ if(id==='seven')return n===7?5:-1
+ if(id==='yo')return n===11?17:-1
+ if(id==='field')return n===2||n===12?3:[3,4,9,10,11].includes(n)?1:-1
  if(!p&&n===12&&id==='dont')return 0
  const pass=p?(n===p?1:n===7?-1:null):(craps?-1:n===7||n===11?1:null)
- return pass===null?null:id==='pass'?pass:-pass
+ if(pass===null)return null
+ // Pass wins 244/495. Don't Pass wins 949/1980 and pushes 55/1980.
+ if(id==='pass')return pass>0?251/244:-1
+ return pass<0?976/949:-1
 }
 let state={point:0,bets:{},history:[]},pending=[],chip=1,busy=false
 const names={pass:'Pass Line',dont:'Don’t Pass',field:'Field',craps:'Any Craps',seven:'Any 7',yo:'Eleven'}
@@ -256,7 +259,7 @@ function bets(){
 function instructions(id,stake=chip){
  const p=state.point
  if(places[id])return 'Roll '+id+' before 7 to win '+fmt(money(stake*result(id,+id,p)))+' on '+fmt(stake)+'.'
- if(id==='field')return 'Win on 2, 3, 4, 9, 10, 11 or 12. A 2 or 12 pays double.'
+ if(id==='field')return 'Win on 2, 3, 4, 9, 10, 11 or 12. A 2 or 12 pays triple.'
  if(id==='pass')return '7 or 11 wins. 2, 3 or 12 loses. Any other total sets the point.'
  if(id==='dont')return '2 or 3 wins. 7 or 11 loses. A 12 returns your bet.'
  const n={craps:2,seven:7,yo:11}[id]
@@ -429,7 +432,7 @@ function settle(){
  const entries=[]
  for(const [id,stake] of Object.entries(state.bets)){
   const rate=result(id,n,p)
-  const cents=rate===null?null:Math.round(rate*stake*100)
+  const cents=rate===null?null:Fair.cents(rate*stake*100)
   entries.push({id,stake,change:cents===null?null:cents/100})
   if(cents===null)continue
   resolved+=stake
@@ -480,7 +483,7 @@ function reason({id,change},n,p){
  if(change===0)return '12 returns this bet'
  if(isLine(id))return p?(n===7?'7 before '+p:'Point '+p+' made'):'First roll of '+n
  if(places[id])return n===7?'7 before '+id:id+' before 7'
- if(id==='field'&&[2,12].includes(n))return 'Double payout on '+n
+ if(id==='field'&&[2,12].includes(n))return 'Triple payout on '+n
  return (change>0?'Wins on ':'Misses on ')+n
 }
 function add(parent,tag,text,style){

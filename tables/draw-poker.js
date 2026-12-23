@@ -10,7 +10,7 @@ const DrawPoker=(()=>{
   [9,'Full house','Three of a kind plus a pair.'],
   [25,'Four of a kind','Four cards of one rank.'],
   [50,'Straight flush','A straight in one suit.'],
-  [800,'Royal flush','10, jack, queen, king and ace in one suit.']
+  [Fair.royal,'Royal flush','10, jack, queen, king and ace in one suit.']
  ]
  const bit=Uint16Array.from({length:52},(_,i)=>1<<(i%13))
  const counts=new Uint8Array(1<<13)
@@ -53,7 +53,7 @@ const DrawPoker=(()=>{
  async function bestHold(cards){
   const held=new Uint8Array(52)
   cards.forEach((card,i)=>held[card]=1<<i)
-  const n=new Uint32Array(32),paid=new Uint32Array(32)
+  const n=new Uint32Array(32),paid=new Float64Array(32)
   let start=performance.now()
   for(let a=0;a<48;a++){
    for(let b=a+1;b<49;b++){
@@ -81,6 +81,7 @@ const DrawPoker=(()=>{
 ;(()=>{
  const $=id=>document.getElementById(id)
  const {rank,payouts,pick,bestHold}=DrawPoker
+ const label=rate=>Number.isInteger(rate)?rate+'×':'≈'+rate.toFixed(2)+'×'
  const money=n=>'$'+n.toLocaleString('en-US')
  const face=id=>cardArt({rank:id%13+1,suit:Math.floor(id/13)})
  const back=cardArt(null,true)
@@ -201,9 +202,9 @@ const DrawPoker=(()=>{
   flick(held(i)?'drop':'hold')
   hold(hand.held^(1<<i))
  }
- function report(finished){
+ function report(finished,paid){
   const cards=finished.final,r=rank(...cards)
-  const mult=payouts[r][0],title=handName(cards,r),paid=mult*finished.bet,net=paid-finished.bet
+  const mult=payouts[r][0],title=handName(cards,r),net=Math.round((paid-finished.bet)*100)/100
   hand=null
   phase='bet'
   if(stake()>Table.cash())betChips=[]
@@ -216,7 +217,7 @@ const DrawPoker=(()=>{
   controls()
   $('headline').classList.toggle('win',net>0)
   say(title+(net>0?' · +'+money(net):''),paid?'Returned '+money(paid):'Lost '+money(-net),
-   net>0?title+' pays '+mult+'× including your bet.':net===0?'A high pair returns your bet.':
+   net>0?title+' pays '+label(mult)+' including your bet.':net===0?'A high pair returns your bet.':
    Table.cash()<1?lowBalance:!stake()?'Choose a smaller bet for the next hand.':'A single pair pays only for jacks, queens, kings or aces.')
   if(net>0)Table.win(net,mult>=6)
  }
@@ -322,9 +323,10 @@ const DrawPoker=(()=>{
   betChips=live.chips.slice()
   if(live.final){
    const multiple=payouts[rank(...live.final)][0]
-   if(multiple)Table.credit(multiple*live.bet)
+   const paid=Fair.cents(multiple*live.bet*100)/100
+   if(paid)Table.credit(paid)
    save(null)
-   report(live)
+   report(live,paid)
   }else{
    $('headline').classList.remove('win')
    live.cards.forEach((id,i)=>renderCard(i,id))
@@ -388,10 +390,10 @@ const DrawPoker=(()=>{
  for(let i=payouts.length-1;i>0;i--){
   const [mult,name,definition]=payouts[i]
   const row=document.createElement('li')
-  row.innerHTML=name+'<b>'+mult+'×</b>'
+  row.innerHTML=name+'<b>'+label(mult)+'</b>'
   payRows[i]=row
   $('pays').append(row)
-  $('payGuide').insertAdjacentHTML('beforeend','<dt>'+name+' · '+mult+'×</dt><dd>'+definition+'</dd>')
+  $('payGuide').insertAdjacentHTML('beforeend','<dt>'+name+' · '+label(mult)+'</dt><dd>'+definition+'</dd>')
  }
  for(let i=0;i<5;i++){
   const spot=document.createElement('button')

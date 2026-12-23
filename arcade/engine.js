@@ -2,6 +2,16 @@
 // participates in any roll. Each column is an array from top to bottom.
 const Reels=(()=>{
  const WILD=9,COIN=10,SCATTER=11
+ // Fixed probabilities for the 100% play-dollar baseline. See audit/slots.cjs
+ // and audit/cascades.cjs. No balance, history or play speed enters a spin.
+ const odds=Object.freeze({
+  titan:.10514613276441802, // smash
+  storm:.22065085656399397, // lightning on a paying drop
+  tide:.030868482130891304,heist:.036627801254990607,
+  dragon:.036714663946236244,disco:.05973101863650274, // middle wilds
+  ember:.0888304817673002, // initial coin
+  frost:.043547771407757785,crown:.04459027190404075 // paid scatters
+ })
  const wheel=[200,500,100,1000,200,300,100,800]
  const paths={
   3:['00000','11111','22222','01210','21012','00122','22100','10001','12221','01110'],
@@ -34,10 +44,10 @@ const Reels=(()=>{
   const token=()=>one(id==='tide'?[25,25,25,25,25,25,50,50,50,75,100,125,200,500]:[25,25,50,50,50,100,100,200,300,500])
   let choice=null
   function tile(x,free){
-   if(id==='ember'&&rng()<.087)return COIN
-   if(!free&&(id==='frost'||id==='crown')&&rng()<(id==='frost'?.043:.045))return SCATTER
+   if(id==='ember'&&rng()<odds.ember)return COIN
+   if(!free&&(id==='frost'||id==='crown')&&rng()<odds[id])return SCATTER
    if(x>0&&x<g.cols-1){
-    const p=id==='heist'?.036:id==='dragon'?.035:id==='disco'?.052:free?.06:.028
+    const p=['heist','dragon','disco','tide'].includes(id)?odds[id]:free?.06:.028
     if(rng()<p)return WILD
    }
    return normal(g,rng)
@@ -119,7 +129,7 @@ const Reels=(()=>{
      }))
     }
     if(!groups.length)break
-    const mult=id==='storm'?rng()<.20?one([2,2,3,5]):1:Math.min(5,drop+1)
+    const mult=id==='storm'?rng()<odds.storm?one([2,2,3,5]):1:Math.min(5,drop+1)
     f.mult=mult
     if(mult>1){
      f.label=(id==='storm'?'Lightning strike':'Turbo drop')+' · '+mult+'×'
@@ -140,7 +150,7 @@ const Reels=(()=>{
   }
   function ways(){
    let b=board(),f=add(b)
-   if(id==='titan'&&rng()<.105){
+   if(id==='titan'&&rng()<odds.titan){
     const reels=[1+int(3)]
     if(rng()<.12)reels.push(one([1,2,3].filter(i=>i!==reels[0])))
     b=b.map((c,x)=>reels.includes(x)?c.map(()=>WILD):c)
@@ -225,6 +235,6 @@ const Reels=(()=>{
   }
   return {frames,units,choice}
  }
- return {spin,lines,wheel,WILD,COIN,SCATTER,random}
+ return {spin,lines,wheel,odds,weights,WILD,COIN,SCATTER,random}
 })()
 if(typeof module!=='undefined')module.exports=Reels

@@ -59,8 +59,8 @@
    el.className=style
    el.textContent=label
    Object.entries({x,y,w,h}).forEach(([k,v])=>el.style.setProperty('--'+k,v))
-   const multiplier=36/values.length
-   el.description=name+' · '+(multiplier-1)+' to 1'
+   const multiplier=Fair.roulette(values.length)
+   el.description=name+' · '+(Number.isInteger(multiplier*100)?'':'≈')+Number((multiplier-1).toFixed(3))+' to 1'
    el.covers=values.map(n=>numbers[n]).filter(Boolean)
    el.onpointerenter=()=>preview(el)
    el.onpointerleave=()=>preview()
@@ -76,7 +76,7 @@
  numbers[0]=spot('0','green zero',1,1,[0],1,3)
  for(const n of all)numbers[n]=spot(n,wheel.hue(n),2+Math.floor((n-1)/3),3-(n-1)%3,[n])
  numbers.forEach(el=>el.covers=[el])
- for(let r=1;r<=3;r++)spot('2:1','outside column',14,4-r,all.filter(n=>n%3===r%3),1,1,'Column '+r)
+ for(let r=1;r<=3;r++)spot('C'+r,'outside column',14,4-r,all.filter(n=>n%3===r%3),1,1,'Column '+r)
  function seam(type,x,y,values,axis){
    spot('','joint '+axis,x,y,values,1,1,type+' '+values.join(' / '))
  }
@@ -143,7 +143,7 @@
    }
    spinning=true;Table.lock(true);update();info('No more bets','Wheel spinning…')
    const n=Math.floor(Math.random()*37)
-   const payout=bets.reduce((s,b)=>s+(b.match(n)?b.value*b.multiplier:0),0)
+   const payout=Fair.cents(100*bets.reduce((s,b)=>s+(b.match(n)?b.value*b.multiplier:0),0))/100
    let settled=false
    function settle(){
      if(!settled&&payout)Table.credit(payout)

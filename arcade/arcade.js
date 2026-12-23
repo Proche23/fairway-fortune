@@ -635,6 +635,7 @@ function rules(){
   }).join('')+'</div>'
  }
  if(game.id==='disco')html+='<p>Wheel wedges pay '+Reels.wheel.map(times).join(', ')+'.</p>'
+ html+='<h3>Play-dollar return</h3><p>The long-run target is 100% of paid bets, including all bonus awards. '+(game.type==='cluster'||game.type==='any'?'This target is estimated by simulation. ':'')+'Individual spins and sessions can gain or lose credits.</p>'
  html+='<p>Open Spin details to review the reels and payouts. The net result is the payout minus the bet. These are shared play dollars with no cash value.</p>'
  modal(game.title,html)
 }

@@ -37,9 +37,9 @@
    <span id="detail">Only the last digit counts</span>
   </div>
   <div id="spots" role="group" aria-label="Choose a bet">
-   <button class="player" data-id="player"><span>Player<small>Pays 1 to 1</small></span><b></b></button>
-   <button class="tie" data-id="tie"><span>Tie<small>Pays 8 to 1</small></span><b></b></button>
-   <button class="banker" data-id="banker"><span>Banker<small>Pays 0.95 to 1</small></span><b></b></button>
+   <button class="player" data-id="player"><span>Player<small>≈ 1.028 to 1</small></span><b></b></button>
+   <button class="tie" data-id="tie"><span>Tie<small>≈ 9.509 to 1</small></span><b></b></button>
+   <button class="banker" data-id="banker"><span>Banker<small>≈ 0.973 to 1</small></span><b></b></button>
   </div>
  </div>
  <div id="rail">
@@ -74,14 +74,14 @@
  <p>Aces count as 1. Tens and face cards count as 0. Other cards keep their value. Only the last digit of each total counts, so 8 and 7 make 5.</p>
  <h3>Profit on a winning bet</h3>
  <table>
-  <thead><tr><th>Bet</th><th>Odds</th><th>Profit on $10</th></tr></thead>
+  <thead><tr><th>Bet</th><th>Odds</th><th>Approx. profit on $10</th></tr></thead>
   <tbody>
-   <tr><td>Player</td><td>1 to 1</td><td>$10</td></tr>
-   <tr><td>Banker</td><td>0.95 to 1</td><td>$9.50</td></tr>
-   <tr><td>Tie</td><td>8 to 1</td><td>$80</td></tr>
+   <tr><td>Player</td><td>≈ 1.028 to 1</td><td>$10.28</td></tr>
+   <tr><td>Banker</td><td>≈ 0.973 to 1</td><td>$9.73</td></tr>
+   <tr><td>Tie</td><td>≈ 9.509 to 1</td><td>$95.09</td></tr>
   </tbody>
  </table>
- <p>Winning bets also return your stake. Banker profits include a 5% commission deduction. On a tie, Player and Banker bets are returned. A Tie bet loses if the hands differ.</p>
+ <p>Winning bets also return your stake. All three bets target 100% long-run return using the exact eight-deck odds. No commission applies. On a tie, Player and Banker bets are returned. A Tie bet loses if the hands differ.</p><p>For a fraction of a cent, the chance of rounding up equals that fraction. This keeps the same average return at every bet size.</p>
  <h3>When a third card is dealt</h3>
  <p>Each round uses eight fresh decks. Both hands start with two cards. An opening 8 or 9 on either side is a natural and ends the draw.</p>
  <p>Otherwise, Player draws on 0 to 5. If Player stands, Banker draws on 0 to 5. When Player draws, Banker follows this table.</p>
@@ -102,10 +102,11 @@
 </dialog>
 <script src="../wallet.js?v=finale2"></script>
 <script src="../celebrate.js?v=encore1"></script>
-<script src="table.js?v=finale2"></script>
+<script src="fair.js?v=par100"></script>
+<script src="table.js?v=par100"></script>
 <script src="glove.js?v=encore1"></script>
 <script src="dealer.js?v=encore1"></script>
 <script src="blackjack-art.js?v=encore1"></script>
-<script src="baccarat.js?v=finale2"></script>
+<script src="baccarat.js?v=par100"></script>
 </body>
 </html>

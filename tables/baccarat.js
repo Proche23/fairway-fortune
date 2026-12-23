@@ -48,11 +48,12 @@
   const p=score(player),b=score(banker)
   const winner=p===b?'tie':p>b?'player':'banker'
   // Stakes are whole play dollars. Settle all payouts in integer cents.
-  const returns={
-   player:at(bets,'player')*(winner==='player'?200:winner==='tie'?100:0),
-   banker:at(bets,'banker')*(winner==='banker'?195:winner==='tie'?100:0),
-   tie:at(bets,'tie')*(winner==='tie'?900:0)
+  const returns={player:0,banker:0,tie:0}
+  if(winner==='tie'){
+   returns.player=at(bets,'player')*100
+   returns.banker=at(bets,'banker')*100
   }
+  returns[winner]=Fair.cents(at(bets,winner)*100*(1+Fair.baccarat[winner]))
   const paid=returns.player+returns.banker+returns.tie
   return {player,banker,natural,winner,bets,returns,paid:paid/100,net:(paid-total(bets)*100)/100}
  }
@@ -117,9 +118,8 @@
   if(wager){
    report('Ready to deal',money(wager)+' bet · '+money(available-wager)+' left to bet')
    const id=chips.at(-1)[0]
-   if(id==='banker')Table.say('The Banker bet pays '+money(at(chips,id)*95/100)+' profit after 5% commission.')
-   else if(id==='tie')Table.say('A tie pays 8 to 1 and returns any Player or Banker bets.')
-   else Table.say('Player pays even money. A tie returns the Player bet.')
+   const profit=at(chips,id)*Fair.baccarat[id]
+   Table.say(names[id]+' win pays about '+money(profit)+' profit. A tie returns Player and Banker bets.')
   }else if(round)showResult()
   else{
    report('Closest to 9 wins','Only the last digit counts')
@@ -355,7 +355,6 @@
   const foot=ledger.createTFoot().insertRow()
   append(foot,'th','Net result').colSpan=2
   append(foot,'td',signed(r.net))
-  if(r.winner==='banker'&&r.returns.banker)append(summary,'p','Banker commission of '+money(at(r.bets,'banker')*5/100)+' deducted.')
   if(r.winner==='tie')append(summary,'p','A tie returns Player and Banker bets.')
  }
  $('history').onclick=event=>{

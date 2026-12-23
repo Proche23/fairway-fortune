@@ -11,7 +11,7 @@ const ArcadeGames=[
  {id:'sugar',title:'Sugar Circuit',cols:6,rows:6,color:'#ff9cd2',ink:'#4b143e',type:'cluster',font:'swoop',
   symbols:['Roadster','Cup','Lollipop','Candy','Donut'],feature:'Turbo drops',tag:'5+ clusters',hint:'Connect five alike across or down. Each win shifts up a gear.',
   rule:'Groups of at least five matching symbols pay when they touch along an edge. Diagonals do not connect. New symbols fall into the gaps. Each consecutive win increases the multiplier by one, up to 5×. Up to 12 paying drops.',
-  pays:[[1296,2592,6804],[648,1296,3240],[356,713,1944],[227,454,1377],[162,324,972],[113,243,729],[89,178,535]]},
+  pays:[[1328,2656,6972],[664,1328,3320],[364,731,1992],[233,465,1412],[166,332,998],[116,249,747],[91,182,548]]},
  {id:'tide',title:'Trophy Tide',cols:5,rows:3,color:'#54e2ff',ink:'#052947',type:'lines',lines:10,font:'swoop',
   symbols:['Captain','Marlin','Bass','Reel','Float'],feature:'Captain’s catch',tag:'10 lines',hint:'One Captain collects the value of every fish on the reels.',
   rule:'Land a Captain with a marlin or bass. Collect each fish once, even if several Captains land. The amounts on the fish are based on the bet for that spin, from 0.25× to 5×. Line payouts are added separately.',

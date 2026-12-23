@@ -266,13 +266,13 @@
   for(const h of hands){
    const p=score(h.cards)
    if(p>21) h.result='Bust'
-   else if(natural&&d!==21){payout+=2.5*h.stake;h.result='Blackjack'}
+   else if(natural&&d!==21){payout+=Fair.cents((1+Fair.blackjack)*h.stake*100)/100;h.result='Blackjack'}
    else if(p>d||d>21){payout+=2*h.stake;h.result='Win'}
    else if(p===d){payout+=h.stake;h.result='Push'}
    else h.result='Lost'
   }
   if(payout) Table.credit(payout)
-  const net=payout-total()
+  const net=Math.round((payout-total())*100)/100
   tell(net>0?(natural?'Blackjack!  +':'You win  +')+money(net):net<0?(d===21&&dealer.length===2?'Dealer blackjack':'Round lost')+'  −'+money(-net):hands.every(h=>h.result==='Push')?'Push · Bet returned':'Break even')
   phase='bet'
   if(bet>Table.cash()){bet=0;chips.length=0}
