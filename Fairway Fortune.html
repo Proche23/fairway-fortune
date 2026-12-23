@@ -2745,7 +2745,7 @@ function scoreHole(player){
  }
 }
 // Temporary 100% playtest target. Preserve fractions across holes and rounds.
-function potRateBps(){return 589}
+function potRateBps(){return 114}
 function advanceCourse(bet,result){
  // Sample without replacement so no two Breakfast Balls land on the same hole.
  if(Math.random()*(18-state.played)<state.breakfastLeft){
@@ -3481,7 +3481,7 @@ function showSymbol(cell){
  $('symbolName').innerHTML='<span aria-hidden="true">'+icon(i)+'</span>'+names[i]
  $('symbolDetails').innerHTML=i===7?
   '<p>The trophy stands in for any regular symbol on reels 2–5. It cannot replace a bonus flag.</p>':
-  i===8?'<p>Three or more flags anywhere start the Hole in One Bonus. Flags have no separate reel payout.</p>':
+  i===8?'<p>Three flags start the Hole in One Bonus. Four or more guarantee both nines and the playoff. Flags have no separate reel payout.</p>':
   '<b>Per winning way at a '+money(bet)+' bet</b><div class="symbolRates">'+pays[i].map((v,n)=>
    '<div>'+(3+n)+' reels<strong>'+money(Math.round(v*bet/100))+'</strong>'+v/100+'×</div>').join('')+
   '</div><p>Match consecutive reels from the left, in any row. Only the longest match for this symbol pays.</p>'
@@ -3535,7 +3535,7 @@ function evaluate(cols){
  }
  }
  if(flags.length>=3)hits.push(...flags)
- return {rate,ways,hits,lines,bonus:flags.length>=3}
+ return {rate,ways,hits,lines,bonus:flags.length>=3,flagCount:flags.length}
 }
 const sleep=t=>new Promise(resolve=>setTimeout(resolve,t))
 const jokes=['I usually hit that club 300.','That’s a gimme, right?','The wind got it. Indoors.','Have you tried keeping your head down?','It opens up over there.','I think I saw it bounce.','I’m buying a new driver.','That was a practice swing.','I paid for the whole course.','Put me down for a five.','Is that my ball or a mushroom?','I was reading the green. Upside down.','Definitely the wrong glove.','My rangefinder says 12 feet.','Good thing I brought two dozen.']
@@ -3923,7 +3923,7 @@ function coins(source,target,n){
 }
 const scoreText=n=>n===0?'E':n>0?'+'+n:'−'+Math.abs(n)
 const goldenOdds=10,goldenPrize=1000
-function round(bet){
+function round(bet,flagCount=3){
  const holes=[]
  let front=0
  for(let i=0;i<19;i++){
@@ -3934,7 +3934,7 @@ function round(bet){
  const rate=golden?goldenPrize:i===18?[10,15,25,50,100][k]:[0,.1,.5,1,5][k]*(i<9?1:2)
  const award=i===8&&front===0?bet*8:0
  holes.push({name:['Bogey','Par','Birdie','Eagle','Ace'][k],golden,delta,pay:Math.round(rate*bet)+award,award,rate})
- if(i===8&&front>=0)break
+ if(i===8&&front>=0&&flagCount<4)break
  }
  return holes
 }
@@ -3942,7 +3942,8 @@ function round(bet){
 function shareBonus(kind,amount=0,step=0,done=true,golden=false){
  document.dispatchEvent(new CustomEvent('fairway-bonus',{detail:{kind,hole:state.played,amount,step,done,golden}}))
 }
-async function playBonus(holes,bet){
+async function playBonus(holes,bet,flagCount=3){
+ const guaranteed=flagCount>=4
  const dlg=$('bonus')
  dlg.innerHTML='<h2>Hole in One Bonus</h2><div id="round"></div><div id="goal"></div><div id="shot"></div><strong id="result"></strong><div id="card"></div><div id="recap"></div><div id="total"></div><button class="action" id="done">Finish now</button>'
  let skip=false,sum=0,score=0,stagePay=0
@@ -3963,10 +3964,10 @@ async function playBonus(holes,bet){
  score=stagePay=0
  dlg.classList.toggle('playoff',stage===2)
  $('round').textContent=stages[stage]
- $('goal').textContent=['Even wins 8× extra · Under par advances','Double payouts · Playoff guaranteed','One final shot · Golden Ace pays 1,000×'][stage]
+ $('goal').textContent=[guaranteed?flagCount+' flags · Both nines guaranteed':'Even wins 8× extra · Under par advances','Double payouts · Playoff guaranteed','One final shot · Golden Ace pays 1,000×'][stage]
  card.innerHTML=stage===2?'':Array.from({length:9},(_,n)=>'<div>Hole '+(i+n+1)+'<b>–</b>…</div>').join('')
  shot.innerHTML=icon([0,8,7][stage])
- result.textContent=['Finish −1 or better to advance','Double payouts • Playoff next','Final hole • 10× to 1,000×'][stage]
+ result.textContent=[guaranteed?'18 holes + playoff · Even still pays 8× extra':'Finish −1 or better to advance','Double payouts • Playoff next','Final hole • 10× to 1,000×'][stage]
  if(!skip){
  tune([[392,523,659],[523,659,784],[659,784,988,1175]][stage],.105);celebrate(shot);await wait(1100)}
  }
@@ -4006,7 +4007,7 @@ async function playBonus(holes,bet){
  if(j===8||stage===2){
  $('recap').insertAdjacentHTML('beforeend','<div>'+stages[stage]+' • '+scoreText(score)+(h.award?' • Even +8×':'')+' <b>'+money(stagePay)+'</b></div>')
  if(h.award)result.textContent='Even par! Extra '+money(h.award)
- else if(i===8)result.textContent=score<0?'Through to the back nine!':'Front nine complete'
+ else if(i===8)result.textContent=guaranteed||score<0?'Through to the back nine!':'Front nine complete'
  else if(i===17)result.textContent='Playoff secured!'
  if(!skip){
  applause()
@@ -4094,7 +4095,7 @@ async function playHole(free,prizeBet){
  if(!free)state.dry=initial.rate||initial.bonus?0:state.dry+1
  const path=!free&&state.dry>=4?connectPath(cols):null
  if(path)state.dry=0
- const r=path?evaluate(path.final):initial,base=Math.round(r.rate*bet/100),holes=r.bonus?round(bet):[]
+ const r=path?evaluate(path.final):initial,base=Math.round(r.rate*bet/100),holes=r.bonus?round(bet,r.flagCount):[]
  const extra=free?0:advanceCourse(bet,r)
  if(state.pending==='tour')finishing=false
  state.win=base+holes.reduce((a,h)=>a+h.pay,0)+extra
@@ -4158,7 +4159,7 @@ async function playHole(free,prizeBet){
  $('quip').textContent='Hole in One Bonus'
  shareBonus('flags',0,0,false)
  await bonusEntry()
- await playBonus(holes,bet)
+ await playBonus(holes,bet,r.flagCount)
  const prize=state.win-base-extra,duration=prize>=5*bet?1050:650
  if(bigWinTime(prize,bet)&&!state.still&&!reduced()){
  await bigWin($('window'),holes.at(-1).golden?'Playoff Champion':'Hole in One Bonus',prize,bet,value=>{
@@ -4235,7 +4236,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <div class="guideExample">${[6,7,6,0,3].map(icon).join('')}</div>
 <p><b>Match from the left.</b> Find the same symbol on three or more consecutive reels, in any row. The trophy is wild, so the two carts above make a three-reel match.</p>
 <p><b>Hole return</b> includes free spins and prizes. Subtract the bet to get your <b>net</b> gain or loss. Tap Scorecard to review each hole.</p>
-<p><b>Three flags anywhere</b> start a separate golf bonus. Your normal 18-hole round resumes afterward.</p>
+<p><b>Three flags</b> start a separate golf bonus. <b>Four or more</b> guarantee both nines and the playoff. Your normal round resumes afterward.</p>
 <p><b>Friends</b> lets two golfers share live bonus results. Create a code and send it to a friend, or enter theirs. You each play your own course and keep your own winnings.</p>
 <details><summary>Fast Mode and automatic play</summary>
 <p>Fast Mode shortens reel spins. Auto plays 5, 10, 25, 50 or 100 paid spins. Auto finish starts the remaining holes at your current bet. Both pause for bonus decisions and wait for Play at the clubhouse. Stop with Stop or Escape. Leaving the tab or running low on funds ends automatic play.</p></details>
@@ -4251,8 +4252,8 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <button class="action" id="reset">Refresh Funds</button>
 </div><div id="extras" class="guidePage">
 <h3>Hole in One Bonus</h3>
-<p>Land three or more bonus flags anywhere. The bonus plays automatically. Finish now reveals the results and pays the full bonus.</p>
-<p><b>Front nine</b> • Bogey pays 0, par 0.1×, birdie 0.5×, eagle 1× and ace 5× your bet. Finish even for an extra 8×. Finish above par and keep your hole payouts. Finish at −1 or better to advance.</p>
+<p><b>Four or more flags</b> automatically play all 18 holes and the playoff, even if you finish the front nine over par. Finish now reveals the results and pays the full bonus.</p>
+<p><b>Front nine</b> • Bogey pays 0, par 0.1×, birdie 0.5×, eagle 1× and ace 5× your bet. Finish even for an extra 8×. With three flags, finish at −1 or better to advance.</p>
 <p><b>Back nine</b> • Hole payouts double. Complete all nine to guarantee a playoff, whatever your score.</p>
 <p><b>Playoff</b> • One final hole pays 10× for bogey, 15× for par, 25× for birdie, 50× for eagle, 100× for an ace or 1,000× for a Golden Ace.</p>
 <h3>Pro Shop wheel</h3>
