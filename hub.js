@@ -6,7 +6,7 @@ const slot=(id,title,tag,art,path)=>({id,title,tag,art,path,group:'slots'})
 const table=(id,title,tag,art=id+'.jpg')=>({id,title,tag,art:'tables/'+art,path:'tables/'+id+'.html',group:'tables'})
 const catalog=[
  ...ArcadeGames.map(g=>({...slot(g.id,g.title,g.tag+' • '+g.feature,'arcade/art/'+g.atlas+'.webp','arcade/index.html?game='+g.id),font:g.font,offset:g.offset,size:g.atlas==='depths'?'100% 201%':'201% 201%'})),
- slot('golf','Fairway Fortune','25 courses • Solo or duels','game/pine.jpg','Fairway Fortune.html'),
+ slot('golf','Fairway Fortune','25 courses • Share live bonuses','game/pine.jpg','Fairway Fortune.html'),
  slot('pirate','Blackwake Bounty','Four islands • Naval battles','Pirate Game/assets/0.jpg','Pirate Game/index.html'),
  slot('egypt','Scarab Ascension','Twin guardians • Sun Gate','Egypt/gates.png','Egypt/index.html'),
  table('blackjack','Blackjack','Six decks • Strategy guide'),
@@ -33,7 +33,7 @@ function card(g,open){
  artwork(el,g)
  const action=document.createElement(open?'a':'button')
  if(open){
-  action.href=g.path+(g.path.includes('?')?'&':'?')+'v=ladder1'
+  action.href=g.path+(g.path.includes('?')?'&':'?')+(g.id==='golf'?'v=friends1':'v=ladder1')
   action.textContent='Play'
   action.className='gold'
   action.setAttribute('aria-label','Play '+g.title)

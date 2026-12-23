@@ -209,8 +209,7 @@ body{--unit:1.47vw}
 .shotTrace{position:absolute;bottom:0;left:0;width:100%;height:1.45em;z-index:2;pointer-events:none}
 .shotTrace svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px #ffb525)}
 .shotTrace path{stroke-dasharray:.2 1;stroke-linecap:round}
-#track .shotTrace i,.courseScene .shotTrace i{position:absolute;border-radius:50%;width:1.12em;height:1.12em;background:radial-gradient(circle at 32% 30%,white 30%,#c4d6e1 65%,#4e799a);box-shadow:0 0 .6em #ffdf67}
-.courseScene .shotTrace{font-size:7px}
+#track .shotTrace i{position:absolute;border-radius:50%;width:1.12em;height:1.12em;background:radial-gradient(circle at 32% 30%,white 30%,#c4d6e1 65%,#4e799a);box-shadow:0 0 .6em #ffdf67}
 .reel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#39220756,transparent 18%,#fff2 45%,transparent 75%,#39220763)}
 nav{display:flex;justify-content:center;gap:1em;margin-top:1.4em;width:100%}
 nav button{background:#003b30f5;border:1px solid #c7e5bc;border-radius:2em;font:1.62em score;padding:.35em 1em}
@@ -432,7 +431,7 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 #miniReels .miniMatch:after{content:"";position:absolute;inset:2px;border:4px solid #007750;border-radius:10px;box-shadow:inset 0 0 0 2px #eaffb7,inset 0 0 17px #00cf76,0 0 6px #15fd98}
 #miniReels .miniMatch svg:first-child{filter:drop-shadow(0 3px 3px #024c3866);transform:scale(.92)}
 #miniReels .miniDim{filter:saturate(.45) brightness(.75)}
-#command b,#duelResult b{display:inline-block;color:#ffe068;font-variant-numeric:tabular-nums}
+#command b{display:inline-block;color:#ffe068;font-variant-numeric:tabular-nums}
 #command .awardAmount{font:34px score;text-shadow:0 2px 4px #042819}
 @media(prefers-reduced-motion:no-preference){
  #miniReels .miniMatch svg:first-child{animation:matchLift .36s ease-out}
@@ -445,63 +444,72 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 #clubs .picked{background:#ffdb66;color:#073831;box-shadow:0 0 16px #ffc63280}
 .prizeHero svg{width:min(42vw,220px);filter:drop-shadow(0 0 15px #ffdf6980)}
 @media(prefers-reduced-motion:reduce){.aceScene strong,.entry strong{animation:none}}
-nav #duel{color:#c0ffea;border-color:#86e9cb;gap:.28em}
-nav #duel svg{width:1.12em;height:1em}
+nav #friends{color:#c0ffea;border-color:#86e9cb;gap:.28em}
+nav #friends svg{width:1.12em;height:1em}
 @media(max-aspect-ratio:1/1){nav{gap:.55em}nav button{padding:.5em .65em;font-size:2.28em}}
-#match{width:min(480px,96vw);padding:16px 19px;max-height:96svh;background:linear-gradient(150deg,#106147,#00332a 56%,#00251f);color:#fff9dc;border:3px solid #ffc951;box-shadow:0 14px 55px #001e19b0;text-align:center}
-#match::backdrop{background:#001e1bc7;backdrop-filter:blur(4px)}
-#match .matchTop,#match .duelTurn,#match .golfer{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#match h2{font:clamp(29px,5vh,38px) club;margin:0;color:#fff2bd}
-#exitDuel{border:1px solid #ffffff70;border-radius:30px;padding:5px 13px;font:17px score}
-#match .matchSub,#duelResult{font:19px score;margin:10px 0;color:#c3ffe4}
-#match p{font:14px/1.4 'Segoe UI',sans-serif;color:#d5efe7}
-#match label{display:grid;text-align:left;gap:4px;color:#ffc857;font:18px score;min-width:0}
-#match input,#match select{font:18px score;padding:9px;border:1px solid #7db8a4;border-radius:9px;color:#fff;background:#032b24;width:100%}
-#match select:disabled{opacity:1}
-#match input::placeholder{color:#a5bcb4}
-#joinCode{text-transform:uppercase;letter-spacing:.14em}
-#match .goldBtn,#match .mintBtn{border-radius:13px;font:23px score;width:100%;background:var(--gold);color:#032f25;padding:9px 6px;box-shadow:0 3px #a36618}
-#match .mintBtn,#match button:disabled{background:#9cf7c9;box-shadow:0 3px #299974}
-#match button:disabled{background:#124f42;color:#d3f6e8;box-shadow:inset 0 0 0 1px #6ebaa3}
-.matchSetup{display:grid;gap:12px;margin:12px auto}
-.orRule{color:#d7efdf;font-size:14px}
-#matchError{color:#ffd478;font-weight:bold}
-#matchError:empty{display:none}
-.duelConfig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#copyCode{font:21px score;color:#acf5d5;background:#00271e70;width:100%;padding:9px;border-radius:12px;margin:10px 0}
-#copyCode b{letter-spacing:.11em;color:#ffd36d;font:28px score}
-#roster{display:grid;gap:5px;margin:12px 0}
-.golfer{font:18px score;background:#ffffff0d;padding:6px 11px;border-radius:8px;border:1px solid #fff2}
-.golfer.self{background:#bbffe0;color:#00392e}
-.golfer.current{outline:2px solid #ffcc3f}
-#match .courseScene{position:relative;height:clamp(45px,8vh,76px);border-radius:10px;overflow:hidden;margin:10px 0}
-#match .courseScene canvas{position:absolute;z-index:0;object-fit:cover;object-position:50% 45%}
-.courseScene strong{position:absolute;inset:0;background:linear-gradient(transparent,#001b17d9);display:grid;align-items:end;padding:4px;font:22px score;text-shadow:0 2px 4px #062e27}
-.duelTurn{font:23px score}
-#matchTime{color:#ffdd75}
-.timerTrack{height:6px;background:#04281f;border-radius:8px;overflow:hidden;margin:5px 0 10px}
-#matchBar{background:#ffd658;height:100%;transform-origin:left;transition:transform .12s linear}
-#miniBoard{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:hidden;border-radius:12px;aspect-ratio:5/3;max-height:31svh;outline:2px solid #d3a03e}
-#miniBoard>div:not(.ballTheft){background:linear-gradient(#ddd4bf,#fffdf1 12% 88%,#ddd4bf);overflow:hidden}
-#miniBoard>div>div:not(.critter,.lootBall){height:100%}
-#miniBoard>div:not(.ballTheft) svg{width:100%;height:33.333%;display:block;filter:drop-shadow(0 2px 1px #583d243d)}
-#miniBoard svg.won{background:#ffda61;border-radius:10px}
-.ballTheft{position:absolute;inset:25% 0 0;overflow:hidden;background:linear-gradient(transparent 40%,#347629cf 76%,#285c1f)}
-.critter,.lootBall{position:absolute;bottom:5%;width:23%;filter:drop-shadow(0 3px 1px #10221780)}
-.lootBall{width:8%;bottom:6%}
-.critter svg,.lootBall svg{display:block;width:100%}
-@media(max-height:760px){#match{padding:10px}#roster{gap:3px}.golfer{padding:3px 8px;font-size:16px}#match .matchSub,#duelResult{font-size:16px;margin:6px 0}#match .courseScene{height:39px;margin:6px 0}#match .goldBtn{font-size:19px;padding:6px}}
-#match #roster.crowded{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#match .crowded .golfer{display:grid;gap:0;text-align:left;font-size:16px;padding:4px 9px;line-height:1.08;min-width:0}
-.crowded .golfer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crowded .golfer b{font-size:14px;opacity:.86}
-@media(max-height:820px){
-#match:has(.crowded) .courseScene{height:35px;margin:6px 0}
-#match:has(.crowded) #duelResult{font-size:16px;margin:6px 0}
-#match:has(.crowded) #miniBoard{max-height:25svh}
-#match:has(.crowded) .goldBtn{padding:6px 2px;font-size:20px}
-#match:has(.crowded) .crowded{margin:8px 0}
+#friendRoom [hidden],#friendFeed[hidden]{display:none}
+#friendRoom{width:min(430px,94vw);max-height:94svh;padding:20px 22px;background:linear-gradient(160deg,#0e5943,#03372e 57%,#012b25);color:#fff9dc;border:2px solid #ffc951;box-shadow:0 14px 55px #001e1bb0;text-align:left}
+#friendRoom::backdrop{background:#001e1bb5;backdrop-filter:blur(4px)}
+.friendHead,.joinLine,.friendActions,.logHead,#codeBox,#friendHistory li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.friendHead{border-bottom:1px solid #baddb650;padding-bottom:12px;margin-bottom:14px}
+#friendTitle{font:clamp(26px,7.5vw,36px)/1.16 club;margin:0;color:#fff0bc}
+#friendRoom small,.friendNote{color:#cae4d9;font:14px/1.4 'Segoe UI',sans-serif}
+#friendRoom p{margin:12px 0 0}
+#friendRoom #friendIntro{font-size:16px;color:#f1fff2;margin:0 0 17px}
+#friendRoom button{border:1px solid #74bca4;border-radius:12px;min-height:44px;padding:9px 15px;background:#105345;font:20px/1.1 score;color:#e3fff3}
+#friendRoom #closeFriends{border-radius:50%;min-height:40px;width:40px;flex:none;font:27px/1 'Segoe UI',sans-serif;padding:0 0 3px}
+#friendRoom input{width:100%;min-width:0;background:#012921;border:1px solid #75b89f;border-radius:10px;font:17px 'Segoe UI',sans-serif;padding:10px 12px;color:#fff}
+#friendRoom input::placeholder{color:#9ac0b3;opacity:1;letter-spacing:0;text-transform:none}
+#friendRoom input:focus-visible{outline:2px solid #ffd45f;outline-offset:2px}
+#friendRoom label,.logHead{font:20px score;color:#eaffdf;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+#friendRoom .friendGold{font-size:22px;color:#30240c;background:linear-gradient(#fff1a1,#ffc544);border-color:#ffdc75;box-shadow:inset 0 -2px #eda125,0 2px #9d621d}
+#friendRoom #createRoom{margin-top:12px;width:100%}
+#friendRoom #joinRoom{min-width:27%;background:#a0f4c9;color:#073b2b}
+#friendSetup.invited #createRoom,#friendSetup.invited .joinRule{display:none}
+#friendSetup.invited .joinLine{margin-top:13px}
+#friendSetup.invited #joinRoom{background:linear-gradient(#fff1a1,#ffc544);border-color:#ffdc75;color:#30240c}
+#joinCode{text-transform:uppercase;letter-spacing:.15em}
+.joinRule{display:flex;align-items:center;gap:12px;margin:17px 0 12px;color:#d7efdf;font-size:14px}
+.joinRule:before,.joinRule:after{content:"";height:1px;flex:1;background:#baddb650}
+#roomWho{font:22px/1.2 score;color:#baffdd;overflow-wrap:anywhere;margin-bottom:12px}
+#codeBox{background:#01271f;border:1px solid #4b8f78;border-radius:13px;padding:12px;margin-bottom:10px;font-size:14px}
+#roomCode{display:block;color:#ffdf80;font:clamp(23px,7.8vw,34px)/1.15 score;letter-spacing:.11em;user-select:all}
+#invite .joinLine button,#backToReels{flex:auto}
+#manualCopy{margin-top:10px}
+#friendStatus:not(:empty){margin-top:12px;text-align:center;color:#ffda76;font-weight:600;font-size:15px}
+#friendPending{text-align:center}
+#friendPending button{margin-top:16px}
+#friendHistory{margin:0;padding:0;list-style:none;max-height:36svh;overflow:auto;overscroll-behavior:contain}
+#friendHistory li{padding:10px 12px;background:#012922;border-top:1px solid #86c9af33;line-height:1.05}
+#friendHistory li:first-child{background:#175646;border-radius:12px 12px 0 0}
+#friendHistory li:last-child{border-radius:0 0 12px 12px}
+#friendHistory li:only-child{border-radius:12px}
+#friendHistory li b{font:20px/1.15 score}
+#friendHistory li small{margin-top:3px;display:block;font-size:13px}
+#friendHistory li.playing small{color:#a8ffb2}
+#friendHistory strong{font:23px score;color:#ffdf80;flex:none}
+#noBonuses{background:#021f1b77;border:1px dashed #75b89f;border-radius:10px;padding:14px;color:#c6eee0}
+.friendActions{margin-top:18px}
+#friendFeed{display:flex;align-items:center;gap:.5em;margin-top:.6em;padding:.4em .85em;max-width:97%;font:1.72em/1.15 score;background:#043a30f7;border:1px solid #9ae5c9;border-radius:13px;box-shadow:0 2px 4px #002b2159;text-align:left}
+#friendFeed:before{content:"";background:#ffdd83;border-radius:50%;width:.46em;height:.46em;flex:none}
+#friendFeed.live:before{background:#92ffb5;box-shadow:0 0 7px #72ff99}
+#friendName{color:#aaffdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:3.5em}
+#friendEvent{border-left:1px solid #baddb677;padding-left:.6em;min-width:0}
+#friendPrize{color:#ffdf80;white-space:nowrap}
+@media(max-width:390px),(max-height:540px){
+ #friendRoom{padding:13px}
+ #friendRoom button{padding:8px 10px;font-size:18px}
+ #codeBox{padding:9px}
+ #friendRoom .friendGold{font-size:19px}
 }
+@media(min-aspect-ratio:1/1){body.withFriend{--unit:min(1vw,1.185svh,13px)}}
+@media(max-aspect-ratio:1/1){
+ #friendFeed{font-size:2.5em;min-height:2.65em}
+ nav #friends{padding-inline:.54em}
+}
+@media(max-height:530px) and (min-aspect-ratio:1/1){#friendFeed{font-size:2.18em}}
+@media(max-aspect-ratio:1/1) and (max-height:740px){body.withFriend{--unit:min(1.47vw,calc((100svh - 58px) / 124),13px)}}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:7/5){body.withFriend{--unit:min(1vw,calc((100svh - 48px) / 82),13px)}}
 #hub{margin-right:6px;color:#ffdc75}
 @media(max-width:590px){header{left:1%;right:1%}#hub{margin-right:2px}header button{font-size:12px;padding:0 4px}#volumeControl{padding:0 3px;margin-right:3px}#volume{width:42px}#rules span{display:none}#motion{padding:0 4px}}
 dialog.aceScene canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
@@ -793,7 +801,8 @@ footer.wideAmounts .bet{padding-inline:.26em}
 <button id="spin"><svg viewBox="0 0 32 32" width="32"><path d="M27 14A11 11 0 1 0 26 21M27 5V14H18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>SPIN</button>
 <button id="auto">AUTO</button>
 </footer>
-<nav><button id="scores"></button><button id="duel" aria-haspopup="dialog" title="Host or join a game with 2–8 golfers"><svg aria-hidden="true" viewBox="0 0 24 20" fill="currentColor"><circle cx="8" cy="6" r="4"/><circle cx="18" cy="7" r="3"/><path d="M1 19v-2a7 6 0 0 1 14 0v2zm16 0v-2q0-3-2-5 8-2 8 5v2z"/></svg>Duel</button><button id="fast" title="Fast Mode for manual and automatic spins" aria-label="Fast Mode" aria-pressed="false">⚡ Fast</button><button id="finish">Finish course</button></nav>
+<nav><button id="scores"></button><button id="friends" aria-haspopup="dialog" title="Share bonus updates with a friend"><svg aria-hidden="true" viewBox="0 0 24 20" fill="currentColor"><circle cx="8" cy="6" r="4"/><circle cx="18" cy="7" r="3"/><path d="M1 19v-2a7 6 0 0 1 14 0v2zm16 0v-2q0-3-2-5 8-2 8 5v2z"/></svg>Friends</button><button id="fast" title="Fast Mode for manual and automatic spins" aria-label="Fast Mode" aria-pressed="false">⚡ Fast</button><button id="finish">Finish course</button></nav>
+<button id="friendFeed" aria-haspopup="dialog" hidden><span id="friendName"></span><span id="friendEvent" aria-live="polite" aria-atomic="true"></span><strong id="friendPrize"></strong></button>
 <div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite" aria-atomic="true">Spin to tee off · Tap a symbol for its payout</div></div>
 </main>
 <dialog id="symbolView" aria-labelledby="symbolName">
@@ -802,6 +811,39 @@ footer.wideAmounts .bet{padding-inline:.26em}
 <button type="button" id="allRates">Full paytable</button>
 </dialog>
 <dialog id="info" aria-label="Game guide"></dialog><dialog id="bonus" aria-label="Hole in One bonus"></dialog><dialog id="feature"></dialog>
+<dialog id="friendRoom" aria-labelledby="friendTitle">
+ <div class="friendHead"><h2 id="friendTitle">Play with a friend</h2><button id="closeFriends" aria-label="Close friends panel">×</button></div>
+ <form id="friendSetup">
+  <p id="friendIntro">Play at your own pace. See each other’s bonuses and payouts as they happen.</p>
+  <label for="nickname">Nickname <small>Optional</small></label>
+  <input id="nickname" maxlength="16" placeholder="Your name" autocomplete="off">
+  <button type="button" class="friendGold" id="createRoom">Create a join code</button>
+  <div class="joinRule">or join a friend</div>
+  <div class="joinLine">
+   <input id="joinCode" aria-label="Join code" placeholder="6-character code" autocapitalize="characters" spellcheck="false" maxlength="12" autocomplete="off">
+   <button id="joinRoom" type="submit">Join</button>
+  </div>
+  <p class="friendNote">Only share codes with a trusted friend. PeerJS connects your browsers directly. Your bets, balance and scorecard stay private.</p>
+ </form>
+ <div id="friendPending" hidden><p>Connecting to the clubhouse…</p><button type="button" id="cancelJoin">Cancel</button></div>
+ <div id="friendSession" hidden>
+  <div id="roomWho" role="status"></div>
+  <div id="invite">
+   <div id="codeBox"><div>Join code<b id="roomCode"></b></div><button id="copyCode">Copy code</button></div>
+   <div class="joinLine"><button id="copyLink">Copy invite link</button><button id="shareLink">Share</button></div>
+   <input id="manualCopy" aria-label="Copy invitation manually" readonly hidden>
+   <p class="friendNote">Send the code or link to one friend. Keep this game open while they join. You can spin while you wait.</p>
+  </div>
+  <div id="friendLog" hidden>
+   <div class="logHead"><span>Friend’s bonuses</span><small>Newest first</small></div>
+   <ol id="friendHistory"></ol>
+   <p id="noBonuses">The next bonus will show up here and under your reels.</p>
+   <p class="friendNote">This room shares bonuses for this session. Each golfer keeps their own payouts. Leaving the game disconnects you.</p>
+  </div>
+  <div class="friendActions"><button id="leaveRoom">Leave room</button><button id="backToReels" class="friendGold">Back to game</button></div>
+ </div>
+ <div id="friendStatus" role="status"></div>
+</dialog>
 <script>// The campaign uses play dollars in integer cents. Keeping cash, unlocks
 // and sports tickets in one record makes each purchase a single write.
 // The old sandbox balance is left untouched, outside the new campaign.
@@ -1637,8 +1679,6 @@ let systemReduced=courseMotion.matches
 const reduced=()=>!!state.still||(systemReduced&&!state.motionOverride)
 function refreshMotion(){
  wildlife(state.course)
- const duel=document.querySelector('#match[open] .courseScene canvas.liveCourse')
- if(duel)wildlife(duel.courseIndex,duel,duel.lighting)
 }
 function syncMotionPreference(){
  if(systemReduced===courseMotion.matches)return
@@ -2325,7 +2365,7 @@ function showCourse(){
  $('scores').textContent='Scorecard'+(state.played?' · '+points(state.scores[0]):'')
  $('courseName').disabled=busy||!!autoLeft
  $('scores').disabled=busy||!!autoLeft
- $('duel').disabled=busy||!!autoLeft||finishing
+ $('friends').disabled=$('friendFeed').disabled=busy||!!autoLeft||finishing
  $('finish').textContent=finishing?'Stop • '+autoLeft+' left':'Auto finish · '+(18-state.played)
  $('finish').disabled=!finishing&&(busy||!!autoLeft||state.played===18)
  $('finish').title=finishing?'Stop after this spin':'Play remaining holes at '+money(bets[state.index])+' per paid spin'
@@ -2574,6 +2614,7 @@ async function clubhouse(){
  }
  applause()
  if(won){
+ shareBonus('clubhouse',award)
  countUp($('prize'),0,award,850)
  celebrate($('purse'));$('purse').classList.add('champion')
  if(award>=5*state.staked/18)victoryMusic()
@@ -2721,6 +2762,7 @@ async function miniSpins(dlg,choice,bet){
  else await sleep(350)
  const n=new Set(row).size,pay=Math.round(bet*[0,2,.25,0][n])
  total+=pay
+ shareBonus('five',total,i+1,i===4)
  $('command').textContent=['','Triple!','Pair!','No match'][n]+(pay?' +'+money(pay):'')
  $('shopTotal').textContent=(i+1)+' / 5 • Total '+money(total)
  if(pay){
@@ -2794,10 +2836,13 @@ async function cartVisit(){
  const dlg=panel('<div class="cartHost">'+icon(7)+'<h2 id="cartTitle">Pro Shop Spin</h2></div>'+wheelMarkup()+'<div class="odds">Hole '+state.played+' · Free bonus game</div>')
  dlg.classList.add('cartGame')
  if(!choice.ready)await spinWheel(game)
+ shareBonus(['five','raffle','pin'][game],0,0,false)
  let award=0,won=false
  if(game===0)award=await miniSpins(dlg,choice,bet)
  if(game===1)award=await clubRaffle(dlg,choice,bet)
  if(game===2)won=choice.ready||await closestPin(dlg,choice)
+ if(game===1)shareBonus('raffle',award)
+ if(game===2)shareBonus('pin',0,won?1:0)
  if(won){
  choice.ready=true;save()
  dlg.innerHTML='<h2>5× Free Spin</h2><div class="prizeHero">'+icon(7)+'</div><div class="odds">Play at five times your bet • No charge</div><button class="action" id="redeem">Spin free • '+money(price)+'</button>'
@@ -2848,7 +2893,7 @@ try{
 }catch{}
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
 limitStake()
-$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=ladder1':'index.html?v=ladder1'}
+$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=friends1':'index.html?v=friends1'}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -3580,6 +3625,10 @@ function round(bet){
  }
  return holes
 }
+// Only report a bonus as it is revealed. Room listeners never supply game input.
+function shareBonus(kind,amount=0,step=0,done=true,golden=false){
+ document.dispatchEvent(new CustomEvent('fairway-bonus',{detail:{kind,hole:state.played,amount,step,done,golden}}))
+}
 async function playBonus(holes,bet){
  const dlg=$('bonus')
  dlg.innerHTML='<h2>Hole in One Bonus</h2><div id="round"></div><div id="goal"></div><div id="shot"></div><strong id="result"></strong><div id="card"></div><div id="recap"></div><div id="total"></div><button class="action" id="done">Finish now</button>'
@@ -3627,6 +3676,7 @@ async function playBonus(holes,bet){
  slot.className=h.delta<0?'birdie':'scored'
  }
  $('total').textContent='Bonus total '+money(sum)
+ if(!skip||i===holes.length-1)shareBonus('flags',sum,i+1,i===holes.length-1,!!h.golden)
  if(!skip&&h.pay&&!state.still&&!reduced())$('total').animate([{transform:'scale(.98)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],370)
  if(!skip){
  if(h.pay){
@@ -3741,11 +3791,14 @@ async function playHole(free,prizeBet){
  if(state.returned!=null)state.returned+=state.win
  state.cash+=state.win;save()
  const club=swing(undefined,state.win>(free?0:bet))
+ if(free)shareBonus(prizeBet?'shopspin':'breakfast',0,0,false)
  if(!free)shotTrace($('track'),contactTime)
  $('quip').textContent=prizeBet?'Pro Shop • Free '+money(bet)+' spin':free?'Breakfast Ball • Free '+money(bet)+' spin':club+' • Fore!'
  document.querySelectorAll('.hit').forEach(el=>el.classList.remove('hit'))
  await rollReels(cols)
  if(path)await drivePath(path)
+ if(free)shareBonus(prizeBet?'shopspin':'breakfast',base)
+ if(path)shareBonus('gimme',base)
  let cells=document.querySelectorAll('.cell')
  r.hits.forEach(i=>cells[i].classList.add('hit'))
  const rise=r.lines.length?comboRise(r.lines.map(line=>line.groups.length),free||base>=bet,r.rate>=500):null
@@ -3784,6 +3837,7 @@ async function playHole(free,prizeBet){
  }
  if(r.bonus){
  $('quip').textContent='Hole in One Bonus'
+ shareBonus('flags',0,0,false)
  await bonusEntry()
  await playBonus(holes,bet)
  const prize=state.win-base-extra,duration=prize>=5*bet?1050:650
@@ -3808,6 +3862,7 @@ async function playHole(free,prizeBet){
  $('quip').textContent='Bonus '+money(state.win-base-extra)+' • Net '+signedMoney(net)
  }
  if(extra){
+ shareBonus('ball',extra)
  $('flash').innerHTML='Found a ball!<b>+'+money(extra)+'</b>'
  $('flash').insertAdjacentHTML('afterbegin',icon(0))
  countUp($('flash').querySelector('b'),0,extra,500)
@@ -3860,6 +3915,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <p><b>Match from the left.</b> Find the same symbol on three or more consecutive reels, in any row. The trophy is wild, so the two carts above make a three-reel match.</p>
 <p><b>Hole return</b> includes free spins and prizes. Subtract the bet to get your <b>net</b> gain or loss. Tap Scorecard to review each hole.</p>
 <p><b>Three flags anywhere</b> start a separate golf bonus. Your normal 18-hole round resumes afterward.</p>
+<p><b>Friends</b> lets two golfers share live bonus results. Create a code and send it to a friend, or enter theirs. You each play your own course and keep your own winnings.</p>
 <details><summary>Fast Mode and automatic play</summary>
 <p>Fast Mode shortens reel spins. Auto plays 5, 10, 25, 50 or 100 paid spins. Auto finish starts the remaining holes at your current bet. Both pause for bonus decisions and wait for Play at the clubhouse. Stop with Stop or Escape. Leaving the tab or running low on funds ends automatic play.</p></details>
 <p class="playNote">Play money only · Shared balance across the hub</p>
@@ -3948,395 +4004,296 @@ function celebrate(host){
 
 
 </script>
-<script>// Friendly matches are hosted by one browser. No duel data enters the solo save.
+<script>// Two independent Fairway games. The only gameplay messages are bonus
+// announcements. Received values are for display and never enter the save.
 ;(()=>{
-const dialog=document.createElement('dialog')
-dialog.id='match'
-dialog.setAttribute('aria-label','Fairway Duel')
-document.body.append(dialog)
-const modes={
- strokes:{title:'Stroke play',rule:'Lowest total strokes wins',value:p=>p.strokes,format:p=>p.strokes+' strokes'},
- skins:{title:'Gold rush',rule:'Highest total winnings wins',value:p=>-p.gold,format:p=>money(p.gold)}
-}
-const initial={mode:'strokes',holes:3,seconds:15,course:state.course}
+'use strict'
+const dialog=$('friendRoom'),feed=$('friendFeed')
+const intro=$('friendIntro').textContent
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>alphabet[b%32]).join('')
-const clean=name=>String(name??'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,15)
-const player=(id,name)=>({id,name,strokes:0,gold:0,online:true})
-let peer,hostLink,room,me,hosting=false,clock,timeout,joinTimer,epoch=0,lastName='',rendered='',offset=0,heartbeat,lastBeat
-const links=new Map()
-const hostPrefix='fairway-fortune-v1-'
+const prefix='fairway-friends-v1-'
+const makeCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>alphabet[v%32]).join('')
+const normalize=value=>value.replace(/[\s-]/g,'').toUpperCase()
+const validCode=key=>key.length===6&&Array.from(key).every(c=>alphabet.includes(c))
+const nickname=value=>typeof value==='string'?value.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,16):''
+const labels={
+ flags:'Hole in One',five:'Five Free Spins',raffle:'Club Raffle',pin:'Closest to the Pin',
+ breakfast:'Breakfast Ball',gimme:'Free Gimme',ball:'Found a ball',shopspin:'5× free spin',clubhouse:'Clubhouse'
+}
+let session,library
+const status=message=>{$('friendStatus').textContent=message}
 function loadPeer(){
  if(window.Peer)return Promise.resolve()
- return new Promise((resolve,reject)=>{
- const s=document.createElement('script')
- s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
- s.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'
- s.crossOrigin='anonymous'
- s.onload=resolve;s.onerror=()=>reject(Error('Could not load multiplayer. Check your connection.'))
- document.head.append(s)
+ if(!library)library=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+  script.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'
+  script.crossOrigin='anonymous'
+  script.referrerPolicy='no-referrer'
+  script.onload=resolve
+  script.onerror=()=>{library=null;script.remove();reject(Error('Unable to load Friends'))}
+  document.head.append(script)
  })
+ return library
 }
-function dispose(){
- epoch++
- clearInterval(clock);clearInterval(heartbeat);clearTimeout(timeout);clearTimeout(joinTimer)
- links.clear()
- peer?.destroy()
- peer=hostLink=room=null;rendered='';offset=0
+function viewEvent(event){
+ const {kind,amount,done,step,golden}=event
+ let label=golden?'Golden Ace':labels[kind]
+ if(kind==='flags'&&step)label+=' · '+(step===19?'Playoff':step<=9?'Front '+step+'/9':'Back '+(step-9)+'/9')
+ if(kind==='five'&&step)label+=' · '+step+'/5'
+ let prize=done||step?money(amount):'In play'
+ if(kind==='pin'&&done)prize=step?'5× spin':'Miss'
+ return {label,prize}
 }
-function leave(){
- if(hostLink?.open)hostLink.send({type:'leave'})
- dispose();dialog.close()
+function historyRow(event){
+ const row=document.createElement('li')
+ const {label,prize}=viewEvent(event)
+ const info=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),value=document.createElement('strong')
+ name.textContent=label
+ meta.textContent='Hole '+event.hole+' · '+(event.done?event.time:'Live')
+ value.textContent=prize
+ row.classList.toggle('playing',!event.done)
+ info.append(name,meta)
+ row.append(info,value)
+ return row
 }
-function shell(title,body){
- dialog.innerHTML='<div class="matchTop"><h2>'+title+'</h2><button id="exitDuel">Leave</button></div>'+body
- $('exitDuel').onclick=()=>{
- if(hosting&&room&&!confirm('End this room for everyone?'))return
- leave()
- }
+function render(){
+ const s=session,waiting=s?.phase==='waiting',playing=s?.phase==='paired',ended=s?.phase==='ended'
+ $('friendSetup').hidden=!!s
+ $('friendPending').hidden=s?.phase!=='connecting'
+ feed.hidden=$('friendSession').hidden=!(waiting||playing||ended)
+ document.body.classList.toggle('withFriend',!feed.hidden)
+ if(feed.hidden)return
+ $('invite').hidden=!waiting
+ $('friendLog').hidden=waiting
+ $('roomCode').textContent=s.code
+ $('roomWho').textContent=waiting?s.notice||'Waiting for a friend':ended?s.notice:'Connected with '+s.friend
+ $('leaveRoom').textContent=ended?'New room':s.host?'End room':'Leave room'
+ $('friendName').textContent=waiting?'Code '+s.code:ended?'Offline':s.friend
+ const latest=s.history[0]
+ $('friendEvent').textContent=waiting?'Waiting for a friend':ended?s.notice:latest?viewEvent(latest).label:'Waiting for a bonus'
+ $('friendPrize').textContent=playing&&latest?viewEvent(latest).prize:'Friends ›'
+ feed.classList.toggle('live',!!playing)
+ feed.title='Open Friends'
+ $('noBonuses').hidden=!!latest
+ $('friendHistory').replaceChildren(...s.history.map(historyRow))
+}
+function visible(){
+ if(busy||autoLeft||finishing||document.querySelector('dialog[open]'))return
+ status('')
+ render()
+ dialog.showModal()
  dialog.scrollTop=0
 }
-dialog.oncancel=e=>{e.preventDefault();$('exitDuel').click()}
-$('duel').onclick=()=>{
- if(busy||autoLeft||finishing)return
- setup()
- dialog.showModal()
+$('friends').onclick=feed.onclick=visible
+$('backToReels').onclick=$('closeFriends').onclick=()=>dialog.close()
+dialog.addEventListener('close',()=>{
+ if(session?.phase==='connecting')reset()
+ $('friendSetup').classList.remove('invited')
+ $('friendIntro').textContent=intro
+})
+function release(s){
+ if(!s)return
+ clearTimeout(s.timeout);clearInterval(s.pulse)
+ s.peer?.destroy()
 }
-function setup(message=''){
- dispose()
- shell('Fairway Duel',`<div class="matchSub">2–8 golfers • Take turns on the same course</div>
- <div class="matchSetup">
- <label>Your nickname<input id="nickname" maxlength="15" placeholder="Captain Chip" autocomplete="off"></label>
- <button class="goldBtn" id="createDuel">Host a room</button>
- <div class="orRule">or join a friend</div>
- <label>Room code<input id="joinCode" maxlength="6" autocapitalize="characters" placeholder="ABC123" autocomplete="off"></label>
- <button class="mintBtn" id="joinDuel">Join room</button>
- <div id="matchError" role="status"></div></div>
- <p>Play for bragging rights. Your solo balance stays separate. Each turn uses a virtual $5 spin. The clock spins for you at zero.</p>
- <p>Keep the host tab open. Online play uses PeerJS for setup and a direct connection between browsers. Share codes only with friends.</p>`)
- $('nickname').value=lastName
- $('matchError').textContent=message
- $('createDuel').onclick=()=>connect(true)
- $('joinDuel').onclick=()=>connect(false)
- $('joinCode').onkeydown=e=>{if(e.key==='Enter')connect(false)}
+function reset(message=''){
+ const old=session
+ session=null
+ release(old)
+ $('manualCopy').hidden=true
+ $('friendHistory').replaceChildren()
+ status(message)
+ render()
 }
-async function connect(create){
- const name=clean($('nickname').value),key=create?code():$('joinCode').value.trim().toUpperCase()
- if(!name){$('matchError').textContent='Enter a nickname.';return}
- if(!/^[A-Z2-9]{6}$/.test(key)){$('matchError').textContent='Enter the six-character room code.';return}
- unlock();lastName=name;hosting=create
- const session=++epoch
- const live=()=>session===epoch
- const fail=msg=>{if(live())setup(msg)}
- shell('Fairway Duel','<div class="matchSub">Connecting to the clubhouse…</div>')
- joinTimer=setTimeout(()=>fail('Connection timed out. Check the code or try another network.'),20000)
+function ended(s,notice){
+ if(session!==s)return
+ session={phase:'ended',history:s.history,notice,friend:s.friend}
+ release(s)
+ status('')
+ render()
+}
+function send(link,data){
+ if(!link?.open)return false
+ try{link.send(data);return true}catch{return false}
+}
+function leave(){
+ const s=session
+ if(s?.phase==='paired')send(s.link,{type:'leave'})
+ reset()
+}
+$('cancelJoin').onclick=reset.bind(null,'')
+$('leaveRoom').onclick=()=>{
+ const close=session?.phase!=='ended'
+ leave()
+ if(close)dialog.close()
+}
+addEventListener('pagehide',leave)
+function inviteURL(){
+ const published='https://proche23.github.io/fairway-fortune/Fairway%20Fortune.html?v=friends1'
+ const url=location.protocol==='file:'?new URL(published):new URL(location.href)
+ url.hash='join='+session.code
+ return url.href
+}
+async function copy(value,label){
+ const s=session
  try{
- await loadPeer()
- if(!live())return
- peer=new Peer(create?hostPrefix+key:undefined,{debug:0})
- peer.on('error',e=>{
- if(!live())return
- if(room&&e.type==='peer-unavailable')return
- if(room&&e.type==='network')return
- if(room&&hosting&&e.type==='webrtc')return
- fail(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection failed. Please try again.')
+  await navigator.clipboard.writeText(value)
+  if(s===session)status(label+' copied.')
+ }catch{
+  if(session!==s)return
+  const field=$('manualCopy')
+  field.hidden=false;field.value=value;field.select()
+  status('The '+label.toLowerCase()+' is selected. Copy it to send to your friend.')
+ }
+}
+$('copyCode').onclick=()=>copy(session.code,'Code')
+$('copyLink').onclick=()=>copy(inviteURL(),'Invite link')
+$('shareLink').hidden=!navigator.share
+$('shareLink').onclick=async()=>{
+ const url=inviteURL()
+ try{await navigator.share({title:'Fairway Fortune',text:'Join me in Fairway Fortune. My code is '+session.code+'.',url})}
+ catch(error){if(error.name!=='AbortError'&&session?.phase==='waiting')copy(url,'Invite link')}
+}
+// Keep only the latest twelve bonuses for the friend currently connected.
+// Progress replaces the active entry, so skipping an animation cannot double it.
+function receive(s,m){
+ if(typeof m.kind!=='string'||!Object.hasOwn(labels,m.kind)||typeof m.done!=='boolean')return
+ const {kind,hole,step,amount,done}=m
+ if(!Number.isInteger(hole)||hole<1||hole>18||!Number.isInteger(step)||step<0||step>19||
+    !Number.isSafeInteger(amount)||amount<0||amount>1e10)return
+ const entry={kind,hole,step,amount,done,golden:kind==='flags'&&m.golden===true,
+  time:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+ const latest=s.history[0]
+ if(latest&&!latest.done&&latest.kind===kind&&latest.hole===hole)s.history[0]=entry
+ else s.history.unshift(entry)
+ s.history.length=Math.min(12,s.history.length)
+ render()
+ if(done&&!reduced())feed.animate([{boxShadow:'0 0 0 2px #ffdd7b,0 0 20px #ffcc4280'},{boxShadow:'0 0 0 0 transparent'}],{duration:1100})
+}
+document.addEventListener('fairway-bonus',e=>{
+ if(session?.phase!=='paired')return
+ const {kind,hole,step,amount,done,golden}=e.detail
+ send(session.link,{type:'bonus',kind,hole,step,amount,done,golden})
+})
+function disconnected(s){
+ if(session!==s)return
+ if(s.phase==='connecting')return reset('Couldn’t join. Check the code and ask your friend to keep the game open.')
+ if(!s.host)return ended(s,'Your friend disconnected.')
+ s.link=null;s.phase='waiting';s.history=[]
+ s.notice='Your friend left. They can rejoin with this code.'
+ status('');render()
+}
+function attach(s,link){
+ let accepted=false,closed=false
+ const isCurrent=()=>session===s&&!closed&&(!accepted||s.link===link)
+ const timeout=setTimeout(()=>{if(!accepted)link.close()},12000)
+ const drop=()=>{
+  if(closed)return
+  closed=true;clearTimeout(timeout)
+  if(session===s&&(s.link===link||!s.host))disconnected(s)
+ }
+ link.on('close',drop);link.on('error',drop)
+ link.on('open',()=>{
+  if(!isCurrent()){link.close();return}
+  if(!s.host)send(link,{type:'join',name:s.name})
  })
- peer.on('disconnected',()=>{if(live()&&!peer.destroyed)peer.reconnect()})
- peer.on('connection',c=>{
- if(!live()||!create){c.close();return}
- let id
- const stale=setTimeout(()=>{if(!id)c.close()},10000)
- const close=()=>{clearTimeout(stale);if(live()&&id&&links.get(id)===c)drop(id)}
- c.on('error',close);c.on('close',close)
- c.on('data',m=>{
- if(!live()||!m||!room)return
- if(!id){
- if(m.type!=='join')return
- const label=clean(m.name)
- const reason=room.phase!=='lobby'?'Match already started.':room.players.length>=8?'Room full. Eight golfers maximum.':
- !label||room.players.some(p=>p.name.toLowerCase()===label.toLowerCase())?'Choose a different nickname.':''
- if(reason){c.send({type:'reject',reason});setTimeout(()=>c.close(),400);return}
- clearTimeout(stale)
- id=c.peer;links.set(id,c);c.alive=Date.now()
- room.players.push(player(id,label));broadcast()
- return
- }
- if(links.get(id)!==c)return
- c.alive=Date.now()
- if(m.type==='leave')drop(id)
- if(m.type==='spin'&&m.turn===room.turn&&m.match===room.match)play(id)
+ link.on('data',m=>{
+  if(!isCurrent()||!m||typeof m!=='object')return
+  if(!accepted){
+   if(!s.host&&m.type==='full')return reset('That room already has two golfers. Ask for a new code.')
+   if(m.type!==(s.host?'join':'welcome'))return
+   if(s.host&&s.phase!=='waiting'){
+    send(link,{type:'full'})
+    setTimeout(()=>link.close(),400)
+    return
+   }
+   const name=nickname(m.name)
+   if(!name)return
+   if(s.host&&!send(link,{type:'welcome',name:s.name}))return
+   accepted=true
+   clearTimeout(timeout);clearTimeout(s.timeout)
+   s.link=link;s.friend=name;s.phase='paired';s.seen=Date.now()
+   status('');render()
+   return
+  }
+  s.seen=Date.now()
+  if(m.type==='leave'){drop();link.close()}
+  else if(m.type==='bonus')receive(s,m)
  })
- })
- peer.on('open',id=>{
- if(!live()||room)return
- me=id
- if(create){
- clearTimeout(joinTimer)
- room={key,phase:'lobby',players:[player(id,name)],settings:{...initial,course:state.course},match:0,turn:0}
- broadcast()
- }else{
- hostLink=peer.connect(hostPrefix+key,{reliable:true})
- hostLink.on('open',()=>hostLink.send({type:'join',name}))
- hostLink.on('error',()=>fail('Connection lost. Join the room again.'))
- hostLink.on('close',()=>fail('The host closed the room or disconnected.'))
- hostLink.on('data',m=>{
- if(!live()||!m)return
- if(m.type==='reject'){fail(String(m.reason));return}
- lastBeat=Date.now()
- if(m.type==='beat'){
- hostLink.send({type:'pong'})
- offset=m.now-Date.now()
- return
- }
- if(m.type!=='state')return
- clearTimeout(joinTimer)
- offset=m.now-Date.now()
- room=m.room
- drawRoom()
- })
- }
- lastBeat=Date.now()
- heartbeat=setInterval(()=>{
- if(!live())return
- if(create){
- for(const [pid,c] of links){
- if(Date.now()-c.alive>30000){drop(pid);continue}
- if(c.open)c.send({type:'beat',now:Date.now()})
- }
- }else if(room&&Date.now()-lastBeat>30000)fail('The host stopped responding.')
- },3000)
- clock=setInterval(tick,100)
- })
- }catch{fail('Unable to connect. Online duels need internet access.')}
 }
-function broadcast(){
- for(const c of links.values())if(c.open)c.send({type:'state',room,now:Date.now()})
- drawRoom()
+async function connect(host){
+ if(session)return
+ const code=host?makeCode():normalize($('joinCode').value)
+ if(!validCode(code)){status('Enter the six characters from your friend’s code.');$('joinCode').focus();return}
+ const name=nickname($('nickname').value)||(host?'Host':'Guest')
+ const s=session={host,code,name,phase:'connecting',history:[]}
+ status('');render()
+ const active=()=>session===s
+ s.timeout=setTimeout(()=>{if(active())reset('Connection timed out. Try again with both games open.')},22000)
+ try{
+  await loadPeer()
+  if(!active())return
+  const peer=s.peer=new Peer(host?prefix+code:undefined,{debug:0})
+  peer.on('error',error=>{
+   if(!active())return
+   if(s.phase==='paired'&&['network','webrtc','peer-unavailable'].includes(error.type))return
+   if(s.phase==='waiting'&&['webrtc','peer-unavailable'].includes(error.type))return
+   if(s.phase!=='connecting')return ended(s,'Room disconnected.')
+   reset(error.type==='peer-unavailable'?'Room not found. Check the code and make sure your friend is online.':
+    error.type==='unavailable-id'?'That code is already in use. Create another code.':'Couldn’t connect. Check your internet and try again.')
+  })
+  peer.on('disconnected',()=>{
+   if(active()&&!peer.destroyed)try{peer.reconnect()}catch{ended(s,'Room disconnected.')}
+  })
+  peer.on('connection',link=>{
+   if(active()&&host)attach(s,link)
+   else link.close()
+  })
+  peer.on('open',()=>{
+   if(!active()||s.started)return
+   s.started=true
+   if(host){
+    clearTimeout(s.timeout)
+    s.phase='waiting';render()
+   }else attach(s,peer.connect(prefix+code,{reliable:true,serialization:'json'}))
+   s.pulse=setInterval(()=>{
+    if(!active()||s.phase!=='paired')return
+    if(Date.now()-s.seen>100000||!send(s.link,{type:'ping'})){
+     const link=s.link
+     disconnected(s);link.close()
+    }
+   },12000)
+  })
+ }catch{if(active())reset('Friends needs an internet connection. Your game is still available.')}
 }
-function drop(id){
- const c=links.get(id)
- links.delete(id);c?.close()
- const p=room.players.find(p=>p.id===id)
- if(!p)return
- p.online=false
- if(room.phase==='lobby')room.players=room.players.filter(p=>p.online)
- else if(room.phase!=='final'){
- if(room.players.filter(p=>p.online).length<2){clearTimeout(timeout);room.phase='final';room.abandoned=true}
- else if(room.phase==='turn'&&active().id===id){advance();return}
+$('createRoom').onclick=()=>connect(true)
+$('friendSetup').onsubmit=e=>{e.preventDefault();connect(false)}
+// Opening an invitation only fills in the code. Joining takes a separate click.
+let retry
+function readInvite(){
+ clearInterval(retry)
+ const requested=new URLSearchParams(location.hash.slice(1)).get('join')
+ if(!requested)return
+ const code=normalize(requested)
+ history.replaceState(null,'',location.href.split('#')[0])
+ const invite=()=>{
+  if(busy||autoLeft||finishing||document.querySelector('dialog[open]:not(#friendRoom)'))return
+  clearInterval(retry)
+  if(!dialog.open)visible()
+  $('joinCode').value=code
+  if(session)return status('Leave your current room before joining a new one.')
+  if(validCode(code)){
+   $('friendSetup').classList.add('invited')
+   $('friendIntro').textContent='Your friend invited you to share live bonuses. Press Join when you’re ready.'
+   $('joinRoom').focus()
+  }else status('This invite has an invalid code. Ask for a new one.')
  }
- broadcast()
+ retry=setInterval(invite,500)
+ invite()
 }
-const active=()=>room.players[room.turn%room.players.length]
-const hole=()=>Math.floor(room.turn/room.players.length)+1
-function start(){
- if(!hosting||room.phase!=='lobby'||room.players.length<2)return
- room.players=room.players.map(p=>player(p.id,p.name))
- room.turn=-1;room.match++;room.abandoned=false;room.result=null
- advance()
-}
-function advance(){
- clearTimeout(timeout)
- do {room.turn++}while(hole()<=room.settings.holes&&!active().online)
- if(hole()>room.settings.holes)room.phase='final'
- else{
- room.phase='turn'
- room.deadline=Date.now()+room.settings.seconds*1000
- timeout=setTimeout(()=>play(active().id),room.settings.seconds*1000)
- }
- broadcast()
-}
-function play(id){
- if(!hosting||room.phase!=='turn'||active().id!==id)return
- clearTimeout(timeout)
- const cols=draw(),r=evaluate(cols),p=active()
- const bonus=r.bonus?round(500).reduce((n,h)=>n+h.pay,0):0
- const gold=Math.round(5*r.rate)+bonus
- const strokes=r.bonus||r.rate>=1000?1:r.rate>=500?2:r.rate>=200?3:r.rate?4:5
- p.strokes+=strokes;p.gold+=gold
- room.result={cols,gold,strokes,bonus,rabbit:Math.random()<.5,auto:Date.now()>=room.deadline}
- room.phase='show'
- broadcast()
- timeout=setTimeout(advance,bigWinTime(gold,500)+ (gold?3000:3850))
-}
-function tick(){
- if(!room||room.phase!=='turn'||!$('matchTime'))return
- const left=Math.max(0,room.deadline-Date.now()-offset)
- $('matchTime').textContent=Math.ceil(left/1000)+'s'
- $('matchBar').style.transform='scaleX('+Math.min(1,left/1000/room.settings.seconds)+')'
- if(!left&&hosting)play(active().id)
-}
-function lobby(){
- const s=room.settings
- const opts=(items,current)=>items.map(([key,value])=>'<option value="'+key+'" '+(key===current?'selected':'')+'>'+value+'</option>').join('')
- const select=(label,key,options)=>'<label>'+label+'<select id="cfg'+key+'" '+(hosting?'':'disabled')+'>'+opts(options,s[key])+'</select></label>'
- shell('Duel lobby',`<button id="copyCode" title="Copy room code">Room <b></b> · Copy</button>
- <div class="duelConfig">
- ${select('Game','mode',Object.entries(modes).map(([k,v])=>[k,v.title]))}
- ${select('Course','course',courses.map((v,i)=>[i,v]))}
- ${select('Holes','holes',[3,9,18].map(n=>[n,n+' holes']))}
- ${select('Turn clock','seconds',[10,15,30,60].map(n=>[n,n+' seconds']))}
- </div><div class="matchSub">${modes[s.mode].rule} • ${room.players.length}/8 golfers</div>
- <div id="roster"></div><button id="beginDuel" class="goldBtn">${hosting?'Start match':'Waiting for host'}</button>
- <p>One shared $5 spin per turn. Three or more bonus flags trigger an instant bonus. When time runs out, the host spins for you. Stay connected until the final scores.</p>`)
- $('copyCode').querySelector('b').textContent=room.key
- $('copyCode').onclick=async()=>{
- try{await navigator.clipboard.writeText(room.key);if($('copyCode'))$('copyCode').lastChild.textContent=' · Copied'}catch{$('copyCode').lastChild.textContent=' · Share this code'}
- }
- for(const key of Object.keys(s))$('cfg'+key).onchange=e=>{
- if(!hosting)return
- s[key]=key==='mode'?e.target.value:Number(e.target.value)
- broadcast()
- }
- $('beginDuel').disabled=!hosting||room.players.length<2
- $('beginDuel').onclick=start
- roster()
-}
-function roster(){
- const mode=modes[room.settings.mode],list=room.players.slice()
- if(room.phase==='final')list.sort((a,b)=>Number(b.online)-Number(a.online)||mode.value(a)-mode.value(b))
- $('roster').replaceChildren()
- $('roster').classList.toggle('crowded',list.length>4)
- for(const p of list){
- const row=document.createElement('div')
- row.className='golfer'+(p.id===me?' self':'')+(p===active()&&['turn','show'].includes(room.phase)?' current':'')
- const label=document.createElement('span'),score=document.createElement('b')
- label.textContent=p.name+(p.id===me?' • YOU':'')
- score.textContent=!p.online?'Left':room.phase==='lobby'?(p===room.players[0]?'Host':'Ready'):mode.format(p)
- row.append(label,score);$('roster').append(row)
- }
-}
-
-function drawRoom(){
- const {phase,settings:s}=room
- if(phase==='lobby'){rendered='';lobby();return}
- const key=room.match+'-'+room.turn+'-'+phase
- if(rendered===key){roster();return}
- rendered=key
- const mode=modes[s.mode]
- if(phase==='final'){
- const online=room.players.filter(p=>p.online)
- const best=Math.min(...online.map(mode.value))
- const winners=online.filter(p=>mode.value(p)===best)
- shell('Final scores','<div class="matchSub" id="winner"></div><div id="roster"></div><button id="rematch" class="mintBtn">Back to lobby</button>')
- $('winner').textContent=room.abandoned?'Match ended • Not enough players':winners.map(p=>p.name).join(' & ')+(winners.length>1?' tie for first':' wins!')
- roster()
- if(!room.abandoned)applause()
- $('rematch').disabled=!hosting
- if(!hosting)$('rematch').textContent='Waiting for host'
- $('rematch').onclick=()=>{
- if(!hosting)return
- room.phase='lobby';room.players=online;room.turn=0;room.result=null
- broadcast()
- }
- return
- }
- const p=active(),mine=p.id===me
- shell(mode.title,`<div class="courseScene"><canvas width="768" height="432"></canvas><strong></strong></div>
- <div class="duelTurn"><span id="matchTurn"></span><b id="matchTime"></b></div>
- <div class="timerTrack"><div id="matchBar"></div></div>
- <div id="miniBoard"></div><div id="duelResult" role="status"></div>
- <button id="takeTurn" class="goldBtn"></button>
- <div id="roster"></div>`)
- const target=dialog.querySelector('.courseScene')
- const live=document.createElement('canvas')
- live.className='liveCourse';live.courseIndex=s.course
- live.lighting=paintCourse(s.course,target.firstChild,true,true)
- target.firstChild.after(live)
- wildlife(s.course,live,live.lighting)
- target.lastChild.textContent=courses[s.course]+' • Hole '+hole()+' / '+s.holes
- $('matchTurn').textContent=mine?'Your turn':p.name+'’s turn'
- const button=$('takeTurn')
- button.textContent=mine?'Spin • $5':'Watching '+p.name
- button.disabled=!mine||phase!=='turn'
- button.onclick=()=>{
- unlock();button.disabled=true
- if(hosting)play(me)
- else if(hostLink?.open)hostLink.send({type:'spin',match:room.match,turn:room.turn})
- }
- if(phase==='turn'){
- $('duelResult').textContent=mode.rule+' • Spins automatically at zero'
- board(room.result?.cols??[[1,0,4],[5,6,2],[3,7,1],[2,4,0],[6,8,5]],false)
- roster();tick()
- }else{
- $('matchTime').textContent=room.result.auto?'Time up':'Rolling'
- button.textContent='Spin in progress'
- $('matchBar').style.transform='scaleX(0)'
- roster();reveal(key,p)
- }
-}
-function board(cols,moving){
- const host=$('miniBoard')
- host.replaceChildren()
- for(const [i,col] of cols.entries()){
- const reel=document.createElement('div'),strip=document.createElement('div')
- reel.append(strip);host.append(reel)
- const tiles=moving?[...col,3,6,5,0,8,1,7,2]:col
- strip.innerHTML=tiles.map(v=>icon(Number.isInteger(v)&&v>=0&&v<=8?v:0)).join('')
- if(moving&&!state.still&&!reduced())strip.animate([{transform:'translateY(-266.667%)'},{transform:'translateY(2%)',offset:.95},{transform:'none'}],{duration:680+118*i,easing:'cubic-bezier(.21,.29,.48,1)'})
- }
-}
-async function reveal(key,p){
- const outcome=room.result
- swing(undefined,outcome.gold>500);board(outcome.cols,true)
- shotTrace(dialog.querySelector('.courseScene'),contactTime)
- await sleep(1190)
- if(rendered!==key)return
- const {gold,strokes,rabbit,cols,bonus}=outcome
- if(bonus)countUp($('matchTime'),0,gold,780)
- else $('matchTime').textContent=money(gold)
- $('takeTurn').textContent='Next turn coming up'
- $('duelResult').textContent=p.name+' • '+strokes+' stroke'+(strokes===1?'':'s')
- if(bonus){
- const amount=document.createElement('b')
- $('duelResult').append(' • Bonus +',amount)
- countUp(amount,0,bonus,780)
- }
- const boardEl=$('miniBoard')
- const result=evaluate(cols)
- for(const n of result.hits)boardEl.children[Math.floor(n/3)].firstChild.children[n%3].classList.add('won')
- const rise=result.lines.length?comboRise(result.lines.map(line=>line.groups.length),gold>=500,gold>=2500):null
- if(!gold){
- miss(false)
- $('takeTurn').textContent=(rabbit?'Rabbit':'Squirrel')+' stole '+p.name+'’s ball!'
- await ballThief(boardEl,rabbit)
- }else if(bigWinTime(gold,500)&&!state.still&&!reduced()){
- victoryMusic(rise?rise.end+.055:0)
- $('takeTurn').textContent='Winning shot'
- $('matchTime').getAnimations().forEach(a=>a.cancel())
- await bigWin(boardEl,'Winning shot',gold,500,value=>{$('matchTime').textContent=money(value)})
- if(rendered===key)$('takeTurn').textContent='Next turn coming up'
- }else if(gold>=2500){celebrate(boardEl);victoryMusic(rise?rise.end+.055:0);coinRain(900)}
- else if(!rise)tune([523,659,784])
-}
-function ballThief(host,rabbit){
- const field=document.createElement('div')
- field.className='ballTheft'
- const fur=rabbit?'#d9bca0':'#cb5d21'
- const ears=rabbit?'<path d="M68 47Q36 -4 59 6Q69 13 73 39Q82 -5 91 9Q95 23 81 49Z" fill="#ead6bd"/><path d="M65 30L57 13M80 30L87 14" stroke="#f18c83" stroke-width="4"/>':'<path d="M60 47L58 21L75 35L88 23L89 50Z"/>'
- const tail=rabbit?'<circle cx="16" cy="61" r="12" fill="#fff4dc"/>':'<path d="M34 73C-5 72 -8 21 17 9C49 -5 64 36 38 41Q17 44 24 23Q8 52 41 54Z"/><path d="M16 50Q1 19 27 15" stroke="#ffb060" fill="none" stroke-width="5"/>'
- field.innerHTML=`<div class="critter"><svg viewBox="0 0 120 104"><g fill="${fur}" stroke="#462c22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
- ${tail}<ellipse cx="47" cy="67" rx="31" ry="22"/><ellipse cx="56" cy="74" rx="19" ry="12" fill="#fff3d3"/>
- <g class="paws"><path d="M26 69Q9 96 52 91L43 83Q53 63 26 69Z"/><path d="M60 80Q61 96 87 89L71 78Z"/></g>
- ${ears}<ellipse cx="76" cy="52" rx="22" ry="19"/><ellipse cx="90" cy="60" rx="13" ry="10" fill="#fff2d7"/>
- <circle cx="82" cy="48" r="4" fill="#261c18"/><circle cx="83" cy="46" r="2" fill="white" stroke="none"/>
- <circle cx="100" cy="56" r="3" fill="#472217"/></g>
- <use class="carried" href="#s9" x="85" y="56" width="40" height="40"/></svg></div><div class="lootBall">${icon(9)}</div>`
- host.append(field)
- if(state.still||reduced()){
- field.firstChild.style.left='43%';field.lastChild.hidden=true
- return sleep(1500).then(()=>field.remove())
- }
- const animal=field.firstChild,ball=field.lastChild
- const frames=[{left:'-26%'},{left:'41%',offset:.41},{left:'41%',offset:.54},{left:'110%'}]
- const timing={duration:2100,fill:'forwards'}
- const run=animal.animate(frames,timing)
- animal.firstChild.animate([{transform:'translateY(0) rotate(3deg)'},{transform:'translateY(-12%) rotate(-5deg)'},{transform:'translateY(0) rotate(3deg)'}],{iterations:10,duration:210})
- animal.querySelector('.paws').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-6px)'}],{iterations:10,duration:210})
- ball.animate([{left:'57%',bottom:'0%'},{left:'57%',bottom:'0%',offset:.41},{left:'57%',bottom:'14%',offset:.5},{opacity:1,offset:.5},{opacity:0,offset:.5},{opacity:0}],timing)
- animal.querySelector('.carried').animate([{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.5},{opacity:1}],timing)
- sample('grass',0,.16,1.4,-.4);sample('chip',.96,.16,1.4);sample('rustle',1.25,.19,1.5,.5)
- return run.finished.finally(()=>field.remove())
-}
+addEventListener('hashchange',readInvite)
+readInvite()
 })()
 </script>
 </body></html>
