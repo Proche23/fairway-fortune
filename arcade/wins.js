@@ -75,7 +75,7 @@ const WinViews=(()=>{
   return (i?'Respin '+i:'Opening spin')+' · '+cash(f.values[key]*r.bet)+' coin · '+cash(sum*r.bet)+' locked then'
  }
  function coins(r,f,board,breakdown,cash,click){
-  const readout=element(breakdown,'div','Tap a coin to see when it arrived.','coinHistory')
+  const readout=element(breakdown,'div','Select a coin to see when it arrived.','coinHistory')
   readout.setAttribute('role','status')
   breakdown.prepend(readout)
   for(const k of Object.keys(f.values)){

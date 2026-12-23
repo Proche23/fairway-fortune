@@ -138,19 +138,29 @@ const DrawPoker=(()=>{
  function payRow(r){
   payRows.forEach((row,i)=>row.classList.toggle('lit',r===i))
  }
+ const rankNames=['aces','twos','threes','fours','fives','sixes','sevens','eights','nines','tens','jacks','queens','kings']
  function handName(cards,r){
   if(r>1)return payouts[r][1]
   const pair=cards.find((id,i)=>cards.some((other,j)=>j!==i&&other%13===id%13))
-  if(pair!==undefined)return 'Pair of '+['aces','twos','threes','fours','fives','sixes','sevens','eights','nines','tens','jacks','queens','kings'][pair%13]
+  if(pair!==undefined)return 'Pair of '+rankNames[pair%13]
   const high=Math.max(...cards.map(id=>id%13||13))
   return ['','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Jack','Queen','King','Ace'][high]+' high'
+ }
+ function payingRanks(cards,r,title){
+  if(r!==2&&r!==3)return title+' pays '
+  const ranks=cards.map(id=>id%13)
+  const groups=ranks.filter((rank,i)=>ranks.indexOf(rank)===i&&ranks.lastIndexOf(rank)>i)
+  if(r===3)return 'Three '+rankNames[groups[0]]+' pay '
+  const [high,low]=groups.sort((a,b)=>(b||13)-(a||13)).map(rank=>rankNames[rank])
+  return high[0].toUpperCase()+high.slice(1)+' and '+low+' pay '
  }
  function renderCard(i,id,caption='Hold',pays=false){
   const spot=spots[i]
   spot.innerHTML=(id==null?back:face(id))+'<span class="tag">'+caption+'</span>'
   const description=spot.firstChild.getAttribute('aria-label')
-  spot.setAttribute('aria-label','Card '+(i+1)+', '+description)
+  spot.setAttribute('aria-label','Card '+(i+1)+', '+description+(pays?', '+caption+', contributes to payout':''))
   spot.classList.toggle('paying',pays)
+  spot.classList.toggle('drawn',pays&&caption==='Drawn')
   spot.removeAttribute('aria-pressed')
  }
  function renderDeal(){
@@ -164,7 +174,7 @@ const DrawPoker=(()=>{
   controls()
   renderDeal()
   if(Table.cash()<1)return say('Low balance','Minimum bet $1',lowBalance)
-  say(stake()?'Ready to deal':'Place a bet','Returns include your bet',stake()?'Deal five cards, then choose which ones to keep.':'Tap a chip, then Deal. A pair of jacks or higher gets your bet back.')
+  say(stake()?'Ready to deal':'Place a bet','Returns include your bet',stake()?'Deal five cards, then choose which ones to keep.':'Click a chip, then Deal. A pair of jacks or higher gets your bet back.')
  }
  function changeBet(value,index){
   if(phase!=='bet')return
@@ -220,15 +230,16 @@ const DrawPoker=(()=>{
   if(stake()>Math.min(Table.cash(),Table.maxBet))betChips=[]
   cards.forEach((id,i)=>{
    const matches=cards.filter(c=>c%13===id%13).length
-   const pays=r>0&&(matches>1||![1,2,3,7].includes(r))
-   renderCard(i,id,pays?'Pays':'',pays)
+   const pays=net>0&&(matches>1||![2,3,7].includes(r))
+   const source=finished.held&(1<<i)?'Held':'Drawn'
+   renderCard(i,id,pays?source:'',pays)
   })
   payRow(r)
   controls()
   $('headline').classList.toggle('win',net>0)
   const reason=title.endsWith(' high')?title+'. High cards alone don’t pay.':title+'. Jacks are the lowest paying pair.'
   say(title+(net>0?' · +'+money(net):''),paid?'Returned '+money(paid):'Lost '+money(-net),
-   net>0?title+' pays '+label(mult)+' including your bet.':net===0?title+' returns your bet.':
+   net>0?payingRanks(cards,r,title)+label(mult)+' including your bet.':net===0?title+' returns your bet.':
    reason+(Table.cash()<1?' '+lowBalance:!stake()?' Choose a smaller bet.':''))
   if(net>0)Table.win(net,mult>=6)
  }
@@ -359,7 +370,7 @@ const DrawPoker=(()=>{
   })
   if(!fresh)return
   renderDeal()
-  say('Dealing…','Five cards','I’ll deal five. Then tap any cards to hold.')
+  say('Dealing…','Five cards','I’ll deal five. Then click any cards to hold.')
   await animate(hand.cards,[0,1,2,3,4])
   await exclusive(restore)
  }
@@ -451,7 +462,7 @@ const DrawPoker=(()=>{
   if(live!==hand||phase!=='hold'||!dialog.open)return
   body.replaceChildren()
   const meta=add(body,'div','','coachMeta')
-  add(meta,'span','Tap cards to try a hold')
+  add(meta,'span','Click cards to try a hold')
   const count=add(meta,'strong')
   const cards=add(body,'div','','trialCards')
   live.cards.forEach((id,i)=>{
@@ -524,7 +535,13 @@ const DrawPoker=(()=>{
  Table.onUndo($('stake'),()=>changeBet(null,betChips.length-1))
  addEventListener('keydown',e=>{
   if(phase!=='hold'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
-  if(/^[1-5]$/.test(e.key)){e.preventDefault();cancel();toggle(+e.key-1)}
+  if(/^[1-5]$/.test(e.key)){
+   e.preventDefault()
+   const i=+e.key-1
+   Table.sparks(spots[i],held(i)?'undo':'action')
+   cancel()
+   toggle(i)
+  }
  })
  addEventListener('balancechange',()=>{
   if(phase!=='bet')return

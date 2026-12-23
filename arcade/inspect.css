@@ -24,14 +24,13 @@
 .launchWheel{background:#13082898;display:grid;place-items:center}
 .launchWheel button{width:41%;aspect-ratio:1;max-height:92%;height:auto;border-radius:50%;padding:1% 2% 4%;font:clamp(17px,3.5vw,34px)/1 Club;border:4px double var(--gold);box-shadow:0 5px 25px #fe32dc87}
 @keyframes revealMark{from{opacity:.7;scale:.91}to{opacity:1;scale:1}}
-@media(max-width:820px),(max-aspect-ratio:11/10),(max-height:660px){
- #revealMode{font-size:clamp(16px,4.4vw,20px);gap:8px;min-height:37px;padding-inline:9px;margin-top:9px}
+@media(max-width:900px),(max-height:660px){
+ #revealMode{font-size:clamp(13px,2.2vw,19px);gap:8px;min-height:35px;padding-inline:9px;margin-top:8px}
 }
-@media(max-height:670px) and (orientation:portrait),(max-height:470px) and (orientation:landscape){
+@media(max-height:470px){
  .brand:has(#revealMode) #feature{display:none}
- #revealMode{min-height:35px;font-size:16px}
+ #revealMode{min-height:31px;font-size:15px}
 }
-@media(max-width:355px){.swoop .brand h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.revealLayer button{animation:none}#revealMode i:before{transition:none}}
 #reels.oneMatch .cell:not(.studied){box-shadow:none;background-color:transparent}
 #reels.oneMatch .cell:not(.studied)>*{opacity:.3}

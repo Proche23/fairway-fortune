@@ -197,6 +197,18 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
   sample('kick',.31,1.16,record.spacing*4)
   if(wheel)sample('flash',.4,1.25)
   riff(base)
+  // Let each paid route catch a separate note of the current mix.
+  if(!wheel&&!still()){
+   for(const [i,path] of Array.from(field.querySelectorAll('#lines polyline')).entries()){
+    const start=i*record.spacing*1000
+    const rest={strokeWidth:'3.4',stroke:'#fff1a0',opacity:.84}
+    animate(path,[
+     {...rest,offset:start/(start+350)},
+     {strokeWidth:'7',stroke:record.colors[i%record.colors.length],opacity:1,offset:(start+80)/(start+350)},
+     rest
+    ],start+350,'linear')
+   }
+  }
   const keys=[...new Set(f.hits.flatMap(h=>h.cells))]
   burst(keys,'disco',19)
   const anchors=keys.map(point)
@@ -210,7 +222,7 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
     const color=tones.disco[i===3?4:i]
     const light=c.createLinearGradient(origin,h,top,0)
     light.addColorStop(0,color);light.addColorStop(.5,color+'87');light.addColorStop(1,color+'00')
-    c.fillStyle=light;c.globalAlpha=fade*(.23+.13*beat)
+    c.fillStyle=light;c.globalAlpha=fade*(.15+.08*beat)
     c.beginPath();c.moveTo(origin,h);c.lineTo(top-w*.15,0);c.lineTo(top+w*.15,0);c.fill()
    }
    for(const [i,a] of anchors.entries()){

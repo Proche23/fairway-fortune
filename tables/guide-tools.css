@@ -31,12 +31,6 @@
 .coachActions button{flex:1;padding-inline:4px;min-height:44px}
 .coachActions button:disabled{cursor:default;color:#a7bcbb;border-color:#426464}
 .coachNext{margin-top:16px;width:100%}
-@media(max-width:380px){
- .coach{font-size:14px}
- .coachActions{gap:5px}
- .coachActions button{font-size:17px}
- .coachMeta,.coachNote{font-size:13px}
-}
 @media(max-height:520px){
  .coach header{padding-block:5px}
  .coachBody{padding-block:10px}

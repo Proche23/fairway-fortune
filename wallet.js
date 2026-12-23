@@ -80,11 +80,67 @@ const Bank=(()=>{
   return {...levelAt(i),cash:state.cash,games:[...starters,...state.unlocked],next:levelAt(state.swap?i:i+1),
    price:state.swap?0:levelAt(i).price,swap:state.swap,peak:state.peak,win:state.win,levels:limits.map((_,n)=>levelAt(n))}
  }
- // One lock name across tabs, including the existing reels and tables.
+ // A Web Lock orders callbacks, but a different renderer can still have
+ // a stale localStorage cache. Publish a counter AFTER the wallet and
+ // receipt writes. Its IndexedDB copy tells the next owner which local
+ // marker to wait for. Neither marker contains player or gameplay data.
+ const marker=key+'.revision'
+ let connection
+ function openCounter(){
+  if(volatile||typeof indexedDB==='undefined')return
+  return connection??=new Promise((resolve,reject)=>{
+   const request=indexedDB.open(marker,1)
+   request.onupgradeneeded=()=>request.result.createObjectStore('counter')
+   request.onsuccess=()=>{
+    const db=request.result
+    db.onclose=db.onversionchange=()=>{connection=null;db.close()}
+    resolve(db)
+   }
+   request.onerror=request.onblocked=()=>reject()
+  }).catch(()=>null)
+ }
+ function counter(db,value){
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('counter',value===undefined?'readonly':'readwrite')
+   const store=tx.objectStore('counter')
+   const request=value===undefined?store.get(0):store.put(value,0)
+   tx.oncomplete=()=>resolve(request.result)
+   tx.onabort=()=>reject(tx.error)
+  })
+ }
+ async function catchUp(db){
+  const expected=await counter(db)
+  const current=()=>Number(localStorage.getItem(marker))
+  if(valid(expected)&&current()<expected){
+   // Recheck the counter itself. A queued event for an older operation
+   // is not proof the preceding write has arrived. A clear or external
+   // restore can leave an old marker with no further event. In that
+   // case keep the restored save and reseed above both counters.
+   await new Promise(resolve=>{
+    function done(){clearTimeout(timer);removeEventListener('storage',check);resolve()}
+    function check(){try{if(current()>=expected)done()}catch{done()}}
+    const timer=setTimeout(done,750)
+    addEventListener('storage',check)
+    check()
+   })
+  }
+  const last=Math.max(expected||0,current())
+  return valid(last+1)?last+1:1
+ }
  function begin(fn){
   if(typeof navigator==='undefined'||!navigator.locks)return fn()
   let playback
-  return navigator.locks.request(key,()=>{playback=fn()}).then(()=>playback)
+  return navigator.locks.request(key,async()=>{
+   let db,revision
+   try{db=await openCounter();if(db)revision=await catchUp(db)}catch{db=null}
+   // Only the synchronous part changes the paid round. The animation
+   // promise belongs to the caller and must never hold the wallet lock.
+   playback=fn()
+   if(db&&!volatile)try{
+    localStorage.setItem(marker,String(revision))
+    await counter(db,revision)
+   }catch{/* Without persistent storage the Web Lock still orders callbacks. */}
+  }).then(()=>playback)
  }
  function purchase(id,quotedPrice){
   return begin(()=>{
@@ -155,7 +211,7 @@ const Bank=(()=>{
   document.documentElement.style.visibility='hidden'
   document.documentElement.inert=true
   const folder=location.pathname.includes('/tables/')?'tables':'slots'
-  location.replace('../index.html?v=classic2&locked='+encodeURIComponent(id)+'#'+folder)
+  location.replace('../index.html?v=desktop20&locked='+encodeURIComponent(id)+'#'+folder)
  }
  guard()
  function installDebug(){

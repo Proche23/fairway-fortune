@@ -37,7 +37,6 @@
 @keyframes moonRise{from{transform:translateY(45vh) scale(.4)}}
 @keyframes revealSky{from{transform:scale(1.32);clip-path:circle(0 at 50% 50%)}to{transform:scale(1);clip-path:circle(75% at 50% 50%)}}
 @keyframes skyWind{from{transform:translateX(-6%) rotate(-6deg)}to{transform:translateX(6%) rotate(4deg)}}
-@media(orientation:portrait){.night{background-size:auto 100%;background-position:7% center}.sunDisc{left:50%;top:95%;width:min(8svh,17vw)}}
 @media(prefers-reduced-motion:reduce){#horizon *,#horizon *:before,#horizon *:after,.pillar *,.pillar *:after,.cell.hit:after,#wins g:only-child circle{animation:none!important;transition:none}.runner{display:none}}
 .pillar .oneUp{display:flex;align-items:center;left:5%;width:90%;background:#061d25d9;z-index:4;border-radius:40px;justify-content:center}
 .pillar .oneUp .jade{width:38%;height:auto;aspect-ratio:1;background-color:transparent;border:0}

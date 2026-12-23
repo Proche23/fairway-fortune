@@ -1,7 +1,7 @@
 ;(()=>{
  const $=id=>document.getElementById(id)
  const layout=$('layout'),wheel=RouletteWheel
- let bets=[],previous=[],spinning=false
+ let bets=[],previous=[],spinning=false,lastCall=''
  const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2})
  const total=()=>bets.reduce((a,b)=>a+b.value,0)
  const numbers=[],spots=[]
@@ -19,8 +19,8 @@
      Table.cleared()
    }
    const sum=total()
-   if(!reset&&!spinning)Table.say(sum===max?'Maximum reached. Spin or undo a chip.':
-    sum?money(sum)+' on the table. The maximum is '+money(max)+'.':'Place your bets. Lines and crossings are in play.')
+   if(!reset&&!spinning)Table.say(lastCall||(sum===max?'Maximum reached. Spin or undo a chip.':
+    sum?money(sum)+' on the table. The maximum is '+money(max)+'.':'Place your bets. Lines and crossings are in play.'))
    $('total').textContent=money(sum)
    $('coverage').disabled=spinning
    $('spin').hidden=spinning
@@ -69,7 +69,9 @@
      info('Balance too low','Choose a smaller bet');return
    }
    layout.querySelector('.landed')?.classList.remove('landed')
+   layout.classList.remove('profit')
    layout.querySelectorAll('.paidSpot').forEach(el=>el.classList.remove('paidSpot'))
+   lastCall=''
    bets.push(...items)
    Table.click();update()
    info('Bets open',doubling?'Doubled to '+money(total()):items.length===1?money(items[0].el.amount)+' on '+items[0].el.description:'Previous bets restored')
@@ -83,7 +85,7 @@
  }
  function hint(){
    const count=Number(layout.dataset.count)||0
-   $('hint').textContent=count?count+' of 37 covered · Gold marks your numbers':'Dots mark splits and crossings • Right-click or hold to remove a chip'
+   $('hint').textContent=count?count+' of 37 covered · Gold marks your numbers':'Dots mark splits and crossings • Right-click to remove a chip'
  }
  function preview(el){
    if(spinning)el=null
@@ -91,16 +93,18 @@
    if(el)$('hint').textContent=el.description
    else hint()
  }
- // A single grid transposes on phones. Boundary targets share the adjacent cell's grid area.
+ // Boundary targets share the adjacent cell's grid area.
  function spot(label,style,x,y,values,w=1,h=1,name=label){
    const el=document.createElement('button')
    el.className=style
    el.textContent=label
    Object.entries({x,y,w,h}).forEach(([k,v])=>el.style.setProperty('--'+k,v))
    const multiplier=Fair.roulette(values.length)
+   el.betName=values.length===1?'Straight '+label:
+    values.length===6?'Six line '+values[0]+'–'+values.at(-1):String(name).replaceAll(' / ','/')
    el.description=name+' · '+(Number.isInteger(multiplier*100)?'':'≈')+Number((multiplier-1).toFixed(3))+' to 1'
    el.covers=values.map(n=>numbers[n]).filter(Boolean)
-   el.onpointerenter=e=>{if(e.pointerType!=='touch')preview(el)}
+   el.onpointerenter=()=>preview(el)
    el.onpointerleave=()=>preview()
    el.onfocus=()=>{if(el.matches(':focus-visible'))preview(el)}
    el.onblur=()=>preview()
@@ -140,10 +144,10 @@
  })
  preview()
  Table.chips(Table.denominations,n=>{
-   $('betFeedback').textContent=money(n)+' chip selected · Tap the table to bet'
+   $('betFeedback').textContent=money(n)+' chip selected · Click the table to bet'
  })
  $('undo').onclick=()=>remove(bets.at(-1)?.el)
- $('clear').onclick=()=>{bets=[];Table.click();update();info('Bets open','Choose a chip, then tap a bet')}
+ $('clear').onclick=()=>{bets=[];Table.click();update();info('Bets open','Choose a chip, then click a bet')}
  $('repeat').onclick=()=>{if(!bets.length&&previous.length)place(previous)}
  $('doubleBet').onclick=()=>{
    if(bets.length)place(bets.slice(),true)
@@ -247,7 +251,15 @@
    numbers[n].classList.add('landed')
    for(const b of bets)if(b.match(n))b.el.classList.add('paidSpot')
    const net=payout-stake
-   info(n+' '+wheel.hue(n),net>0?'Won +'+money(net):net<0?'Lost −'+money(-net):'Even • Bet returned')
+   layout.classList.toggle('profit',net>0)
+   info(n+' '+wheel.hue(n),'Bet '+money(stake)+' · Returned '+money(payout))
+   const paid=layout.querySelectorAll('.paidSpot')
+   const count=new Set(bets.map(b=>b.el)).size
+   const winners=paid.length===1?paid[0].betName+' paid':paid.length?paid.length+' spots paid':count===1?bets[0].el.betName+' missed':'No hits'
+   const hits=count>1?' · '+paid.length+' of '+count+' hit':''
+   const delta=net>0?'+'+money(net):net<0?'−'+money(-net):'Even'
+   lastCall=n+' '+wheel.hue(n)+' · '+winners+hits+' · '+(net?'Net '+delta:delta)
+   $('betFeedback').textContent=lastCall
    previous=bets;bets=[];spinning=false;Table.lock(false);update()
    $('hint').textContent=n+' '+wheel.hue(n)+(payout?' · Winning spots marked in gold':' · No bets covered this number')
    if(net>0)Table.win(net,net>=stake*5)

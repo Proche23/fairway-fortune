@@ -93,15 +93,18 @@
   const {total:count,soft}=BlackjackStrategy.value(house&&hidden?cards.slice(0,1):cards)
   const result=house?'':hands[i]?.result
   const label=house?'Dealer':hands.length<2?'You':'Hand '+(i+1)
-  const points=playing&&soft?'Soft '+count:count
+  const natural=result==='Blackjack'
+  const drawn21=result&&hands.length===1&&count===21&&cards.length>2
+  const points=natural?'Natural 21':drawn21?(cards.length===3?'Three':cards.length)+'-card 21':playing&&soft?'Soft '+count:count
   const description=[label,points||'',result|| (count>21?'Bust':'')].filter(Boolean).join(' · ')
   let art=cards.map((c,n)=>cardArt(c,house&&hidden&&n===1)).join('')
   if(!cards.length) {
    const chip=bet?'<div class="bjstake"><span>'+money(bet)+'</span></div>':'♠'
    art=house?(phase==='bet'?cardArt(null,true).repeat(2):'<div class="outline"></div>'):'<div class="outline">'+chip+'</div>'
   }
-  const caption='<strong>'+description+'</strong>'
-  return `<div class="bjhand ${playing?'active':''} ${result==='Win'||result==='Blackjack'?'winner':''}">
+  const stake=!house&&hands.length>1?'<span class="splitStake">'+money(hands[i].stake)+'</span>':''
+  const caption='<strong><span class="handScore">'+description+'</span>'+stake+'</strong>'
+  return `<div class="bjhand ${playing?'active':''} ${natural?'winner natural':result==='Win'?'winner':''}">
    ${house?caption:''}<div class="rowcards ${cards.length?'':'idle'}">${art}</div>${house?'':caption}</div>`
  }
  function fit(){
@@ -188,7 +191,7 @@
   const neighbors=Array.from(target.querySelectorAll('.bjcard')).slice(0,-1)
    .map((el,i)=>({el,dx:previousPositions[i]-el.getBoundingClientRect().left}))
   const faceUp=!card.classList.contains('back')
-  const caption=target.querySelector('strong')
+  const caption=target.querySelector('.handScore')
   const nextCount=caption.textContent
   // Only announce the new total once the face of the card is visible.
   if(faceUp){
@@ -236,6 +239,7 @@
    if(!sounded&&ms>=34){sounded=true;cardSound(false,Math.max(0,264-ms)/1000)}
    if(flip>=.5&&card.hasAttribute('aria-hidden')){
     caption.textContent=nextCount
+    caption.classList.add('counted')
     card.removeAttribute('aria-hidden')
    }
    cover.style.display=flip>=.5?'none':'grid'
@@ -286,7 +290,7 @@
    }
    const lift=Math.sin(Math.PI*turn)
    const dx=-width*.39*Math.cos(turn*Math.PI),dy=-lift*width*.16
-   card.style.transform=`translateY(${dy}px) rotateY(${180*(hidden?-turn:1-turn)}deg)`
+   card.style.transform=`perspective(840px) translateY(${dy}px) rotateY(${180*(hidden?-turn:1-turn)}deg) rotateZ(${lift*-3}deg)`
    card.style.boxShadow=`0 ${4+12*lift}px ${7+14*lift}px #16061599`
    const handY=(y+dy-width*.1)*reach-size*.72*(1-reach)
    dealerHands.hand({x:x+dx,y:handY,mode:'card',
@@ -339,6 +343,7 @@
   render()
   if(net>0){
    $('bjprize').textContent=(natural?'Blackjack! ':'Win ')+'+'+money(net)
+   if(natural&&!fast)Table.sparks($('players').querySelector('.natural .handScore'),'natural')
    Table.win(net,natural||net>bet)
   }
  }
@@ -395,9 +400,9 @@
   if(lastResult)$('wager').setAttribute('aria-description',lastResult)
   if(!value)chips.length=0
   bet=value;hands=[];dealer=[]
-  const ready=matchMedia('(pointer:coarse)').matches?'Add chips or deal. Hold a chip to remove it.':'Add chips or deal.'
+  const ready='Add chips or deal.'
   tell(bet?ready:'Choose chips to place your bet',
-   bet?chips.length+(chips.length===1?' chip':' chips')+' · Right-click or hold to remove one':'Right-click or hold a chip to remove it')
+   bet?chips.length+(chips.length===1?' chip':' chips')+' · Right-click to remove one':'Right-click a chip to remove it')
   render()
  }
  $('clearbet').onclick=()=>{Table.click();changeBet(0)}

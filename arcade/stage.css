@@ -2,15 +2,24 @@
 .playTrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .playTrail.lineCast,.playTrail.conduction{z-index:2}
 .playTrail.dance{mix-blend-mode:screen}
-#effects .burst.upperEdge,#effects .burst.lowerEdge{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;padding:.21em .72em;font-size:clamp(16px,2vw,27px);box-shadow:0 2px 12px #040417a8}
-#effects .upperEdge{top:5%}
-#effects .lowerEdge{bottom:5%}
+#effects .burst{position:absolute;width:max-content;max-width:96%;padding:.21em .72em;font-size:clamp(16px,2vw,27px);box-shadow:0 2px 12px #040417a8}
 #effects .catch.reeling{transform-origin:center;opacity:0;white-space:nowrap;box-shadow:0 2px 5px #031529b3,0 0 14px #44bded70}
 [data-slot=tide] .cell.trigger{box-shadow:inset 0 0 0 3px #a8ffff,inset 0 0 20px #19bbffe0}
+[data-slot=tide] .fishValue.landed{color:#caffec;border-color:#7fffe8;background:#02373c}
+[data-slot=tide] .fishValue.landed:before{content:"✓";margin-right:.16em}
 [data-slot=tide] #reels:not(.hasWin) .cell:has(.fishValue):not(.win) .fishValue{border-color:#5aa6bc;color:#e6fdff}
 [data-slot=ember] #emblem.lives i{border-radius:2px;width:clamp(6px,2cqw,10px);height:clamp(8px,3.1cqw,15px);transform:skew(-10deg)}
 [data-slot=ember] #emblem.lives i.lit{box-shadow:0 0 9px #ffb24a}
 [data-slot=sugar] #emblem i.lit{background:linear-gradient(135deg,#ffe1f3,#ff5fbc 40%,#ff9a72);box-shadow:0 0 9px #eb3487a8}
+[data-slot=sugar] #emblem i{position:relative}
+.gearCar{display:grid;place-items:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(17deg);width:clamp(20px,7cqw,32px);aspect-ratio:1;container-type:size;filter:drop-shadow(0 1px 1px #250015)}
+#emblem.pawTrail{gap:2px}
+#emblem.pawTrail i{
+ width:clamp(10px,3.5cqw,16px);height:auto;aspect-ratio:1;outline:none;transform:none;border-radius:0;
+ background:#7391a8;
+ mask:radial-gradient(ellipse 33% 24% at 50% 72%,#000 96%,transparent),radial-gradient(ellipse 14% 19% at 14% 44%,#000 96%,transparent),radial-gradient(ellipse 11% 17% at 37% 23%,#000 96%,transparent),radial-gradient(ellipse 11% 17% at 63% 23%,#000 96%,transparent),radial-gradient(ellipse 14% 19% at 86% 44%,#000 96%,transparent)
+}
+#emblem.pawTrail i.lit{background:#ccffff}
 #ticker.profit{background:linear-gradient(110deg,transparent 15%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 85%),linear-gradient(#101217,#070914);color:#fff3bb;border-color:color-mix(in srgb,var(--accent) 68%,#e3bc7b);font-variant-numeric:tabular-nums}
 #paid{display:inline-block}
 #replay{margin:12px auto 2px;display:flex;min-height:42px;align-items:center;justify-content:center;gap:.55em;font:18px Bold;padding:.48em 1em;border:1px solid color-mix(in srgb,var(--accent) 65%,#222);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#081020);border-radius:12px}
@@ -25,7 +34,7 @@
 #tapFish[aria-checked=true] i:after{left:15px}
 #tapFish:disabled{opacity:.77}
 @container(max-width:254px){[data-slot=tide] #format{display:none}[data-slot=tide] #emblem{position:static;transform:none}}
-@media(max-height:525px) and (orientation:landscape){#tapFish{min-height:22px}}
+@media(max-height:525px){#tapFish{min-height:22px}}
 .fishTargets{position:absolute;inset:0;z-index:6;pointer-events:none}
 .fishTargets button{position:absolute;pointer-events:auto;touch-action:manipulation;width:20%;height:33.3333%;margin:0;padding:0;min-width:0;background:radial-gradient(ellipse,transparent 45%,#00bfc138);border:2px solid #5aeafe;border-radius:10px;box-shadow:inset 0 0 16px #47ebfbc4,0 0 6px #0a2439}
 .fishTargets button:after{content:"";position:absolute;inset:4%;border:1px solid #f2fdffbb;border-radius:8px;animation:reelTap 1.1s ease-out infinite}

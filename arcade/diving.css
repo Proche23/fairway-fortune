@@ -58,7 +58,6 @@
  #chests button:enabled:is(:focus-visible,:hover) .dive-box{transform:translateY(-3px) scale(1.04)}
  #chests button:enabled .dive-glint{animation:dive-glint 3.6s calc(-1.2s * var(--slot)) infinite}
  #chests button:enabled .dive-bubble{animation:dive-rise 3.8s calc(-.44s * var(--i) - var(--slot) * .9s) infinite}
- #chests .chosen .dive-bubble{animation:dive-rise .74s calc(.033s * var(--i)) both}
  .chosen .dive-lid{transform-origin:77px 65px;animation:dive-unlock .29s ease-in both}
  .chosen .dive-back{transform-origin:77px 65px;animation:dive-lift .36s .225s ease-out both}
  .chosen .dive-hoard{transform-origin:90px 76px;animation:dive-spill .33s .19s ease-out both}

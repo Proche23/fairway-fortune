@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#082829">
 <title>Game Hub • Choose a game</title>
-<link rel="stylesheet" href="hub.css?v=classic2">
-<link rel="stylesheet" href="rankings.css?v=classic2">
+<link rel="stylesheet" href="hub.css?v=desktop20">
+<link rel="stylesheet" href="rankings.css?v=desktop20">
 </head>
 <body>
 <main>
 <header>
  <h1>Game Hub</h1>
- <div class="bank"><div><small>Play balance</small><b id="wallet"></b></div>
+ <div class="bank">
+ <button type="button" id="hubAudio" aria-label="Sound" title="Mute sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 9H2v6h4l5 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18.5 4.5a10.5 10.5 0 0 1 0 15"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <div><small>Play balance</small><b id="wallet"></b></div>
  <button id="refresh" title="Top up to this level's free refill"></button></div>
 </header>
 <div class="progress">
@@ -65,9 +67,10 @@
  <table><thead><tr><th>Level</th><th>Free refill</th><th>Slots</th><th>Tables</th><th>Next game</th></tr></thead><tbody id="ladder"></tbody></table>
  </div>
 </dialog>
-<script src="wallet.js?v=classic2"></script>
-<script src="arcade/games.js?v=classic2"></script>
-<script src="rankings.js?v=classic2"></script>
-<script src="hub.js?v=classic2"></script>
+<script src="wallet.js?v=desktop20"></script>
+<script src="play-cues.js?v=desktop20"></script>
+<script src="arcade/games.js?v=desktop20"></script>
+<script src="rankings.js?v=desktop20"></script>
+<script src="hub.js?v=desktop20"></script>
 </body>
 </html>

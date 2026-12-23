@@ -4,14 +4,14 @@ function createReveal({game,tile,atCell,ticker,animate,sleep,note,sample,active,
  const $=id=>document.getElementById(id)
  const id=game.id
  const modes={
-  titan:['Tap to smash','Break the marked reels to uncover their wilds.','Smash',0,'clack'],
-  storm:['Tap lightning','Touch a winning group to call down its lightning multiplier.','Strike',1,'spark'],
+  titan:['Smash reels','Break the marked reels to uncover their wilds.','Smash',0,'clack'],
+  storm:['Call lightning','Select a winning group to call down its lightning multiplier.','Strike',1,'spark'],
   sugar:['Pop clusters','Pop the winning candy groups in any order.','Pop',2,'sugar'],
-  ember:['Turn coins','Tap the outlined bags to reveal each coin.','Turn',1,'chip'],
+  ember:['Turn coins','Select the outlined bags to reveal each coin.','Turn',1,'chip'],
   heist:['Open the vault','Turn the keys to reveal the reflected wilds.','Unlock',4,'mirror'],
   dragon:['Light lanterns','Light the lanterns to reveal the doubling wilds.','Light',3,'fire'],
   frost:['Break the ice','Crack the ice to reveal each newly frozen wild.','Crack',3,'ice'],
-  disco:['Launch wheel','Tap the disco ball to spin the prize wheel.','Spin wheel',0,'kick']
+  disco:['Launch wheel','Select the disco ball to spin the prize wheel.','Spin wheel',0,'kick']
  }
  if(!modes[id])return {explanation:'',disable(){},reset(){},async show(){}}
  const [name,hint,action,symbol,clip]=modes[id]
@@ -91,7 +91,7 @@ function createReveal({game,tile,atCell,ticker,animate,sleep,note,sample,active,
      btn.className='litGroup'
      if(j)btn.tabIndex=-1
     }else{
-     btn.innerHTML='<div class="badgeArt">'+tile(symbol)+'</div>'+(id==='titan'?'<span>Smash</span>':id==='heist'?'<span class="keyHint">Tap</span>':'')
+     btn.innerHTML='<div class="badgeArt">'+tile(symbol)+'</div>'+(id==='titan'?'<span>Smash</span>':id==='heist'?'<span class="keyHint">Open</span>':'')
      if(id==='titan')btn.className='smashTarget'
     }
     bind(btn,i)
@@ -99,7 +99,7 @@ function createReveal({game,tile,atCell,ticker,animate,sleep,note,sample,active,
   })
   field.append(shell)
   if(id==='ember')$('mechanic').textContent='Gold rush'
-  ticker((id==='disco'?'Tap to spin the wheel.':hint)+' Auto after 4s.')
+  ticker((id==='disco'?'Select the wheel to spin.':hint)+' Auto after 4s.')
   try{await sleep(4000,true)}finally{shell.remove()}
   if(left)timedOut=true
   if(id==='ember'&&f.mode==='spin')for(const k of Object.keys(f.values))atCell(+k).innerHTML=tile(10,f.values[k])

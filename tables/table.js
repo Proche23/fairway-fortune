@@ -2,7 +2,7 @@ const Table=(()=>{
  const state={muted:false,volume:50}
  const head=document.createElement('header')
  head.className='table-header'
- head.innerHTML=`<a href="../index.html?v=classic2#tables" aria-label="Back to Game Hub">‹ Hub</a>
+ head.innerHTML=`<a href="../index.html?v=desktop20#tables" aria-label="Back to Game Hub">‹ Hub</a>
  <div class="table-title"><div class="brand">${document.body.dataset.game}</div><span id="tableMax" role="status"></span></div>
  <div class="purse"><small>Play balance</small><b></b></div>
  <button class="speaker"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path/></svg></button>
@@ -82,7 +82,7 @@ const Table=(()=>{
    state.cash+=cents*sign
    Bank.commit(state);render();return true
  }
- let ctx,output
+ let ctx,output,audioSerial=0
  function sound(){
    const off=state.muted||!state.volume
    speaker.title=off?'Enable sound':'Mute sound'
@@ -94,9 +94,10 @@ const Table=(()=>{
  sound()
  speaker.onclick=()=>{state.muted=!(state.muted||!state.volume);state.volume||=50;Bank.sound(state);sound();click()}
  slider.oninput=()=>{state.volume=+slider.value;state.muted=!state.volume;Bank.sound(state);sound()}
- slider.onchange=()=>click()
+ slider.onchange=()=>{sparks(slider,'ui');click()}
  function audio(){
    if(state.muted||!state.volume||!window.AudioContext)return null
+   audioSerial++
    if(!ctx){
      ctx=new AudioContext()
      output=ctx.createGain();output.gain.value=state.volume/100
@@ -156,20 +157,80 @@ const Table=(()=>{
  host(Math.floor(Math.random()*hosts.length))
  function say(message){bar.querySelector('.call').textContent=message}
  say({Roulette:'Place your bets. Lines and crossings are in play.',Blackjack:'Place your bet and I’ll deal.',Craps:'Place your bets for the next roll.'}[document.body.dataset.game])
- // Remove exactly one chip. Suppress the synthetic click after a touch hold.
+ const styles={
+   Blackjack:['#ff839b','#ffda91',293.66],
+   Baccarat:['#65efd2','#ff9e9e',329.63],
+   'Draw Poker':['#dc94ff','#94fbd8',392],
+   Craps:['#88d5ff','#fff1bc',220],
+   Roulette:['#73ebbd','#ffde8e',261.63]
+ }
+ const [accent,glint,key]=styles[document.body.dataset.game]
+ const bursts=new Set()
+ // One short, pointer-transparent response, limited even during rapid betting.
+ function sparks(target,kind='action',event){
+   if(reduced.matches||document.hidden||!target)return
+   const box=target.getBoundingClientRect()
+   if(!box.width||!box.height)return
+   const pointer=event?.detail>0||event?.button===2
+   const x=pointer?event.clientX:box.left+box.width/2
+   const y=pointer?event.clientY:box.top+box.height/2
+   const burst=document.createElement('span')
+   burst.className='table-fx'
+   burst.dataset.action=kind
+   burst.setAttribute('aria-hidden','true')
+   burst.style.left=x+'px'
+   burst.style.top=y+'px'
+   const undo=kind==='undo',small=kind==='ui',count=small?5:8
+   for(let j=0;j<count;j++){
+     const shard=document.createElement('i')
+     const angle=(j+.12)*Math.PI*2/count
+     const reach=(small?16:26)+j%3*7
+     shard.style.setProperty('--dx',Math.cos(angle)*reach+'px')
+     shard.style.setProperty('--dy',Math.sin(angle)*reach+'px')
+     shard.style.setProperty('--twist',Math.round(angle*57.3)+'deg')
+     shard.style.color=j%2?accent:glint
+     burst.append(shard)
+   }
+   if(bursts.size>=6)bursts.values().next().value()
+   const dispose=()=>{burst.remove();bursts.delete(dispose)}
+   bursts.add(dispose)
+   const dialog=target.closest('dialog[open]')
+   ;(dialog||document.body).append(burst)
+   setTimeout(dispose,undo?300:460)
+ }
+ function feedback(event){
+   const target=event.target.closest?.('button,a[href],input,[role=button]')
+   if(!target||target===slider||target.disabled||target.getAttribute('aria-disabled')==='true')return
+   const kind=target.matches('#undo,#undobet,#clear,#clearbet,#release')?'undo':
+     target.closest('#chips,#layout,#spots')?'chip':
+     target.closest('header,aside,dialog')||target.matches('input,#hints')?'ui':'action'
+   sparks(target,kind,event)
+   // Give recorded chips, cards, spin and dice sounds first choice.
+   const serial=audioSerial
+   setTimeout(()=>{
+     if(serial!==audioSerial||document.hidden||!audio())return
+     const pitch=key*(kind==='undo'?.75:kind==='ui'?1.5:1)
+     note(pitch,0,.095,.064,'triangle')
+     note(pitch*2.01,.009,.07,.024)
+   },0)
+ }
+ document.addEventListener('click',feedback,true)
+ let undoing=false,chipSerial=0
  function onUndo(el,undo){
-   let held=false,timer
-   el.addEventListener('pointerdown',e=>{
-     held=false
-     if(e.pointerType==='touch')timer=setTimeout(()=>{held=true;undo()},490)
-   })
-   for(const type of ['pointercancel','pointerup','pointerleave'])el.addEventListener(type,()=>clearTimeout(timer))
-   el.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(timer);if(!held||e.button===2&&e.pointerType!=='touch')undo();held=true})
-   el.addEventListener('keydown',e=>{if(['Backspace','Delete'].includes(e.key)){e.preventDefault();undo()}})
-   el.addEventListener('click',e=>{if(held&&e.detail)e.stopImmediatePropagation();held=false},true)
+   function remove(e){
+     e.preventDefault()
+     if(el.disabled||e.repeat)return
+     const prior=chipSerial
+     undoing=true
+     try{undo()}finally{undoing=false}
+     if(chipSerial!==prior)sparks(el,'undo',e)
+   }
+   el.addEventListener('contextmenu',remove)
+   el.addEventListener('keydown',e=>{if(['Backspace','Delete'].includes(e.key))remove(e)})
  }
  let chipBuffer
  function click(){
+   chipSerial++
    if(!audio())return
    if(!chipBuffer){
      // Mono 44.1 kHz signed 16-bit PCM, layered hard clicks and a damped knock.
@@ -182,7 +243,7 @@ const Table=(()=>{
      }
    }
    const src=ctx.createBufferSource(),level=ctx.createGain()
-   src.buffer=chipBuffer;src.playbackRate.value=.89+Math.random()*.21
+   src.buffer=chipBuffer;src.playbackRate.value=(undoing?.76:.92)+Math.random()*.16
    level.gain.value=.82
    src.connect(level).connect(output);src.start()
  }
@@ -216,7 +277,7 @@ const Table=(()=>{
      note(523,0,.26,.09);note(784,.09,.38,.08)
    }
  }
- return {say,skip,onUndo,get dealer(){return bar.querySelector('b').textContent},get animate(){return motion.checked},
+ return {say,skip,onUndo,sparks,get dealer(){return bar.querySelector('b').textContent},get animate(){return motion.checked},
  cash:()=>Bank.read()/100,credit:v=>change(v,1),audio,get output(){return output},click,chips,denominations,win,lock,
  get chip(){return selected},get maxBet(){return Bank.tableMaxBet()},canAdd,cleared,doubleButton,
  // Cap the opening stake only. Blackjack may match a paid bet on a double or split.

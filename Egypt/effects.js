@@ -101,7 +101,7 @@ async function countWin(amount,bet,full,summary){
  let beat=0,next=0,level=-1,skip=!motion()
  button.onclick=()=>{skip=true}
  const finish=e=>{
-   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();skip=true}
+   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();templeTap(button);skip=true}
  }
  addEventListener('keydown',finish,true)
  try{
@@ -148,6 +148,7 @@ async function countWin(amount,bet,full,summary){
    button.onclick=()=>{skip=true}
    do{await wait(60)}while(performance.now()<until&&!skip)
    if(skip)await wait(350)
+   return skip
  }finally{
    removeEventListener('keydown',finish,true)
    banner.hidden=true

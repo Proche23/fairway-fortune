@@ -74,40 +74,8 @@ body[data-slot=dragon]{--metal:#ffd381}
 #info table th,#info table td{font-variant-numeric:tabular-nums}
 .routes figure{margin:0;text-align:center;font-size:12px;color:var(--rim)}
 .routes svg{display:block}
-@media(max-width:820px),(max-aspect-ratio:11/10){
- .rail{grid-template-columns:minmax(132px,1.05fr) minmax(82px,.91fr) 1fr;padding-inline:7px;gap:7px}
- .stake{gap:2px}
- .stake button{width:44px;min-width:0}
- #receipt{min-height:48px}
- #ticker{min-height:40px}
- #volume{display:block;width:min(10vw,72px);margin:0}
- #volume:focus{accent-color:var(--accent)}
- [data-slot=heist] .brand{translate:-2.5%}
-}
-@media(max-width:420px){
- header{gap:5px;padding-inline:7px}
- .wallet{min-width:0}
- #sound{padding:0 5px}
- .rail{gap:5px}
- .stake div{min-width:34px}
- #receipt small{font-size:11px}
- #receipt svg{display:none}
-}
-@media(max-width:360px){
- header{gap:3px}
- #volume{width:33px}
- #rules{padding:0 5px}
- .rail{grid-template-columns:112px minmax(73px,1fr) 1fr;gap:4px}
- .stake button{width:36px}
- .rail #receipt{padding-inline:1px}
- #receipt small{font-size:11px}
-}
-@media(orientation:landscape) and (max-height:525px){
- .stake button{min-height:38px}
- #ticker{font-size:14px;min-height:28px}
- #receipt{min-height:38px;padding:1px}
- .rail{grid-template-columns:1.05fr .94fr 1fr}
-}
+#ticker{min-height:var(--readout);font-size:clamp(13px,min(1.54vw,2.65svh),25px)}
+#volume:focus{accent-color:var(--accent)}
 /* Spin details show the exact symbols on each step of the last round. */
 .figures{display:flex;align-items:center;justify-content:space-around;gap:6px;text-align:center;font:clamp(20px,5vw,26px) Bold;padding-block:12px;border-bottom:1px solid #ffefcb46;color:var(--rim)}
 .stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px}
@@ -124,4 +92,3 @@ button.payoutRow{margin:6px 0;min-height:42px}
 button.payoutRow[aria-pressed=true]{background:var(--ink);border-color:var(--metal);color:var(--rim)}
 .payoutRow.detail,.payoutRow.instruction{color:var(--rim);font-size:14px;padding-block:2px}
 .payoutRow.subtotal{border-top:1px solid #ffefcb55;font-weight:600;padding-top:10px}
-@media(max-width:510px){#breakdown{font-size:14px}.payoutRow{padding-inline:4px}}

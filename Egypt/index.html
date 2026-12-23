@@ -3,14 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" as="image" href="jade.png"><link rel="preload" as="image" href="rise.png"><link rel="preload" as="image" href="guardians.png"><title>Scarab Ascension</title>
 <link rel="preload" as="image" href="royals.png">
-<link rel="stylesheet" href="style.css?v=center100">
-<link rel="stylesheet" href="dunes.css?v=center100">
-<link rel="stylesheet" href="eclipse.css?v=center100"><link rel="stylesheet" href="storm.css?v=center100"><link rel="stylesheet" href="play.css?v=ladder1"><link rel="stylesheet" href="../slot-play.css?v=classic2">
+<link rel="stylesheet" href="style.css?v=desktop20">
+<link rel="stylesheet" href="dunes.css?v=desktop20">
+<link rel="stylesheet" href="eclipse.css?v=desktop20"><link rel="stylesheet" href="storm.css?v=desktop20"><link rel="stylesheet" href="play.css?v=desktop20"><link rel="stylesheet" href="../slot-play.css?v=desktop20">
 </head><body>
 <div id="horizon" aria-hidden="true"><div class="night"></div><div class="sunDisc"></div><div class="shafts"></div></div><canvas aria-hidden="true"></canvas>
-<header><a href="../index.html?v=classic2#slots">‹ Hub</a><h1>Scarab Ascension</h1><div class="audio"><label><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="50"><output id="level" for="volume">50%</output></label><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
+<header><a href="../index.html?v=desktop20#slots">‹ Hub</a><h1>Scarab Ascension</h1><div class="audio"><label><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="50"><output id="level" for="volume">50%</output></label><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
-<section><span id="boost">20 lines</span><div class="message"><span id="status" role="status"></span><small>New beetle +1 spin · Locked beetles +0</small></div><span id="bugs"></span></section>
+<section><span id="boost">20 lines</span><div class="message"><span id="status" role="status"></span><small>2 beetles on one row lock it wild</small></div><span id="bugs"></span></section>
 <div id="frame"><div id="board" tabindex="0" role="group" aria-label="Inspect reels with the arrow keys. Enter opens a symbol. Escape closes it."></div><div id="columns"></div><svg id="wins" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"></svg><aside hidden></aside>
  <div id="glyphView" hidden><div id="glyphText" role="status"></div><button id="closeGlyph" aria-label="Close symbol details">×</button></div>
 </div>
@@ -29,7 +29,7 @@
 <dialog id="guide" aria-labelledby="guideTitle"><form method="dialog"><button aria-label="Close">×</button></form>
 <h2 id="guideTitle">How to play</h2>
 <p>Each bet covers 20 lines. Match at least three symbols from the left. Beetles are wild. Only the best match on each line pays.</p>
-<p>Tap the moving reels to skip travel. Tap any stopped symbol to see how it pays and which lines used it. Tap Net for the round breakdown.</p>
+<p>Click the moving reels to skip the roll. Select a stopped symbol to see how it pays and which lines used it. Select Net for the round breakdown.</p>
 <div class="lesson"><div id="guideBeetles"></div><div><h3>3+ beetles start free spins</h3>Get one spin per beetle. During free spins, each new beetle adds another spin, then fades unless it locks.</div></div>
 <div class="lesson"><div class="sample rowSample"></div><div><h3>Pair beetles across a row</h3>When the bonus starts or during free spins, two beetles in one row lock it wild for the bonus. Locked beetles add no spins.</div></div>
 <div class="lesson"><div class="sample colSample"></div><div><h3>Stack guardians vertically</h3>Stack 3 or 4 of the same guardian to turn a reel wild for 3–5 spins, including this one. A new guardian resets every active timer.</div></div>
@@ -41,8 +41,8 @@
 <p><label>Music <input type="range" id="music"></label></p>
 
 </dialog>
-<script src="../slot-play.js?v=classic2"></script><script src="../reel-fx.js?v=classic2"></script>
-<script src="../wallet.js?v=classic2"></script><script src="engine.js?v=classic2"></script><script src="sound.js?v=ladder1"></script><script src="drums.js?v=center100"></script><script src="bonus.js?v=classic2"></script><script src="../celebrate.js?v=classic2"></script><script src="inspect.js?v=ladder1"></script><script src="game.js?v=classic2"></script><script src="effects.js?v=finale2"></script>
+<script src="../slot-play.js?v=desktop20"></script><script src="../reel-fx.js?v=desktop20"></script>
+<script src="../wallet.js?v=desktop20"></script><script src="engine.js?v=desktop20"></script><script src="sound.js?v=desktop20"></script><script src="drums.js?v=desktop20"></script><script src="bonus.js?v=desktop20"></script><script src="../celebrate.js?v=desktop20"></script><script src="inspect.js?v=desktop20"></script><script src="game.js?v=desktop20"></script><script src="effects.js?v=desktop20"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <form method="dialog"><button aria-label="Close">×</button></form>
 <h2 id="vaultTitle">Round details</h2><h3 id="ledgerTitle"></h3><div id="ledger"></div><details id="lineReview" hidden><summary>Last spin · Winning lines</summary><div id="lineList"></div></details><h3>Feature previews</h3>
@@ -60,7 +60,7 @@
 <div class="oracle"><span id="omen"></span><strong></strong></div>
 <button id="dismiss"></button>
 </dialog>
-<script src="eclipse.js?v=finale2"></script>
+<script src="eclipse.js?v=desktop20"></script>
 </body></html>
 
 

@@ -145,26 +145,42 @@ window.Celebration=(()=>{
   [369,'M0 0H32V100H0Z'],
   [412,'M0 0H28L57 51V0H85V100H58L28 51V100H0Z']
  ]
- function award(label,scale){
+ function award(label,scale,gear){
   const c=sheet(800*scale,420*scale)
   c.scale(scale,scale)
   c.lineJoin='round'
   const vertical=(y,h,colors)=>ramp(c.createLinearGradient(0,y,0,y+h),colors)
   const gold=vertical(26,66,metal)
   c.shadowColor='#16051acc';c.shadowBlur=8*scale;c.shadowOffsetY=6*scale
-  for(const side of [1,-1]){
-   c.save()
-   if(side<0){c.translate(800,0);c.scale(-1,1)}
-   paint(c,new Path2D('M68 42L283 72L128 82ZM132 22L269 60L175 49Z'),gold,'#64270a',5)
-   paint(c,star(308,47,29),gold,'#64270a',6)
+  if(Number.isInteger(gear)&&gear>=1&&gear<=5){
+   paint(c,new Path2D('M145 21H655L637 82H127Z'),'#481642',gold,7)
+   c.shadowColor='transparent'
+   c.save();c.transform(1,0,-.28,1,0,0)
+   for(const x of [159,517]){
+    for(let i=0;i<8;i++)for(let j=0;j<3;j++){
+     c.fillStyle=(i+j)%2?'#180c25':'#fff5e8'
+     c.fillRect(x+i*17,26+j*17,18,18)
+    }
+   }
+   c.font='58px Bold,Impact,sans-serif'
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff6ce'
+   c.fillText('GEAR '+gear,405,52,183)
    c.restore()
+  }else{
+   for(const side of [1,-1]){
+    c.save()
+    if(side<0){c.translate(800,0);c.scale(-1,1)}
+    paint(c,new Path2D('M68 42L283 72L128 82ZM132 22L269 60L175 49Z'),gold,'#64270a',5)
+    paint(c,star(308,47,29),gold,'#64270a',6)
+    c.restore()
+   }
+   paint(c,new Path2D('M335 22L377 45L400 5L423 45L465 22L446 81H354Z'),gold,'#60280b',7)
+   c.shadowColor='transparent'
+   paint(c,new Path2D('M400 35L418 55L400 75L382 55Z'),'#92133c','#fffb9e',4)
+   paint(c,new Path2D('M400 35L400 58L382 55Z'),'#ffa590')
+   paint(c,new Path2D('M400 35L400 58L418 55Z'),'#f73844')
+   paint(c,new Path2D('M400 75L400 58L418 55Z'),'#ff5670')
   }
-  paint(c,new Path2D('M335 22L377 45L400 5L423 45L465 22L446 81H354Z'),gold,'#60280b',7)
-  c.shadowColor='transparent'
-  paint(c,new Path2D('M400 35L418 55L400 75L382 55Z'),'#92133c','#fffb9e',4)
-  paint(c,new Path2D('M400 35L400 58L382 55Z'),'#ffa590')
-  paint(c,new Path2D('M400 35L400 58L418 55Z'),'#f73844')
-  paint(c,new Path2D('M400 75L400 58L418 55Z'),'#ff5670')
   const face=new Path2D()
   for(const [x,d] of letters)face.addPath(new Path2D(d),new DOMMatrix([1.35,0,-.12,1.33,70+x*1.35,93]))
   const extrusion=vertical(110,145,['#401838','#932717','#c1580c','#742409','#431019'])
@@ -243,7 +259,7 @@ window.Celebration=(()=>{
   }
   return c.canvas
  }
- function launch(big,label,theme,still){
+ function launch(big,label,theme,still,gear){
   const canvas=document.createElement('canvas')
   canvas.setAttribute('aria-hidden','true')
   canvas.dataset.celebration=label
@@ -272,7 +288,7 @@ window.Celebration=(()=>{
    if(w!==wi||h!==hi||r!==density){
     w=wi;h=hi;r=density
     canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)
-    if(big)stamp=award(label,Math.max(.8,Math.min(2,r*w/800,r*h/570)))
+    if(big)stamp=award(label,Math.max(.8,Math.min(2,r*w/800,r*h/570)),gear)
    }
    const unit=Math.min(w,h),cx=w*.5,cy=h*.477
    c.setTransform(r,0,0,r,0,0)
@@ -339,27 +355,59 @@ window.Celebration=(()=>{
   const timer=setTimeout(()=>{cancelAnimationFrame(frame);canvas.remove()},duration*1000)
   return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);canvas.remove()}
  }
+ // The canvas is transparent to input so Stop, mute and volume stay usable.
+ // Guard a large win's *whole* dismissal gesture, even if the player holds
+ // the pointer or Space past the point where the animation disappears.
+ function consume(e){
+  e.preventDefault()
+  e.stopImmediatePropagation()
+ }
+ function dismiss(e){
+  if(!active)return
+  const key=e.type==='keydown'
+  if(key&&!['Enter',' ','Escape'].includes(e.key))return
+  const protect=active.big&&e.key!=='Escape'&&
+   !e.target.closest?.('.speaker,#sound,#volume,input[type="range"],#auto[aria-pressed="true"],#autoPerfect[aria-pressed="true"]')
+  clear()
+  if(!protect)return
+  consume(e)
+  if(e.type==='click')return
+  const gesture=new AbortController()
+  const opts={capture:true,signal:gesture.signal}
+  const end=()=>gesture.abort()
+  addEventListener('pagehide',end,opts)
+  addEventListener('blur',end,{signal:gesture.signal})
+  if(key){
+   addEventListener('keydown',next=>{
+    if(next.code===e.code){if(next.repeat)consume(next);else end()}
+   },opts)
+   addEventListener('keyup',up=>{if(up.code===e.code){consume(up);end()}},opts)
+  }else{
+   addEventListener('pointerdown',end,opts)
+   addEventListener('pointercancel',end,opts)
+   addEventListener('click',click=>{if(click.detail)consume(click);end()},opts)
+   addEventListener('contextmenu',menu=>{consume(menu);end()},opts)
+  }
+ }
  function clear(){
   if(!active)return
   const {stop,remove,pulse,timer}=active
   active=null
   clearTimeout(timer);remove?.();pulse?.cancel();stop?.()
-  removeEventListener('pointerdown',clear,true)
-  removeEventListener('keydown',clear,true)
+  for(const type of ['pointerdown','keydown','click'])removeEventListener(type,dismiss,true)
   removeEventListener('pagehide',clear)
   reduced.removeEventListener('change',clear)
  }
- function win({amount,big=false,context,output=context?.destination,balance,theme='#37ada9',quietMotion=false}={}){
+ function win({amount,big=false,context,output=context?.destination,balance,theme='#37ada9',quietMotion=false,gear}={}){
   if(!Number.isFinite(amount)||Math.round(amount*100)<=0)return
   clear()
   const still=quietMotion||reduced.matches
   const index=variation++%phrases.length
   const stop=play(context,output,big,index)
-  const remove=(!still||big)?launch(big,'+'+dollars.format(amount),theme,still):null
+  const remove=(!still||big)?launch(big,'+'+dollars.format(amount),theme,still,gear):null
   const pulse=still?null:balance?.animate?.([{color:'#fff9e5',textShadow:'0 0 14px #ffc254'},{color:'#ffda8b',offset:.65},{}],{duration:970})
-  active={stop,remove,pulse,timer:setTimeout(clear,big?timing.big:timing.small)}
-  addEventListener('pointerdown',clear,true)
-  addEventListener('keydown',clear,true)
+  active={big,stop,remove,pulse,timer:setTimeout(clear,big?timing.big:timing.small)}
+  for(const type of ['pointerdown','keydown','click'])addEventListener(type,dismiss,true)
   addEventListener('pagehide',clear)
   reduced.addEventListener('change',clear)
  }

@@ -76,7 +76,6 @@ h1 span:first-child{color:var(--accent);font-size:.77em;text-shadow:0 .05em var(
 .roar:before,.roar:after{content:'';height:11%;width:1px;background:linear-gradient(transparent,#ffefae,transparent)}
 .shard{position:absolute;top:46%;width:2.8%;height:8%;background:linear-gradient(60deg,#118361,#68ffce 55%,#edfff7 57%,#ffcb46);clip-path:polygon(0 23%,39% 0,100% 25%,56% 100%)}
 .catch{position:absolute;left:0;top:0;transform-origin:0 0;color:#ffed9a;background:#061939;border:2px solid #66e8ff;box-shadow:0 0 20px #30bef1;border-radius:100px;padding:1% 3%;font:clamp(18px,2.8vw,48px)/1 Bold}
-#effects .bolt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #56efff)}
 #effects .burst{background:var(--ink);color:var(--gold);border:2px solid var(--gold);border-radius:40px;padding:8px 6%;font:clamp(24px,3vw,54px)/1 Bold;box-shadow:0 8px 22px #000a}
 .wheelFrame{position:relative;height:82%;aspect-ratio:1;container-type:size}
 .wheelFrame:after{content:'';position:absolute;left:44%;top:-6%;width:12%;height:15%;background:#fff0a6;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -115,95 +114,49 @@ td:last-child{color:var(--gold);white-space:nowrap;padding-left:8px}
 #chests .sample{width:min(19vw,104px);height:min(19vw,104px);margin:0}
 #chests .chosen{border-color:var(--gold);background:#ffe28e33;opacity:1}
 #chests button span{pointer-events:none}
-@media(min-width:821px) and (max-height:660px){
- :root{--top:52px;--rail:70px}
- main{gap:9px;padding-block:8px}
- .game{width:min(100%,calc(max(245px,100svh - 230px)*var(--ratio)))}
- .topline{height:30px}
- #ticker{min-height:34px}
- .rail{padding:8px 12px}
- #spin{min-height:48px}
+/* One desktop cabinet. Budget the height of both readouts and the entire
+   control rail before sizing the drums, including in short desktop windows. */
+:root{
+ --top:clamp(48px,7.4svh,76px);--rail:clamp(66px,10.5svh,104px);
+ --pad:clamp(7px,1.5svh,18px);--trim-size:clamp(7px,1.2svh,12px);
+ --readout:clamp(40px,5.6svh,54px);--marquee:clamp(32px,4.6svh,44px);
+ --desktop-min:1000px;
+ --desk:min(calc(max(100vw,var(--desktop-min)) * .94),170svh,2240px);
+ --drum-room:calc(100svh - var(--top) - var(--rail) - var(--marquee) - var(--readout) - 3 * var(--pad) - 2 * var(--trim-size) - 6px)
 }
-@media(max-width:820px),(max-aspect-ratio:11/10){
- :root{--top:52px;--rail:72px}
+body{min-width:var(--desktop-min)}
+main{padding:var(--pad) 0;gap:var(--pad)}
+main:has(#storageNote:not([hidden])){--drum-room:calc(100svh - var(--top) - var(--rail) - var(--marquee) - var(--readout) - 4 * var(--pad) - 2 * var(--trim-size) - 40px)}
+.cabinet{width:var(--desk);grid-template-columns:minmax(0,62%) minmax(0,38%)}
+.game{width:min(100%,calc(var(--drum-room) * (var(--ratio) + .12) + 2 * var(--trim-size) + 2px))}
+.edge{padding:var(--trim-size)}
+#field{aspect-ratio:auto;height:min(var(--drum-room),calc((var(--desk) * .62 - 2 * var(--trim-size) - 2px) / (var(--ratio) - .22)))}
+.topline{height:var(--marquee);font-size:clamp(15px,min(1.55vw,2.65svh),25px)}
+.poster{container-type:inline-size;padding:0 0 4% min(54px,6vw);min-width:0}
+.brand h1{font-size:min(13.6cqw,7.6svh)}
+.stone .brand h1{font-size:min(21cqw,12svh)}
+.swoop .brand h1{font-size:min(19cqw,10.5svh)}
+#feature{font-size:clamp(16px,min(7cqw,3.7svh),40px);margin:clamp(10px,2.6svh,32px) 0 7px}
+#what{font-size:clamp(13px,min(4cqw,2.15svh),20px)}
+@media(max-width:900px),(max-height:625px){
  header{gap:8px}
  header a,header button{font-size:17px;min-height:35px;padding-inline:8px}
- header a{padding-left:3px}
- #volume{display:none}
  .wallet strong{font-size:21px}
  small{font-size:11px}
- .scene{inset:var(--top) 0 auto;aspect-ratio:1.55}
- .world:after{background:linear-gradient(#04071725,transparent 15vw,var(--ink) calc(65vw + var(--top)),#050712)}
- main{min-height:0;gap:12px;padding:0 0 14px}
- .cabinet{width:96vw;display:flex;flex-direction:column;align-items:center}
- .poster{padding:0;text-align:left;align-items:center;justify-content:flex-start;width:100%;min-height:clamp(108px,calc(32svh - 90px),240px);max-height:43vw}
- .brand{width:57%;text-align:center}
- .brand h1{font-size:clamp(27px,7.4vw,57px)}
- .stone h1{font-size:clamp(37px,11vw,84px)}
- .swoop h1{font-size:clamp(30px,8.8vw,70px)}
- #feature{margin:11px 0 0;font-size:clamp(17px,4vw,26px)}
- #what{display:none}
- #ticker span:first-child{display:none}
- #ticker span:last-child{display:inline}
- .game{width:min(100%,calc((68svh - 144px)*var(--ratio)))}
- .topline{height:30px;font-size:17px}
- #ticker{font-size:17px;min-height:39px}
- .edge{padding:6px;border-radius:13px}
- .rail{width:min(96vw,660px);padding:9px 10px;gap:6px;grid-template-columns:1fr 1fr 1fr;border-radius:13px}
+ #spin{min-height:45px;font-size:22px;gap:4px;padding:0 6px}
+ .stake button{width:36px;height:38px;min-height:38px;font-size:23px}
+ .stake div{min-width:35px}
  .rail strong{font-size:22px}
- #spin{min-height:48px;font-size:22px;gap:3px;padding:0 5px}
- #spin svg{width:20px;height:20px}
- .stake{gap:3px}
- .stake div{min-width:38px}
- .stake button{width:32px;height:38px;min-height:38px;font-size:23px}
- #receipt{padding:0;gap:3px}
- #receipt svg{width:14px}
+ .rail{padding:7px 10px;gap:6px}
 }
-@media(max-width:560px) and (max-aspect-ratio:3/5){
- .poster{min-height:clamp(108px,calc(35svh - 90px),58vw)}
- .game{--portrait:clamp(.98,calc(var(--ratio)*.81),1.25);width:min(100%,calc((65svh - 151px)*var(--portrait)))}
- #field{aspect-ratio:var(--portrait)}
- .rail{min-height:clamp(72px,10svh,90px)}
-}
-@media(max-width:420px){
- dialog{padding-inline:12px}
- dialog h2{font-size:24px}
- dialog p{font-size:14px}
- table{font-size:13px}
- #sound{padding:0 6px}
- .topline{font-size:15px}
- #receipt svg{display:none}
- .rail{padding-inline:7px}
-}
-@media(max-width:360px){
- header{gap:4px}
- header button,header a{font-size:15px;padding-inline:6px}
- .stake button{width:28px}
- .rail strong{font-size:19px}
- #spin svg{display:none}
-}
-@media(orientation:landscape) and (max-height:525px){
- :root{--top:44px;--rail:56px}
- header{height:44px;gap:7px}
- header button,header a{min-height:31px;font-size:16px}
- .world .scene{inset:24px 0 0;aspect-ratio:auto}
- .world:after{background:linear-gradient(90deg,#04081988,transparent 85%),linear-gradient(transparent 32%,#060b15eb 97%)}
- .cabinet{display:grid;width:95vw;grid-template-columns:62% 38%;align-items:stretch}
- main{gap:5px;padding:5px 0}
- .poster{align-items:end;justify-content:center;min-height:0;max-height:none;padding:0 0 3%}
- .brand{width:100%}
- .brand h1{font-size:clamp(25px,4.6vw,41px)}
- .stone h1{font-size:clamp(35px,6.5vw,72px)}
- .swoop h1{font-size:clamp(31px,5vw,56px)}
- #feature{font-size:18px;margin-top:11px}
+@media(max-height:530px){
  #what{display:none}
- .game{width:min(100%,calc(max(146px,100svh - 178px)*var(--ratio)))}
- .edge{padding:5px}
- .topline{height:23px;font-size:14px}.topline:before{display:none}
- #ticker{min-height:28px;font-size:15px}
- .rail{width:min(92vw,610px);padding:4px 10px;min-height:54px}
- #spin{min-height:39px;font-size:21px}
- .rail strong{font-size:20px}
- .stake button{width:35px;height:35px;min-height:35px;font-size:22px}
+ .poster{padding-bottom:2%}
+ #feature{font-size:clamp(12px,2.6vw,18px);margin-block:8px}
+ #feature:before,#feature:after{display:none}
+ :root{--top:43px;--rail:53px;--pad:6px;--trim-size:5px;--marquee:26px;--readout:32px}
+ .rail{padding-block:4px}
+ #spin{min-height:38px}
+ .bezel i{width:14px;height:14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -31,13 +31,6 @@
 .oracle{position:absolute;top:63%;width:100%;background:linear-gradient(90deg,transparent,#090513ed 34% 66%,transparent);font:bold min(5vw,5svh) Georgia;text-transform:uppercase;letter-spacing:.13em;text-shadow:0 3px 7px #230710;animation:ascend .6s .25s both}
 .oracle strong{display:block;font: min(12vw,15svh)/1 Bold;letter-spacing:0;background:linear-gradient(white,#ffdc69 52%,#eb8b21 54%,#ffef99);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px #8a390f)}
 #dismiss{position:absolute;bottom:3%;left:50%;translate:-50%;white-space:nowrap;font:18px Bold}
-@media(orientation:portrait){
- #vision .jackal{left:0;width:30%}
- #vision .queen{right:0;width:30%}
- .halo{top:30%}
- .oracle{top:61%;font-size:6vw}
- .oracle strong{font-size:15vw}
-}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes approach{from{transform:translateX(var(--from,-80%));opacity:0}}
 @keyframes ascend{from{transform:translateY(25%) scale(.5);opacity:0}}

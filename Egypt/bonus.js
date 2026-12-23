@@ -143,6 +143,7 @@ async function roll(r,old,bonus){
    button.disabled=true
    button.textContent=state.free?'Free spin':'Spin'
  }
+ return stopped
 }
 async function rollTravel(r,old,bonus,delay,stopped){
  if(SlotPlay.still(!motion())){
@@ -373,7 +374,7 @@ async function collect(r){
  for(const i of r.singles)cells[i].outerHTML=cell(-1)
  for(const [j,row] of r.promoted.entries()){
    const level=r.count-r.promoted.length+j
-   $('status').textContent=level===3?'Sun Gate opens':'Beetles lock row '+(row+1)+'  •  +'+Temple.rowAwards[level]/100+'×'
+   $('status').textContent='Row '+(row+1)+' locked · '+(level===3?'Sun Gate opens':'+'+Temple.rowAwards[level]/100+'×')
    $('frame').classList.add('summon')
    gust=1
    note(85,0,.72,.3,'triangle',390)

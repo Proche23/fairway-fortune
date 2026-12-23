@@ -27,12 +27,6 @@ aside{position:absolute;inset:25% 0 auto;background:#07072ded;border-block:4px d
 i{position:absolute;left:50%;top:50%;width:2%;aspect-ratio:1;border-radius:100%;background:#ffcc2b;border:2px solid #fffdaa;pointer-events:none}
 dialog{width:min(94vw,520px);font:16px/1.4 system-ui;text-align:left;padding:22px}
 dialog::backdrop{background:#030622ba}form{float:right}h2{margin:0;font-family:Georgia}
-@media(max-width:700px) and (orientation:portrait){
-body{background-size:auto 100%;background-position:15% center;gap:4svh}
-header{align-items:start;height:115px}h1{bottom:0;font-size:7.3vw}
-#board{aspect-ratio:1.12}footer{flex-wrap:wrap;padding:12px 3%;font-size:3.6vw}#spin{width:100%;margin-top:12px}
-section{font-size:3.8vw}#bugs{width:21%}.bets{gap:6px}
-}
 @media(max-height:520px) and (orientation:landscape){
 body{font-size:3.4svh}button,a{min-width:7svh;min-height:7svh;padding:1px 5px}
 }

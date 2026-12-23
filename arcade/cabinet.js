@@ -1,6 +1,6 @@
 // Presentation only. All markings, including the five target sockets, come
 // from the recorded board. This code never chooses a prize or changes a bet.
-function createCabinet({game,icons,note,sample}){
+function createCabinet({game,icons,note,sample,still}){
  const field=document.getElementById('field'),edge=field.parentElement
  const {name,icon,spots,pays}=game.special
  const themes={
@@ -19,6 +19,41 @@ function createCabinet({game,icons,note,sample}){
  document.body.style.setProperty('--enamel',enamel)
  document.body.style.setProperty('--brass',metal)
  const crest='<svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path d="'+path+'"/></svg>'
+ // Short, themed contact marks share a strict budget across button presses,
+ // keyboard input and the review dialog. They never use the outcome stream.
+ const marks=new Set()
+ function clearMarks(){for(const mark of marks)mark.remove();marks.clear()}
+ function tap(rate=1){
+  sample(cue,.16,rate)
+  note(base*2*rate,.079,.035,'triangle',base*1.4*rate)
+ }
+ function react(target,action,rect=target.getBoundingClientRect()){
+  if(still()||document.hidden||!rect.width)return
+  const host=document.querySelector('dialog[open]')||document.body
+  const el=document.createElement('div')
+  el.className='cabinetCue';el.dataset.action=action
+  el.setAttribute('aria-hidden','true')
+  const x=rect.left+rect.width*.5,y=rect.top+Math.min(rect.height*.42,25)
+  const wide=action==='lever'||action==='spin'||action==='bonus'
+  el.style.setProperty('--x',x+'px');el.style.setProperty('--y',y+'px')
+  el.innerHTML=('<i>'+crest+'</i>')+'<i></i>'.repeat(wide?7:4)
+  if(marks.size>=5){
+   const oldest=marks.values().next().value
+   oldest.remove();marks.delete(oldest)
+  }
+  host.append(el);marks.add(el)
+  const drift=Array.from(el.children,(spark,i)=>{
+   const angle=i?Math.PI*(1.05+.9*(i-1)/(el.children.length-2)):Math.PI*1.5
+   const reach=(wide?58:37)*(i%2?.8:1)
+   const dx=Math.cos(angle)*reach,dy=Math.sin(angle)*reach
+   return spark.animate([
+    {transform:'scale(.3)',opacity:0},
+    {transform:'translate('+dx*.48+'px,'+dy*.54+'px) scale(1)',opacity:.95,offset:.22},
+    {transform:'translate('+dx+'px,'+(dy+7)+'px) rotate('+((i%2?1:-1)*(i?104:18))+'deg) scale(.55)',opacity:0}
+   ],{duration:(wide?425:320)-i*12,easing:'ease-out',fill:'both'}).finished.catch(()=>{})
+  })
+  Promise.all(drift).then(()=>{el.remove();marks.delete(el)})
+ }
  const ornament=document.createElement('div')
  ornament.className='bezel';ornament.setAttribute('aria-hidden','true')
  ornament.innerHTML=('<i>'+crest+'</i>').repeat(4)
@@ -32,6 +67,8 @@ function createCabinet({game,icons,note,sample}){
  function setup(f){
   const prize=f?.mode==='special'
   edge.classList.toggle('isHunt',prize)
+  document.body.classList.toggle('targetPlay',prize)
+  if(prize)count(0)
   edge.classList.remove('running')
   for(const l of ornament.querySelectorAll('.set'))l.classList.remove('set')
   document.getElementById('feature').textContent=prize?name:game.feature
@@ -39,12 +76,18 @@ function createCabinet({game,icons,note,sample}){
  }
  function count(n){
   document.getElementById('mechanic').textContent=n+' of 5 lit'
-  if(document.querySelector('#emblem button'))return
-  document.getElementById('emblem').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')
+  // Keep the actual switches (and listeners) in place for the next ordinary board.
+  const badge=document.getElementById('emblem')
+  const bulbs=[...badge.querySelectorAll(':scope > i')]
+  while(bulbs.length<5){
+   const bulb=document.createElement('i')
+   badge.append(bulb)
+   bulbs.push(bulb)
+  }
+  bulbs.forEach((bulb,i)=>bulb.classList.toggle('lit',i<n))
  }
  function pull(f,speed){
   edge.classList.add('running')
-  if(f.mode==='special')count(0)
   // A short ratchet winds up with the drums. No repeating timers to leak
   // across Skip, replay, autoplay or tab changes.
   for(let i=0;i<7;i++){
@@ -78,6 +121,18 @@ function createCabinet({game,icons,note,sample}){
  // position rather than querying layout or repainting the strip per frame.
  function wrap(strip,n,steps,before,duration,frames){
   const effects=[]
+  // One translucent sweep follows the moving tape as it brakes. Its travel
+  // finishes with the drum, including in Fast mode or on an early stop.
+  const sweep=document.createElement('div')
+  sweep.className='drumSweep'
+  sweep.setAttribute('aria-hidden','true')
+  strip.parentElement.append(sweep)
+  effects.push(sweep.animate([
+   {transform:'translateY(-100%)',opacity:0,offset:.59},
+   {transform:'translateY(40%)',opacity:.56,offset:.72},
+   {transform:'translateY(175%)',opacity:.34,offset:.85},
+   {transform:'translateY(310%)',opacity:0}
+  ],{duration,easing:'linear'}))
   const nodes=[...strip.children].slice(0,steps).concat([...strip.lastElementChild.children])
   const offsets=frames.map(k=>[k.offset,parseFloat(k.transform.split(',')[1])/100])
   nodes.forEach((el,i)=>{
@@ -97,7 +152,7 @@ function createCabinet({game,icons,note,sample}){
    }
    if(keys.length>1)effects.push(el.animate(keys,{duration,easing:'linear'}))
   })
-  return ()=>effects.forEach(a=>a.cancel())
+  return ()=>{sweep.remove();effects.forEach(a=>a.cancel())}
  }
- return {setup,stamp,pull,stop,guide,wrap}
+ return {setup,stamp,pull,stop,guide,wrap,react,tap,clearMarks}
 }

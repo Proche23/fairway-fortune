@@ -15,7 +15,6 @@
 #spinPlan #counts b{font:800 clamp(20px,5.6vw,26px)/1 system-ui;color:#ffdc88}
 #spinPlan #counts span,#spinPlan #counts small{display:block;font:600 12px/1.2 system-ui;text-transform:none;letter-spacing:0;color:#fff6d9}
 #spinPlan #counts small{color:#c3cfdf;margin:6px 0 0;font-size:clamp(9px,2.6vw,12px);font-weight:550}
-@media(max-width:420px){#spinPlan #counts small{max-width:4.4em;text-align:center;white-space:normal;text-wrap:balance}#spinPlan .planBet{font-size:13px}}
 #spinPlan .planSwitches button{flex:1 1 auto;gap:7px;padding:5px;min-height:44px;font-size:clamp(11px,3.2vw,14px)}
 #spinPlan .planSwitches button:before{content:'';display:block;flex:none;background:#697789 radial-gradient(circle at 8px 50%,white 5px,transparent 6px);width:28px;height:16px;border-radius:15px}
 #spinPlan .planSwitches button[aria-pressed=true]{border-color:var(--trim);color:var(--trim)}

@@ -57,9 +57,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   const enter=e.key==='Enter'||e.code==='Space'
   if(!enter&&!(e.key in directions))return
   e.stopPropagation();e.preventDefault()
-  if(skipRoll){if(enter&&!e.repeat)skipRoll();return}
-  if(enter&&selectedGlyph>=0)return closeGlyph()
-  inspectGlyph(selectedGlyph<0?0:(20+selectedGlyph+(directions[e.key]||0))%20)
+  if(skipRoll){if(enter&&!e.repeat){templeTap(board);skipRoll()}return}
+  if(enter&&selectedGlyph>=0){templeTap($('closeGlyph'));return closeGlyph()}
+  const next=selectedGlyph<0?0:(20+selectedGlyph+(directions[e.key]||0))%20
+  if(!busy&&!automatic)templeTap(board.children[next])
+  inspectGlyph(next)
  }
  $('closeGlyph').onclick=()=>{closeGlyph();board.focus({preventScroll:true})}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selectedGlyph>=0)closeGlyph()})

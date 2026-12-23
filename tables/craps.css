@@ -1,5 +1,5 @@
 @font-face{font-family:DiceBold;src:url(../game/barlow-condensed-latin-800-normal.woff2)}
-#craps{--ink:#fff7da;--gold:#ffda88;--line:#d7f6ffb3;--die:clamp(60px,6.4vw,85px);color:var(--ink);margin:18px auto;width:min(96vw,1150px);text-align:center}
+#craps{--ink:#fff7da;--gold:#ffda88;--line:#d7f6ffb3;--die:clamp(60px,min(6.7vw,11.4svh),125px);color:var(--ink);margin:18px auto 0;width:min(95%,var(--desk));text-align:center}
 #craps *{box-sizing:border-box}
 #pit{background:radial-gradient(ellipse at 25% 30%,#1b6793,transparent 55%),linear-gradient(145deg,#043756,#104c72 60%,#032a48);position:relative;isolation:isolate;display:grid;grid-template-columns:35% 1fr;gap:2%;padding:24px;border:4px ridge #e5bb71;border-radius:44px;box-shadow:0 11px 22px #0006,inset 0 2px 20px #0009}
 #pit:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:.28;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
@@ -153,12 +153,21 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
 #receipt .loss{color:#ffb9ac}
 #receipt p{font-size:14px}
 #receipt p span{display:block}
-@media(min-width:841px) and (min-height:700px){
- #craps{margin-top:clamp(14px,calc(15svh - 95px),60px)}
- #layout{--pad:clamp(9px,1.6svh,20px)}
- #rail{padding-block:28px}
+@media(min-height:700px){
+ #craps{margin-top:clamp(14px,calc(12svh - 74px),60px)}
+ #layout{--pad:clamp(10px,calc(6svh - 31px),33px)}
+ #rail{padding-block:clamp(18px,3svh,32px) 0}
 }
-@media(min-width:841px) and (max-width:1050px){
+@media(min-width:1200px) and (min-height:900px){
+ #layout{font-size:26px}
+ #layout small{font-size:19px}
+ #layout .group{font-size:17px;margin-block:10px}
+ #places button{font-size:45px}
+ .numbers,.lines .label{font-size:32px}
+ #actions button{height:56px;font-size:23px}
+ #actions #roll{min-width:205px}
+}
+@media(max-width:1120px){
  #rail{padding-inline:0}
  #actions button{padding-inline:11px}
  #actions #roll{min-width:140px}
@@ -170,47 +179,15 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
  #puck{font-size:21px;letter-spacing:1px}
  #removeTip{font-size:12px}
 }
-@media(min-width:841px) and (max-height:699px){
- .table-header{height:54px}
- .portrait{width:40px;height:56px}
+@media(max-height:699px){
+ #pit{padding-block:16px}
  #craps{margin-block:10px;--die:clamp(54px,5.75vw,72px)}
- #layout{--pad:7px}
- #rail{padding-block:18px}
+ #layout{--pad:clamp(4px,calc(6svh - 31px),9px)}
+ #layout .group{margin-block:5px}
+ #rail{padding-block:15px 0}
+ #actions button{height:44px}
 }
-@media(max-width:840px){
- .dealer-bar .call{font-size:15px}
- #craps{--die:50px;margin:10px auto 0}
- #pit{grid-template-columns:minmax(0,1fr);gap:11px;padding:17px 17px calc(var(--wall) + 10px);border-radius:26px;--wall:28px}
- #backWall{inset:auto 0 0;width:100%;height:var(--wall);--across:180deg;box-shadow:0 -4px 8px #00111d96;border-radius:0 0 22px 22px}
- #pit:after{border-radius:18px;inset:5px}
- #throw{display:grid;grid-template-columns:45% 55%;row-gap:3px}
- #puck{font-size:16px;letter-spacing:.5px;gap:7px;justify-content:center}
- #puck b{width:32px;font:14px/26px DiceBold}
- #dice{grid-row:1/3;height:100px;gap:min(19%,var(--die)*.72)}
- #outcome{font-size:12px;margin-top:3px}
- #call{font-size:22px}
- #trail{grid-column:1/-1;min-height:34px;font-size:15px}
- #history{padding-block:4px}
- #removeTip{font-size:12px}
- .totals span{width:23px;line-height:23px}
- #layout{font-size:18px;--pad:5px}
- #layout small{font-size:13px}
- #layout .group{margin:5px 0;font-size:12px}
- #places button{font-size:28px}
- .numbers{font-size:23px}
- .numbers em{font:20px/26px DiceBold;width:28px}
- .lines .label{font-size:20px}
- [data-bet] .token{--size:30px;font:14px/1 DiceBold;padding:0 2px;border-width:2px}
- #rail{padding:12px 1%;gap:8px}
- #rail #chips{gap:9px}
- #chips button{width:42px}
- #actions{flex:1;gap:5px}
- #actions button{padding:0 10px;height:44px;font-size:17px}
- #actions #roll{flex:1;min-width:90px;font-size:20px}
- #stakes{gap:12px;font-size:22px}
- #stakes span{font-size:12px}
-}
-@media(min-width:841px) and (max-width:1120px),(max-width:620px){
+@media(max-width:1120px){
  #places button[data-bet]{flex-direction:column;gap:3px}
  #places [data-bet] .label{font-size:26px;line-height:1}
  #places [data-bet] .token{--size:28px;font:14px/1 DiceBold;border-width:2px}
@@ -218,189 +195,7 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
  #layout .props [data-bet],#layout .lines [data-bet]{gap:4%}
  #layout .activeBet:before{width:10px;height:12px;left:3px;top:3px}
 }
-@media(max-width:680px){
- .dealer-bar{min-height:67px}
- .dealer-bar .call{font:550 13px/1.32 system-ui}
- #rail{flex-wrap:wrap;gap:12px}
- #rail #chips{width:100%;justify-content:center}
- #actions #roll{max-width:236px}
- #rules,#breakdown{padding:0 16px 14px;font-size:15px}
- #rules h2,#breakdown h2{font-size:26px}
- dialog table{font-size:14px}
- #receipt small{font-size:12px;max-width:15ch}
-}
-@media(max-width:620px){
- #places button{min-height:0;height:calc(44px + var(--pad)*2)}
- #places button[data-bet]{padding-block:0}
- #places [data-bet] .label{font-size:20px}
- #places [data-bet] .token{--size:23px;font-size:13px}
- #layout .props [data-bet] .label{font-size:16px}
- #layout .props [data-bet] small{font-size:12px}
- #layout .props button{height:calc(35px + var(--pad)*2)}
- #layout [data-id=field][data-bet] .label{padding-right:13%}
- [data-id=field] .token{right:3%}
-}
-@media(max-width:480px){
- #actions #undo svg{display:none}
- #stakes:has(>div:not([hidden])+div:not([hidden]))~#actions #roll svg{display:none}
- #rail{gap:10px}
- #activeBets span:before{width:9px;height:11px;margin-right:2px}
- #actions button{padding-inline:8px}
- #layout .props [data-bet] .token{--size:25px;font-size:13px}
- #layout .lines [data-bet] .label{font-size:18px}
- #layout .lines [data-bet] small{font-size:12px}
- .lines button{height:calc(37px + var(--pad)*2)}
- #layout [data-id=field][data-bet] .numbers{gap:3.5%}
- #layout .props [data-bet] .label{font-size:15px}
- .props [data-bet] small{letter-spacing:-.02em}
-}
-@media(max-width:410px){
- #craps{--die:43px}
- #stakes{gap:8px;font-size:21px}
- #stakes span{font-size:11px}
- #rail{gap:8px}
- #actions button{padding-inline:7px}
- #layout .props [data-bet] small span{display:none}
- #layout .props [data-bet] .label{font-size:14px}
- #layout .props [data-bet] .token.wide{font-size:11px}
- #layout .lines button.activeBet{padding-left:12px}
- #places .token.wide,.props .token.wide{padding-inline:1px;font-size:11px}
-}
-@media(max-width:380px){
- #craps{--die:39px}
- #puck{font-size:14px;gap:4px}
- #actions #roll{min-width:78px;font-size:18px}
- #actions #roll svg{display:none}
- #rail{padding-inline:0}
- #layout .group{letter-spacing:1.45px}
- #layout .lines [data-bet] .label{font-size:16px}
- #layout .lines [data-bet] small{font-size:11px}
- .numbers{gap:3%}
- #trail{font-size:14px}
- #history:not([hidden]),.totals{gap:3px}
-}
-@media(max-width:350px){
- .dealer-bar .call{font:16px/1.1 DiceBold}
- #actions button{padding:0 5px;font-size:16px}
- #stakes{font-size:18px;gap:5px}
- #stakes span{font-size:10px}
- #call{font-size:20px}
- #layout .props [data-bet] .label{font-size:13px}
- #layout .props [data-bet] .token{font-size:12px}
- #layout .lines [data-bet] .label{font-size:15px}
- #layout .lines button.activeBet{gap:3px}
- #layout button[data-id=field] small{margin-left:2px;font-size:12px}
- #rules h2,#breakdown h2{font-size:24px}
-}
-@media(max-width:840px) and (min-height:790px){
- #pit{padding-top:22px;gap:14px}
- #dice{height:116px}
- #layout{--pad:8px}
- #rail{gap:16px;padding-block:19px}
-}
-@media(max-width:680px) and (max-height:735px){
- #craps{margin-top:5px}
- #pit{--wall:22px;padding:10px 12px calc(var(--wall) + 7px);row-gap:4px}
- #rail{padding-block:10px}
- #layout .group{margin-block:3px}
- #layout{--pad:4px}
- #dice{height:80px}
- #trail{min-height:29px}
- #history{padding-block:3px}
-}
-@media(max-width:680px) and (max-height:650px){
- .table-header{height:46px}
- .dealer-bar{min-height:53px;padding-block:2px}
- .dealer-bar .portrait{width:33px;height:46px}
- .dealer-bar .call{font:16px/1.04 DiceBold}
- #pit{padding-top:7px;row-gap:2px}
- #throw{row-gap:0}
- #trail{min-height:25px}
- #history{padding-block:1px}
- #removeTip{font-size:11px}
- #dice{height:70px}
- #call{font-size:19px}
- #outcome{line-height:1.15;min-height:2.3em}
- #layout .group{font-size:11px;margin-block:2px;letter-spacing:1px}
- #layout .group:first-child{margin-top:0}
- #layout small{font-size:12px}
- #layout{--pad:2px;font-size:17px}
- #places [data-bet] .label{font-size:19px}
- #places [data-bet] .token{--size:21px}
- #puck b{width:26px;line-height:20px}
- .numbers em{width:24px;line-height:22px}
- #rail{padding-block:7px;gap:7px}
- #chips button{width:38px}
- #actions button{height:40px}
-}
-@media(max-width:680px) and (min-height:651px) and (max-height:687px){
- .table-header{height:50px}
- .dealer-bar{min-height:60px;padding-block:3px}
- .dealer-bar .portrait{height:52px}
- #layout{--pad:3px}
-}
-@media(max-width:680px) and (max-height:590px){
- #pit{--wall:18px}
- #layout .group{margin-block:1px}
- #layout .props button{height:36px}
- #layout .lines button{height:38px}
-}
-/* Keep the betting rail within reach in landscape on phones. */
-@media(min-width:630px) and (max-height:525px){
- body{display:grid;grid-template-columns:auto minmax(0,1fr)}
- .table-header,.dealer-bar{height:54px;min-height:0;padding:0 8px;gap:8px;border-bottom:1px solid #a8874d;background:linear-gradient(#103336,#081e23)}
- .table-header .brand{font-size:24px}
- .table-header .purse{font-size:19px}
- .table-header .purse small{font-size:10px}
- .table-header :is(button,a){font-size:16px;height:34px;padding:0 6px}
- .table-header input,.dealer small{display:none}
- .dealer-bar .dealer{font-size:16px;gap:5px;padding-right:5px}
- .dealer-bar .portrait{height:42px;width:31px}
- .dealer-bar .call{font:15px/1.04 DiceBold}
- #craps{grid-column:1/-1;margin:clamp(5px,calc(7svh - 20px),14px) auto 0;width:min(98vw,1000px);--die:clamp(40px,11svh,55px)}
- #pit{grid-template-columns:35% 1fr;--wall:24px;padding:10px 34px 10px 12px;border-radius:26px;gap:1%}
- #backWall{inset:0 0 0 auto;width:var(--wall);height:auto;border-radius:0 22px 22px 0;--across:90deg;box-shadow:-4px 0 8px #00111d96}
- #pit:after{border-radius:18px;inset:5px}
- #throw{display:flex;gap:2px}
- #puck{font-size:16px;letter-spacing:1px;gap:7px}
- #puck b{width:32px;font:14px/26px DiceBold}
- #dice{height:calc(var(--die)*1.85)}
- #call{font-size:24px}
- #outcome{font-size:12px;margin-top:3px;line-height:1.25;min-height:2.5em}
- #trail{font-size:14px;min-height:28px}
- #history:not([hidden]),.totals{gap:3px}
- #history{padding:4px 0}
- #history svg{display:none}
- #removeTip{font-size:11px}
- .totals span{width:19px;line-height:19px}
- #layout{--pad:clamp(2px,calc(9svh - 31px),13px);font-size:16px}
- #layout .group{font-size:11px;letter-spacing:1.6px;margin:3px 0}
- #layout small{font-size:12px}
- #places button{font-size:27px;min-height:calc(42px + var(--pad)*2)}
- #places button[data-bet]{padding-block:0;gap:3px;flex-direction:column}
- #places [data-bet] .label{font-size:19px;line-height:1}
- #places [data-bet] .token{--size:20px;font-size:12px;border-width:2px}
- #places [data-bet] small{display:none}
- #layout .activeBet:before{width:10px;height:12px;top:3px;left:3px}
- .numbers{font-size:20px}
- .numbers em{font:18px/21px DiceBold;width:23px}
- .lines .label{font-size:19px}
- [data-bet] .token{--size:27px;border-width:2px;font-size:13px;padding-inline:2px}
- #rail{padding:10px 0;gap:8px;flex-wrap:nowrap}
- #rail #chips{gap:7px;width:auto}
- #chips button{width:39px}
- #chips button span{font-size:16px}
- #stakes{gap:9px;font-size:20px}
- #stakes span{font-size:11px}
- #actions{flex:initial;gap:5px}
- #actions button{font-size:17px;height:39px;padding:0 9px}
- #actions #roll{font-size:18px;min-width:115px}
- #actions #undo svg{display:none}
-}
-@media(min-width:630px) and (max-height:369px){
- #pit{padding-block:7px}
- #rail{padding-block:8px}
-}
+
 @media(prefers-reduced-motion:reduce){
  #craps button,#craps .token{animation:none!important;transition:none!important}
  #layout button.mark{box-shadow:inset 0 0 0 2px var(--edge)}

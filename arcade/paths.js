@@ -26,7 +26,7 @@ function createPrizePaths({atCell,show,ticker,animate,cash,sample,motion,skippin
   ],at,'ease-in-out')
   band.style.opacity=0
  }
- function sparks(parent,p,count,size,kind){
+ function sparks(parent,p,count,size,kind,origin=p){
   for(let i=0;i<count;i++){
    const star=document.createElement('i')
    star.className='prizeFleck '+kind
@@ -36,7 +36,8 @@ function createPrizePaths({atCell,show,ticker,animate,cash,sample,motion,skippin
    const angle=i*2.4+.58+(p.x*.147+p.y*.094)%6.283,r=size*(.35+(i%3)*.21)
    const dx=Math.cos(angle)*r,dy=Math.sin(angle)*r
    animate(star,[
-    {scale:.1,opacity:0},{scale:1.35,opacity:1,translate:dx*.48+'px '+dy*.48+'px',offset:.28},
+    {scale:.1,opacity:0,translate:(origin.x-p.x)+'px '+(origin.y-p.y)+'px'},
+    {scale:1.35,opacity:1,translate:dx*.48+'px '+dy*.48+'px',offset:origin===p?.28:.64},
     {scale:.45,opacity:0,rotate:(i%2?-110:160)+'deg',translate:dx+'px '+(dy+size*.23)+'px'}
    ],320+i%4*42,'ease-out').then(()=>star.remove())
   }
@@ -131,9 +132,13 @@ function createPrizePaths({atCell,show,ticker,animate,cash,sample,motion,skippin
    if(light){
     const area=$('effects').getBoundingClientRect()
     const keys=[...new Set(f.hits.flatMap(h=>h.cells))]
+    const points=new Map(keys.map(k=>[k,point(atCell(k),area)]))
+    const wilds=keys.filter(k=>f.b[Math.floor(k/10)][k%10]===9)
     for(const key of keys.slice(0,12)){
-     const p=point(atCell(key),area)
-     sparks($('effects'),p,keys.length>8?2:4,p.size,'petal')
+     const p=points.get(key)
+     // Only a wild that shares this award can send petals to a match.
+     const source=wilds.find(w=>f.hits.some(h=>h.cells.includes(w)&&h.cells.includes(key)))
+     sparks($('effects'),p,keys.length>8?2:4,p.size,'petal',points.get(source))
     }
    }
   }else if(id==='heist'){
@@ -142,6 +147,9 @@ function createPrizePaths({atCell,show,ticker,animate,cash,sample,motion,skippin
    $('format').textContent='Left → '+cash(left*r.bet)
    $('mechanic').textContent=cash(right*r.bet)+' ← Right'
    if(!light)return
+   for(const [label,amount,color] of [[$('format'),left,'#ffb45e'],[$('mechanic'),right,'#6bffff']]){
+    if(amount)animate(label,[{textShadow:'none'},{textShadow:'0 0 8px '+color,color,offset:.3},{textShadow:'none'}],610)
+   }
    // Trace the same paths as the receipt. Cyan winnings travel from the right.
    const layer=$('lines')
    const paths=Array.from(layer.children)

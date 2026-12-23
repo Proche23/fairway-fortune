@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100">
+ <defs>
+  <linearGradient id="card" x2=".45" y2="1"><stop stop-color="#fff"/><stop offset=".75" stop-color="#ffeabe"/><stop offset="1" stop-color="#d0a458"/></linearGradient>
+  <rect id="paper" width="54" height="74" rx="5" stroke="#b48740" stroke-width="2" fill="url(#card)"/>
+  <path id="a" d="M6 17 11 6H13L18 17H15L14 14H10L9 17ZM10 12H14L12 8Z" fill-rule="evenodd"/>
+  <path id="spade" d="M0-19C-5-9-21-7-16 6Q-12 14-2 8L-7 17H7L2 8Q12 14 16 6C21-7 5-9 0-19"/>
+ </defs>
+ <g transform="translate(4 27) rotate(-22)" fill="#bf1d30"><use href="#paper"/><use href="#a"/><path d="M12 30Q-1 18 12 21Q25 18 12 30"/></g>
+ <g transform="translate(44 8) rotate(12)" fill="#102331"><use href="#paper"/><use href="#a"/><use href="#spade" transform="translate(12 25) scale(.31)"/><use href="#spade" transform="translate(28 40) scale(.83)"/><use href="#a" transform="translate(54 74) rotate(180)"/></g>
+ <path d="M91 58 94 70 108 74 94 77 91 90 88 77 75 74 88 70Z" fill="#ffcc6f"/><circle cx="91" cy="74" r="4" fill="#fff"/>
+</svg>

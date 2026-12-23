@@ -1,5 +1,5 @@
 // A single transient particle layer per cabinet. Positions follow the real
-// board, including portrait layouts. No game random stream is sampled here.
+// board. No game random stream is sampled here.
 const ReelFX=(()=>{
  'use strict'
  const themes={
@@ -196,7 +196,95 @@ const ReelFX=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()})
   addEventListener('pagehide',clear)
   addEventListener('resize',clear)
-  return {launch,brake,prize,clear,atmosphere}
+  // Opt in per cabinet. Use its existing mixer and leave actions with their
+  // own cues alone. These controls never sample the game's random stream.
+  function interactions({bus,voiced,targets='',still=()=>false}){
+   const [pitch,partial,tail]={golf:[680,1.53,.085],pirate:[935,2.42,.14],egypt:[438,3.01,.19]}[id]
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+   const resting=()=>disabled()||reduce.matches||still()||SlotPlay.still(false)
+   let last=-Infinity
+   function sound(factor){
+    if(!window.AudioContext)return
+    const output=bus()
+    if(!output)return
+    const ctx=output.context,t=ctx.currentTime
+    for(const overtone of [false,true]){
+     const tone=ctx.createOscillator(),gain=ctx.createGain()
+     const end=t+(overtone?tail*.62:tail)
+     const start=pitch*factor*(overtone?partial:1)
+     tone.type=id==='golf'&&!overtone?'triangle':'sine'
+     tone.frequency.setValueAtTime(start,t)
+     tone.frequency.exponentialRampToValueAtTime(start*(id==='golf' ? .54 : .97),end)
+     gain.gain.setValueAtTime(0,t)
+     gain.gain.linearRampToValueAtTime(overtone ? .032 : .09,t+.004)
+     gain.gain.exponentialRampToValueAtTime(.0001,end)
+     tone.connect(gain).connect(output)
+     tone.start(t);tone.stop(end)
+    }
+   }
+   // A small, short-lived canvas works in the top layer of a native dialog
+   // too. Never clear the moving reels or the win shower for a control tap.
+   function spark(x,y,count){
+    if(!icons)icons=[...colors.map(c=>sprite(shape,c)),sprite('star',colors[1])]
+    const puff=document.createElement('canvas')
+    puff.width=264;puff.height=216
+    puff.setAttribute('aria-hidden','true')
+    puff.dataset.controlFx=id
+    const direction=y<54?-1:1,origin=direction<0?39:69
+    puff.style.cssText='all:initial;position:fixed;width:132px;height:108px;pointer-events:none;z-index:2147483646;left:'+(x-66)+'px;top:'+(y-origin)+'px'
+    const pen=puff.getContext('2d')
+    if(!pen)return
+    const surface=document.querySelector('dialog:modal')||document.fullscreenElement||document.body
+    surface.append(puff)
+    const started=performance.now()
+    function paint(now){
+     const t=Math.max(0,(now-started)/395)
+     if(t>=1||resting()||!puff.isConnected){puff.remove();return}
+     const spread=1-(1-t)**3
+     pen.resetTransform()
+     pen.clearRect(0,0,264,216)
+     pen.globalAlpha=1-t*t
+     for(let i=0;i<count;i++){
+      const angle=Math.PI*(1.07+.86*i/(count-1)),r=spread*(i%2?36:52)
+      const size=(i%2?15:23)*(1-t*t*.73)
+      const dy=direction*(Math.sin(angle)*r+31*t*t)
+      pen.setTransform(2,0,0,2,132+2*Math.cos(angle)*r,2*(origin+dy))
+      pen.rotate((i%2?1:-1)*t*(id==='egypt'?1.4:4.6))
+      pen.drawImage(icons[i%2?3:i/2%3],-size/2,-size/2,size,size)
+     }
+     requestAnimationFrame(paint)
+    }
+    paint(started)
+   }
+   function react(el,event){
+    if(!el||el.matches(':disabled,[aria-disabled=true]')||document.hidden)return
+    const now=performance.now(),slider=el.matches('input[type=range]')
+    // Handle -> Spin and receipt -> Log are single actions.
+    if(now-last<(slider?105:42))return
+    const rect=el.getBoundingClientRect()
+    if(!rect.width||!rect.height)return
+    last=now
+    const point=event?.detail>0
+    const x=point?event.clientX:rect.left+rect.width*(slider?(+el.value-Number(el.min))/(Number(el.max||100)-Number(el.min)||1):.5)
+    const y=point?event.clientY:rect.top+rect.height/2
+    const hasSound=voiced(el)
+    const low=el.matches('#minus,#less,.close,.guideBack,#leave,[aria-pressed=true],[aria-label^=Close],[aria-label=Cancel]')
+    const high=el.matches('#plus,#more,#fast,#speed,[data-n],[data-hole],[aria-pressed=false]')
+    const factor=slider ? .65+Number(el.value)/125 : low ? .72 : high ? 1.25 : el.matches('.cell') ? 1.47 : 1
+    const count=slider?3:el.matches('#spin,.machinePull,[data-n]')?7:5
+    // Observe the updated mute, motion and dialog states after the handler.
+    requestAnimationFrame(()=>{
+     if(document.hidden)return
+     if(!hasSound)sound(factor)
+     if(!resting())spark(x,y,count)
+    })
+   }
+   const controls='button,a[href],summary,[role=button],input[type=checkbox],input[type=radio]'+(targets?','+targets:'')
+   document.addEventListener('click',e=>react(e.target.closest?.(controls),e),true)
+   document.addEventListener('input',e=>{if(e.target.matches?.('input[type=range],select'))react(e.target)},true)
+   return react
+  }
+  return {launch,brake,prize,clear,atmosphere,interactions}
  }
  return {create}
 })()

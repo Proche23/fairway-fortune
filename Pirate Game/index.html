@@ -11,7 +11,9 @@ button:hover:enabled{filter:brightness(1.23)}button:active:enabled{transform:tra
 header button{font-size:18px;min-width:38px;height:39px}
 #rules,#mute{border-radius:50%;padding:0}#mute svg{width:21px}
 input{accent-color:#ffd264;width:90px}
-main{width:min(94vw,101svh,980px);margin:auto;container-type:inline-size;min-height:calc(100svh - var(--top));display:flex;flex-direction:column;justify-content:center;padding:10px 0 18px}
+html{min-width:1000px}
+body{--top:clamp(54px,8svh,82px)}
+main{width:min(69vw,107svh,1460px);margin:auto;container-type:inline-size;min-height:calc(100svh - var(--top));display:flex;flex-direction:column;justify-content:center;padding:.8svh 0 1.9svh}
 h1{font:1000 6.45cqw/.99 Georgia,serif;letter-spacing:-.27cqw;margin:0;gap:1cqw;filter:drop-shadow(0 3px 0 #431403) drop-shadow(0 0 4px #100703)}
 h1 span,h2{color:#ffdd88;text-shadow:0 .065em #713715,0 .12em .22em #110a16;-webkit-text-stroke:.07cqw #692c03}
 .icon{display:inline-block;aspect-ratio:1;width:1.1em;background-image:var(--art-reels);background-size:300% 300%;background-position:var(--x,0) var(--y,0);vertical-align:middle}
@@ -43,10 +45,6 @@ article{width:min(94vw,620px);max-height:calc(100svh - var(--top) - 22px);overfl
 h2{font:900 clamp(24px,4vw,37px) Georgia;margin:0 0 15px;-webkit-text-stroke:0}
 article button{margin:10px auto}p{font:16px/1.45 system-ui}article i.icon{width:100px}table{width:100%;border-spacing:0 6px}td{background:#0004;padding:7px}td i.icon{width:30px}
 .you td{border-block:2px solid gold;background:#613908;color:white}.you b{background:gold;color:#361003;padding:3px 15px;border-radius:20px}
-@media(max-width:740px){
-body{--top:54px}header{align-items:center;padding:0 3vw}section{width:94%;top:4px}#track{margin-top:3px}header button{font-size:14px;height:33px;min-width:33px}input{width:60px}
-main{width:96vw}h1{font-size:6.6cqw}.pot{margin-top:3cqw}#grid,#lines{height:57cqw}.cell i{width:17cqw}.cell label{font-size:3.5cqw}
-footer{margin:4cqw 0 0;flex-wrap:wrap;gap:2cqw;padding:3cqw 1cqw;font-size:3.6cqw}footer>div{width:30%}strong{font-size:5.4cqw}#minus,#plus{font-size:4.6cqw}#spin{order:1;width:45%;font-size:7cqw;height:14cqw}footer>div:last-child{order:2;width:42%}#auto,#finish{font-size:3.6cqw}article{padding:12px;font-size:17px}}
 @media(max-height:550px) and (orientation:landscape){body{--top:48px}main{width:87svh;padding:3px 0}#notice,.pot{font-size:11px}footer{flex-wrap:nowrap;padding:1cqw;font-size:2.3cqw}#spin{width:24%;order:0;font-size:4cqw;height:10cqw}footer>div,footer>div:last-child{width:18%}#auto,#finish,#minus,#plus{font-size:2.2cqw}strong{font-size:3cqw}#grid,#lines{height:45cqw}.cell i{width:13cqw}section{width:34vw;top:6px}#progress{font-size:13px}}
 .coin,.hook{position:fixed;z-index:30;pointer-events:none;left:48%;top:48%;font-size:42px}.hook{position:absolute;inset:0}.hook i{position:absolute;inset:0;margin:auto}
 
@@ -55,7 +53,6 @@ footer{margin:4cqw 0 0;flex-wrap:wrap;gap:2cqw;padding:3cqw 1cqw;font-size:3.6cq
 
 .s1{clip-path:inset(0 0 2% 0)}.s6{clip-path:inset(0 2% 0 0)}
 
-@media(max-width:740px) and (orientation:portrait){header .row{gap:4px}#notice{width:97%;font-size:3.5cqw}#balance,#win{font-size:4.7cqw}}
 @media(max-height:550px) and (orientation:landscape){header button{font-size:13px;height:30px;min-width:30px}input{width:50px}section{max-width:32vw}#notice{min-height:0;padding:0}.pot{margin-top:1cqw}footer{margin-top:2cqw}}
 
 body{background:#050c14;color:#e7d3ae;--wood:repeating-linear-gradient(177deg,#17060030 0 2px,#ee985210 3px 5px,transparent 6px 10px),linear-gradient(#542f21,#1e0f0c 40%,#412016 82%,#160707)}
@@ -75,7 +72,6 @@ article:has(#movie){width:min(96vw,1120px,calc((100svh - var(--top) - 32px)*1.83
 #reveal h2{font-size:6cqw;margin:0;color:#ffe199}#reveal b{font:9cqw Bold,B,serif;color:#fff6cd}
 #reveal.reveal{animation:reveal .42s cubic-bezier(.17,.76,.25,1) both}
 @keyframes reveal{from{transform:scale(.4) rotate(-5deg);opacity:0}to{opacity:1;transform:none}}
-@media(max-width:740px) and (orientation:portrait){#balance,#win{font-size:4.4cqw}#bet{font-size:5cqw}}
 @media(max-height:550px) and (orientation:landscape){header{align-items:center;padding:0 2vw}footer strong{font-size:2.8cqw}}
 @media(prefers-reduced-motion:reduce){#reveal.reveal{animation:none;opacity:1}}
 /* Each drum scrolls one prepainted strip. Accessible cells are shown at rest. */
@@ -108,7 +104,6 @@ article:has(.tavern){padding:0;width:min(96vw,720px)}
 .haul{position:fixed;pointer-events:none;z-index:26;inset:50% 0 auto;translate:0 -50%;margin:auto;display:flex;align-items:center;justify-content:space-around;background:linear-gradient(90deg,transparent,#190b04ed 12%,#47200efd 50%,#190b04ed 88%,transparent);border-block:2px solid #ebbd67;padding:12px 4%;font:clamp(16px,3vw,32px) B;color:#ffdd96;text-shadow:0 3px 4px black;max-width:880px}
 .haul strong{font-size:1.9em}.haul i{width:min(15vw,105px);transform:rotate(18deg)}.haul i:last-child{transform:rotate(-18deg)}
 #spin:disabled{font-size:3cqw}
-@media(max-width:600px){#spin:disabled{font-size:5cqw}}
 aside:has(#movie){inset:0;padding:0;background:#020810;z-index:28}
 article:has(#movie){width:100vw;max-height:100svh;border:0;border-radius:0;box-shadow:none}
 #movie{width:min(100vw,177.78svh);margin:auto}
@@ -118,10 +113,6 @@ article:has(#movie){width:100vw;max-height:100svh;border:0;border-radius:0;box-s
 #reveal h2{font-size:4.5cqw}
 #reveal b{font:7.5cqw/.95 B;color:#ffdc70}
 #quick{position:fixed;left:auto;right:3vw;bottom:3vh}
-@media(orientation:portrait){
- article:has(#movie){height:100svh;background:#050e18;display:flex;align-items:center}
- #reveal h2{font-size:8vw}#reveal b{font-size:14vw}
-}
 
 .drum{position:absolute;inset:0 auto auto 0;width:100%;will-change:transform;pointer-events:none}
 .reel{contain:paint}
@@ -205,7 +196,6 @@ article:has(.helm){overflow:auto}
 #wheel .landed .portBadge{box-shadow:0 0 12px 4px #ffc150}
 #wheel span.badge0{background:var(--bay-photo) center/cover}
 .badge1{--pos:27% top}.badge2{--pos:right top}.badge3{--pos:1% bottom}
-@media(max-width:420px){header{padding:0 6px}header button{padding:4px 7px}#sail{font-size:clamp(12px,3.65vw,15px)}article:has(table){padding:5px;font-size:15px}td{padding:4px}}
 @media(max-height:475px) and (orientation:landscape){
  .helm{display:grid;grid-template-columns:45% 55%;align-items:center;padding:6px}
  .helmFrame{grid-row:1/4;grid-column:1;width:min(36vw,58svh);margin:3svh auto}
@@ -213,12 +203,6 @@ article:has(.helm){overflow:auto}
 }
 
 
-@media(max-aspect-ratio:1/1){
- .battery{font-size:14px;bottom:1%;padding:0 2vw}
-
- .enemy{bottom:45%}
- .enemy:nth-child(2),.enemy.ship2{bottom:42%}
-}
 @media(max-height:430px){.enemy b{font-size:11px}.enemy.ship2{width:31svh}}
 
 article a{color:#ffdc8f}#songPreview{margin:0 auto 16px;color:#ffdc8f;font-size:18px}
@@ -255,7 +239,6 @@ body:is([data-port="2"],[data-port="3"]) #isles{background:linear-gradient(#0410
 @keyframes runCrew{from{left:-12%}to{left:112%}}
 @keyframes stepCrew{50%{background-position:100% 100%;transform:translateY(-3%)}}
 .battery{bottom:1%;justify-content:center;font-size:.8em}
-@media(max-aspect-ratio:1/1){.mount{width:35vw;bottom:12%}.portGun{left:31%}.starGun{left:69%}.runner{bottom:18%}}
 @media(prefers-reduced-motion:reduce){.runner{display:none}.loader,.eight{animation:none}}
 
 main:has(.toastCrew) :is(h1,#sail){visibility:hidden}
@@ -278,15 +261,9 @@ main{position:relative}
 #goal output:not(:empty)+span{display:none}
 .toastCrew.raised i:first-child{clip-path:polygon(2% 0,90% 0,90% 61%,98% 77%,98% 100%,2% 100%)}
 .travel .hot:last-child{transform:none;z-index:6;transform-origin:74% center;box-shadow:0 0 14px #ffb53999}
-@media(min-aspect-ratio:3/2) and (min-width:680px), (min-width:1400px){
- #goal{position:absolute;left:calc(100% + 2vw);top:50%;translate:0 -50%;width:min(47vw - 50cqw,202px);flex-direction:column;text-align:center;padding:12px 8px;font-size:clamp(14px,1.35vw,19px)}
- #goal i{width:min(9vw,15svh,100px)}
- #goal b{margin-bottom:6px}
-}
-@media(max-aspect-ratio:3/2) and (max-width:1399px),(max-width:679px){
- main:has(.toastCrew) #goal{visibility:hidden}
- #goal:has(output:not(:empty)) span{display:none}
-}
+#goal{position:absolute;left:calc(100% + 1.6vw);top:50%;translate:0 -50%;width:min(47vw - 50cqw,224px);flex-direction:column;text-align:center;padding:12px 8px;font-size:clamp(14px,1.35vw,21px)}
+#goal i{width:min(9vw,15svh,112px)}
+#goal b{margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){.travel .hot{transform:none}.loader.loading:before{animation:none}}
 #trackChoice,#songChoice{display:block;margin:6px auto 10px;padding:7px 14px;color:#ffe4aa;background:#10232e;border:1px solid #be9350;border-radius:8px;font:18px B}
 .goldRain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:24;contain:strict}
@@ -319,12 +296,10 @@ body:not([data-port="0"]) .tavern{background:linear-gradient(#05111bc9,#0715249e
 .haul strong{display:block}
 #extension{display:block;margin-top:4px;color:#88f6d4;font-size:.92em}
 body:not([data-port="0"]) #sail strong{color:#81ffdb;white-space:nowrap}
-@media(max-width:420px){#sail{letter-spacing:0;padding-inline:7px;font-size:clamp(11px,3.45vw,14px)}}
 #speed[aria-pressed=true]{color:#ffec99;border-color:#ffcf69;background:linear-gradient(#734419,#47210e);box-shadow:inset 0 0 7px #ffbd493d,0 0 7px #e48d2955}
 #speed[aria-pressed=true]:before{content:'»'}
 article:has(#autoTitle) .row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 article:has(#autoTitle) button{margin:0;width:100%;min-height:46px}
-@media(max-width:400px){header{gap:3px}header input{width:clamp(34px,13vw,53px)}header button{padding-inline:5px;min-width:29px}.preview:after{top:var(--top)}}
 /* Both encounters reveal the exact coast that triggered them. */
 body:has(#movie) :is(main,header){visibility:hidden}
 aside:has(#movie),article:has(#movie){background:transparent;overflow:hidden}
@@ -354,12 +329,9 @@ h1 span,h2{padding-block:.08em}
  .toastCrew.raised i:nth-child(2){animation-duration:.48s,2.12s;animation-direction:normal,reverse}
  .toastCrew.raised i:last-child{animation-duration:.38s,2.85s}
 }
-@media(max-width:480px){#skipWin{bottom:9px;font-size:15px}}
 .preview:has(#movie):after,.preview:has(#raid):after{top:auto;bottom:4px;left:6px;transform:none;font-size:12px}
 body[data-port="0"] .tavern{background:linear-gradient(#05101ac9,#07101a86 45%,#050c14ef),var(--chart) left bottom/202% 202% no-repeat}
 body:has(.toastCrew) #notice{visibility:hidden}
-@media(max-width:380px){.logbook{font-size:clamp(12px,3.5vw,15px)}}
-@media(max-width:700px){#skipWin{right:9px}.preview:has(.toastCrew):after{top:auto;bottom:4px;left:4px;transform:none;font-size:11px}}
 
 .passage{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-shadow:0 2px 5px black;background:radial-gradient(ellipse,#061929b8,#02111bf5)}
 body:has(.passage) :is(header,main,.machinePull){visibility:hidden}
@@ -397,27 +369,9 @@ body:has(.passage) :is(header,main,.machinePull){visibility:hidden}
 #raid .logbook,#raid .battery,#raid #orders{z-index:6}
 
 #raid .salvage{z-index:6}
-@media(min-width:741px) and (max-aspect-ratio:3/2) and (max-width:1399px){
- main{max-width:calc(119svh - 242px)}
-}
-@media(max-width:740px) and (min-height:551px){
- main{max-width:calc(82svh - 164px)}
-}
-@media(min-width:741px) and (min-aspect-ratio:3/2) and (min-height:551px) and (max-height:690px){
- main{max-width:94svh}
- #notice{font-size:2.1cqw}
-}
-@media(orientation:landscape) and (max-height:550px) and (max-width:679px){
- #goal{position:absolute;left:calc(100% + 1vw);top:50%;translate:0 -50%;width:calc(48vw - 50cqw);flex-direction:column;text-align:center;font-size:12px;padding:6px}
- #goal i{width:38px}
-}
 @media(max-height:375px) and (orientation:landscape){
  main{max-width:81svh}
  #sail,#notice{font-size:10px}
-}
-@media(max-width:420px){
- #goal{font-size:13px}
- #goal:has(output:not(:empty)){min-height:64px}
 }
 
 
@@ -446,10 +400,6 @@ article:has(.locker){padding:0;max-height:98svh;width:min(94vw,820px,122svh);bor
 .seal.opened{color:#ffe08c;filter:drop-shadow(0 0 9px #ffa82c60)}
 #lockerTotal{font-size:clamp(19px,min(6vw,4svh),30px);color:#fff2d1}
 .lockerCaption>span{font-size:clamp(14px,2.45svh,18px);color:#8ebcbe}
-@media(max-aspect-ratio:4/5){
- article:has(.locker){width:min(96vw,680px)}
- .depths{height:min(78vw,49svh);background-position:58% center}
-}
 @media(max-height:465px){
  article:has(.locker){width:min(96vw,170svh)}
  .locker{display:grid;grid-template-columns:40% 60%;align-items:center;--seal:16svh}
@@ -587,10 +537,6 @@ body:has(#raid) :is(main,header){visibility:hidden}
 aside:has(#raid){background:transparent}
 .coastline{position:absolute;inset:0 0 auto;height:51%;background:var(--scene,none);mask-image:linear-gradient(#000 64%,transparent);pointer-events:none}
 .coastline img{width:100%;height:100%;object-fit:cover;object-position:50% 65%}
-@media(max-aspect-ratio:1/1){
- body:not([data-port="0"]) .coastline{background-size:auto 202%}
- .coastline img{object-position:22% 62%}
-}
 .logbook{display:grid;grid-template-columns:1fr 1fr 1fr;letter-spacing:.02em;line-height:1;height:11.5%;background:linear-gradient(#03101cf5,#061624dd);box-shadow:0 4px 17px #0006}
 .logbook>div{display:grid;justify-items:center;gap:.22svh;white-space:nowrap}
 .logbook span{font-size:clamp(10px,min(3vw,2.3svh),19px);letter-spacing:.07em;color:#fbe0a6}
@@ -671,16 +617,6 @@ article:focus{outline:none}
 .previewBook #trackChoice,.previewBook #songChoice{width:100%;font-size:17px}
 .previewBook #songPreview{display:block}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #82ffe1;outline-offset:2px}
-@media(max-width:490px){
- .previewBook .ports:first-of-type{grid-template-columns:repeat(2,1fr)}
- .bookText .ports button{min-height:43px}
- .guide td:first-child i.icon{display:none}
-}
-@media(max-width:480px) and (orientation:portrait){
- .logbook span{font-size:clamp(11px,3.35vw,15px)}
- .logbook b{font-size:clamp(16px,5.6vw,24px)}
- .enemy b{font-size:clamp(12px,3.65vw,16px)}
-}
 
 
 #landing{margin-block:.35em}
@@ -700,6 +636,14 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  border-block:2px solid;border-image:linear-gradient(90deg,transparent,#cb8031,#fff1a3,#cb8031,transparent) 1;
  animation:reelPrize 1.42s ease-out both
 }
+main h1{position:relative}
+h1:has(>#winFlash) span{visibility:hidden}
+h1>#winFlash{
+ position:absolute;letter-spacing:normal;font-size:5.15cqw;line-height:1;
+ min-width:60%;padding-block:.04em .08em;-webkit-text-stroke:1px #562400
+}
+footer #winFlash{display:none}
+#win:has(+#winFlash){color:#fff4aa;text-shadow:0 0 .5em #ff9c19,0 0 1em #e67819}
 @keyframes reelPrize{
  0%{scale:.78;opacity:.3}12%{scale:1.08;opacity:1}22%,78%{scale:1;opacity:1}
  to{translate:-50% -71%;opacity:0}
@@ -726,16 +670,10 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 }
 .songSpray{position:fixed;inset:0;pointer-events:none;z-index:54;contain:strict}
 @media(prefers-reduced-motion:reduce){#winFlash{animation:none}}
-@media(max-width:740px) and (orientation:portrait){
- footer>div:has(#bet){width:35%}
- footer #minus,footer #plus{min-width:clamp(30px,9vw,44px);min-height:42px;padding:.1em}
- footer .row{gap:1vw}
-}
 #raid .battery{bottom:max(1%,12px);gap:10px;padding-bottom:env(safe-area-inset-bottom,0px)}
 #raid .battery span{text-align:center;line-height:1.15;min-width:0}
 #skipRaid{flex:none;white-space:nowrap;min-height:42px;padding:6px 16px;border:1px solid #ffe39b;border-radius:10px;background:linear-gradient(#28495a,#0b2234);color:#fff0bb;box-shadow:0 3px 8px #0107168c;letter-spacing:.02em;text-transform:uppercase}
 #skipRaid:hover,#skipRaid:focus-visible{background:#3c5360;color:white;outline:2px solid #ffcf6b}
-@media(max-width:540px){#raid .battery{gap:5px}#raid .battery span{padding:.36em .55em}#skipRaid{font-size:13px;padding:6px 10px}}
 #fireRaid{background:linear-gradient(#ffdf81,#bc7228);color:#231005;font-weight:800;text-shadow:0 1px #ffe29e}
 #fireRaid{flex:none;min-height:42px;white-space:nowrap}
 #fireRaid[hidden]{display:none}
@@ -748,10 +686,20 @@ body:is([data-outcome="loss"],[data-outcome="even"]) .cell.lit:before{animation:
 body:is([data-outcome="loss"],[data-outcome="even"]) #lines{opacity:.68;filter:saturate(.35)}
 #roundSummary:focus-visible{outline-offset:2px}
 footer.wideAmounts :is(#balance,#win){font-size:2.55cqw}
-@media(max-width:740px) and (orientation:portrait){
- footer.wideAmounts :is(#balance,#win){font-size:3.7cqw}
-}
 #notice:has(#roundSummary){width:97%}
+#grid,#lines{height:43.5cqw}
+#roundSummary:has(.extras){gap:.85em;font-size:clamp(13px,2.18cqw,28px)}
+#roundSummary .extras{color:#c4dfef;padding-inline:.85em;border-inline:1px solid #ead59470}
+#roundSummary:is(:hover,:focus-visible) .extras{color:#fff4ca}
+#grid .cell[role=button]{cursor:help}
+#grid .cell[role=button]:focus-visible{outline:3px solid #ffe48c;outline-offset:-3px}
+.guide .inspected{background:#ffca4b22;color:#ffe292;box-shadow:inset 3px 0 #ffd078}
+@media(prefers-reduced-motion:no-preference){
+ header button,footer button,#sail{transition:translate .15s ease-out}
+ header button:hover:enabled,footer button:hover:enabled,#sail:hover:enabled{translate:0 -1px}
+ #grid .cell[role=button] i{transition:scale .16s ease-out}
+ #grid .cell[role=button]:is(:hover,:focus-visible) i{scale:1.035}
+}
 .previewBook:has(.voyage){padding:18px}
 .voyage{background:#061b26;border:1px solid #e1b16f66;border-radius:12px;padding:9px 16px;margin:12px 0;font-size:clamp(16px,2.6svh,21px)}
 .voyage h3{margin:0 0 7px;text-align:left;color:#ffdd94}
@@ -759,7 +707,7 @@ footer.wideAmounts :is(#balance,#win){font-size:2.55cqw}
 .voyage div.paidLine{border-top:1px solid #ddb46b59;margin-top:5px;padding-top:7px;color:#fff}
 .voyage div.netLine{color:#ffe3c4}
 .voyage div.netLine[data-gain="true"]{color:#8dffda}
-@media(max-width:480px),(max-height:535px){
+@media(max-height:535px){
  #roundSummary{gap:.67em;letter-spacing:0;font-size:clamp(11px,3.85cqw,16px)}
 }
 
@@ -780,7 +728,6 @@ footer.wideAmounts :is(#balance,#win){font-size:2.55cqw}
 #spinPlan #counts b{font:800 clamp(20px,5.6vw,26px)/1 system-ui;color:#ffdc88}
 #spinPlan #counts span,#spinPlan #counts small{display:block;font:600 12px/1.2 system-ui;text-transform:none;letter-spacing:0;color:#fff6d9}
 #spinPlan #counts small{color:#c3cfdf;margin:6px 0 0;font-size:clamp(9px,2.6vw,12px);font-weight:550}
-@media(max-width:420px){#spinPlan #counts small{max-width:4.4em;text-align:center;white-space:normal;text-wrap:balance}#spinPlan .planBet{font-size:13px}}
 #spinPlan .planSwitches button{flex:1 1 auto;gap:7px;padding:5px;min-height:44px;font-size:clamp(11px,3.2vw,14px)}
 #spinPlan .planSwitches button:before{content:'';display:block;flex:none;background:#697789 radial-gradient(circle at 8px 50%,white 5px,transparent 6px);width:28px;height:16px;border-radius:15px}
 #spinPlan .planSwitches button[aria-pressed=true]{border-color:var(--trim);color:var(--trim)}
@@ -930,11 +877,67 @@ const Bank=(()=>{
   return {...levelAt(i),cash:state.cash,games:[...starters,...state.unlocked],next:levelAt(state.swap?i:i+1),
    price:state.swap?0:levelAt(i).price,swap:state.swap,peak:state.peak,win:state.win,levels:limits.map((_,n)=>levelAt(n))}
  }
- // One lock name across tabs, including the existing reels and tables.
+ // A Web Lock orders callbacks, but a different renderer can still have
+ // a stale localStorage cache. Publish a counter AFTER the wallet and
+ // receipt writes. Its IndexedDB copy tells the next owner which local
+ // marker to wait for. Neither marker contains player or gameplay data.
+ const marker=key+'.revision'
+ let connection
+ function openCounter(){
+  if(volatile||typeof indexedDB==='undefined')return
+  return connection??=new Promise((resolve,reject)=>{
+   const request=indexedDB.open(marker,1)
+   request.onupgradeneeded=()=>request.result.createObjectStore('counter')
+   request.onsuccess=()=>{
+    const db=request.result
+    db.onclose=db.onversionchange=()=>{connection=null;db.close()}
+    resolve(db)
+   }
+   request.onerror=request.onblocked=()=>reject()
+  }).catch(()=>null)
+ }
+ function counter(db,value){
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('counter',value===undefined?'readonly':'readwrite')
+   const store=tx.objectStore('counter')
+   const request=value===undefined?store.get(0):store.put(value,0)
+   tx.oncomplete=()=>resolve(request.result)
+   tx.onabort=()=>reject(tx.error)
+  })
+ }
+ async function catchUp(db){
+  const expected=await counter(db)
+  const current=()=>Number(localStorage.getItem(marker))
+  if(valid(expected)&&current()<expected){
+   // Recheck the counter itself. A queued event for an older operation
+   // is not proof the preceding write has arrived. A clear or external
+   // restore can leave an old marker with no further event. In that
+   // case keep the restored save and reseed above both counters.
+   await new Promise(resolve=>{
+    function done(){clearTimeout(timer);removeEventListener('storage',check);resolve()}
+    function check(){try{if(current()>=expected)done()}catch{done()}}
+    const timer=setTimeout(done,750)
+    addEventListener('storage',check)
+    check()
+   })
+  }
+  const last=Math.max(expected||0,current())
+  return valid(last+1)?last+1:1
+ }
  function begin(fn){
   if(typeof navigator==='undefined'||!navigator.locks)return fn()
   let playback
-  return navigator.locks.request(key,()=>{playback=fn()}).then(()=>playback)
+  return navigator.locks.request(key,async()=>{
+   let db,revision
+   try{db=await openCounter();if(db)revision=await catchUp(db)}catch{db=null}
+   // Only the synchronous part changes the paid round. The animation
+   // promise belongs to the caller and must never hold the wallet lock.
+   playback=fn()
+   if(db&&!volatile)try{
+    localStorage.setItem(marker,String(revision))
+    await counter(db,revision)
+   }catch{/* Without persistent storage the Web Lock still orders callbacks. */}
+  }).then(()=>playback)
  }
  function purchase(id,quotedPrice){
   return begin(()=>{
@@ -1005,7 +1008,7 @@ const Bank=(()=>{
   document.documentElement.style.visibility='hidden'
   document.documentElement.inert=true
   const folder=location.pathname.includes('/tables/')?'tables':'slots'
-  location.replace('../index.html?v=classic2&locked='+encodeURIComponent(id)+'#'+folder)
+  location.replace('../index.html?v=desktop20&locked='+encodeURIComponent(id)+'#'+folder)
  }
  guard()
  function installDebug(){
@@ -1193,26 +1196,42 @@ window.Celebration=(()=>{
   [369,'M0 0H32V100H0Z'],
   [412,'M0 0H28L57 51V0H85V100H58L28 51V100H0Z']
  ]
- function award(label,scale){
+ function award(label,scale,gear){
   const c=sheet(800*scale,420*scale)
   c.scale(scale,scale)
   c.lineJoin='round'
   const vertical=(y,h,colors)=>ramp(c.createLinearGradient(0,y,0,y+h),colors)
   const gold=vertical(26,66,metal)
   c.shadowColor='#16051acc';c.shadowBlur=8*scale;c.shadowOffsetY=6*scale
-  for(const side of [1,-1]){
-   c.save()
-   if(side<0){c.translate(800,0);c.scale(-1,1)}
-   paint(c,new Path2D('M68 42L283 72L128 82ZM132 22L269 60L175 49Z'),gold,'#64270a',5)
-   paint(c,star(308,47,29),gold,'#64270a',6)
+  if(Number.isInteger(gear)&&gear>=1&&gear<=5){
+   paint(c,new Path2D('M145 21H655L637 82H127Z'),'#481642',gold,7)
+   c.shadowColor='transparent'
+   c.save();c.transform(1,0,-.28,1,0,0)
+   for(const x of [159,517]){
+    for(let i=0;i<8;i++)for(let j=0;j<3;j++){
+     c.fillStyle=(i+j)%2?'#180c25':'#fff5e8'
+     c.fillRect(x+i*17,26+j*17,18,18)
+    }
+   }
+   c.font='58px Bold,Impact,sans-serif'
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff6ce'
+   c.fillText('GEAR '+gear,405,52,183)
    c.restore()
+  }else{
+   for(const side of [1,-1]){
+    c.save()
+    if(side<0){c.translate(800,0);c.scale(-1,1)}
+    paint(c,new Path2D('M68 42L283 72L128 82ZM132 22L269 60L175 49Z'),gold,'#64270a',5)
+    paint(c,star(308,47,29),gold,'#64270a',6)
+    c.restore()
+   }
+   paint(c,new Path2D('M335 22L377 45L400 5L423 45L465 22L446 81H354Z'),gold,'#60280b',7)
+   c.shadowColor='transparent'
+   paint(c,new Path2D('M400 35L418 55L400 75L382 55Z'),'#92133c','#fffb9e',4)
+   paint(c,new Path2D('M400 35L400 58L382 55Z'),'#ffa590')
+   paint(c,new Path2D('M400 35L400 58L418 55Z'),'#f73844')
+   paint(c,new Path2D('M400 75L400 58L418 55Z'),'#ff5670')
   }
-  paint(c,new Path2D('M335 22L377 45L400 5L423 45L465 22L446 81H354Z'),gold,'#60280b',7)
-  c.shadowColor='transparent'
-  paint(c,new Path2D('M400 35L418 55L400 75L382 55Z'),'#92133c','#fffb9e',4)
-  paint(c,new Path2D('M400 35L400 58L382 55Z'),'#ffa590')
-  paint(c,new Path2D('M400 35L400 58L418 55Z'),'#f73844')
-  paint(c,new Path2D('M400 75L400 58L418 55Z'),'#ff5670')
   const face=new Path2D()
   for(const [x,d] of letters)face.addPath(new Path2D(d),new DOMMatrix([1.35,0,-.12,1.33,70+x*1.35,93]))
   const extrusion=vertical(110,145,['#401838','#932717','#c1580c','#742409','#431019'])
@@ -1291,7 +1310,7 @@ window.Celebration=(()=>{
   }
   return c.canvas
  }
- function launch(big,label,theme,still){
+ function launch(big,label,theme,still,gear){
   const canvas=document.createElement('canvas')
   canvas.setAttribute('aria-hidden','true')
   canvas.dataset.celebration=label
@@ -1320,7 +1339,7 @@ window.Celebration=(()=>{
    if(w!==wi||h!==hi||r!==density){
     w=wi;h=hi;r=density
     canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)
-    if(big)stamp=award(label,Math.max(.8,Math.min(2,r*w/800,r*h/570)))
+    if(big)stamp=award(label,Math.max(.8,Math.min(2,r*w/800,r*h/570)),gear)
    }
    const unit=Math.min(w,h),cx=w*.5,cy=h*.477
    c.setTransform(r,0,0,r,0,0)
@@ -1387,27 +1406,59 @@ window.Celebration=(()=>{
   const timer=setTimeout(()=>{cancelAnimationFrame(frame);canvas.remove()},duration*1000)
   return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);canvas.remove()}
  }
+ // The canvas is transparent to input so Stop, mute and volume stay usable.
+ // Guard a large win's *whole* dismissal gesture, even if the player holds
+ // the pointer or Space past the point where the animation disappears.
+ function consume(e){
+  e.preventDefault()
+  e.stopImmediatePropagation()
+ }
+ function dismiss(e){
+  if(!active)return
+  const key=e.type==='keydown'
+  if(key&&!['Enter',' ','Escape'].includes(e.key))return
+  const protect=active.big&&e.key!=='Escape'&&
+   !e.target.closest?.('.speaker,#sound,#volume,input[type="range"],#auto[aria-pressed="true"],#autoPerfect[aria-pressed="true"]')
+  clear()
+  if(!protect)return
+  consume(e)
+  if(e.type==='click')return
+  const gesture=new AbortController()
+  const opts={capture:true,signal:gesture.signal}
+  const end=()=>gesture.abort()
+  addEventListener('pagehide',end,opts)
+  addEventListener('blur',end,{signal:gesture.signal})
+  if(key){
+   addEventListener('keydown',next=>{
+    if(next.code===e.code){if(next.repeat)consume(next);else end()}
+   },opts)
+   addEventListener('keyup',up=>{if(up.code===e.code){consume(up);end()}},opts)
+  }else{
+   addEventListener('pointerdown',end,opts)
+   addEventListener('pointercancel',end,opts)
+   addEventListener('click',click=>{if(click.detail)consume(click);end()},opts)
+   addEventListener('contextmenu',menu=>{consume(menu);end()},opts)
+  }
+ }
  function clear(){
   if(!active)return
   const {stop,remove,pulse,timer}=active
   active=null
   clearTimeout(timer);remove?.();pulse?.cancel();stop?.()
-  removeEventListener('pointerdown',clear,true)
-  removeEventListener('keydown',clear,true)
+  for(const type of ['pointerdown','keydown','click'])removeEventListener(type,dismiss,true)
   removeEventListener('pagehide',clear)
   reduced.removeEventListener('change',clear)
  }
- function win({amount,big=false,context,output=context?.destination,balance,theme='#37ada9',quietMotion=false}={}){
+ function win({amount,big=false,context,output=context?.destination,balance,theme='#37ada9',quietMotion=false,gear}={}){
   if(!Number.isFinite(amount)||Math.round(amount*100)<=0)return
   clear()
   const still=quietMotion||reduced.matches
   const index=variation++%phrases.length
   const stop=play(context,output,big,index)
-  const remove=(!still||big)?launch(big,'+'+dollars.format(amount),theme,still):null
+  const remove=(!still||big)?launch(big,'+'+dollars.format(amount),theme,still,gear):null
   const pulse=still?null:balance?.animate?.([{color:'#fff9e5',textShadow:'0 0 14px #ffc254'},{color:'#ffda8b',offset:.65},{}],{duration:970})
-  active={stop,remove,pulse,timer:setTimeout(clear,big?timing.big:timing.small)}
-  addEventListener('pointerdown',clear,true)
-  addEventListener('keydown',clear,true)
+  active={big,stop,remove,pulse,timer:setTimeout(clear,big?timing.big:timing.small)}
+  for(const type of ['pointerdown','keydown','click'])addEventListener(type,dismiss,true)
   addEventListener('pagehide',clear)
   reduced.addEventListener('change',clear)
  }
@@ -1557,7 +1608,7 @@ const SlotPlay=(()=>{
 })()
 
 // A single transient particle layer per cabinet. Positions follow the real
-// board, including portrait layouts. No game random stream is sampled here.
+// board. No game random stream is sampled here.
 const ReelFX=(()=>{
  'use strict'
  const themes={
@@ -1754,7 +1805,95 @@ const ReelFX=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()})
   addEventListener('pagehide',clear)
   addEventListener('resize',clear)
-  return {launch,brake,prize,clear,atmosphere}
+  // Opt in per cabinet. Use its existing mixer and leave actions with their
+  // own cues alone. These controls never sample the game's random stream.
+  function interactions({bus,voiced,targets='',still=()=>false}){
+   const [pitch,partial,tail]={golf:[680,1.53,.085],pirate:[935,2.42,.14],egypt:[438,3.01,.19]}[id]
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+   const resting=()=>disabled()||reduce.matches||still()||SlotPlay.still(false)
+   let last=-Infinity
+   function sound(factor){
+    if(!window.AudioContext)return
+    const output=bus()
+    if(!output)return
+    const ctx=output.context,t=ctx.currentTime
+    for(const overtone of [false,true]){
+     const tone=ctx.createOscillator(),gain=ctx.createGain()
+     const end=t+(overtone?tail*.62:tail)
+     const start=pitch*factor*(overtone?partial:1)
+     tone.type=id==='golf'&&!overtone?'triangle':'sine'
+     tone.frequency.setValueAtTime(start,t)
+     tone.frequency.exponentialRampToValueAtTime(start*(id==='golf' ? .54 : .97),end)
+     gain.gain.setValueAtTime(0,t)
+     gain.gain.linearRampToValueAtTime(overtone ? .032 : .09,t+.004)
+     gain.gain.exponentialRampToValueAtTime(.0001,end)
+     tone.connect(gain).connect(output)
+     tone.start(t);tone.stop(end)
+    }
+   }
+   // A small, short-lived canvas works in the top layer of a native dialog
+   // too. Never clear the moving reels or the win shower for a control tap.
+   function spark(x,y,count){
+    if(!icons)icons=[...colors.map(c=>sprite(shape,c)),sprite('star',colors[1])]
+    const puff=document.createElement('canvas')
+    puff.width=264;puff.height=216
+    puff.setAttribute('aria-hidden','true')
+    puff.dataset.controlFx=id
+    const direction=y<54?-1:1,origin=direction<0?39:69
+    puff.style.cssText='all:initial;position:fixed;width:132px;height:108px;pointer-events:none;z-index:2147483646;left:'+(x-66)+'px;top:'+(y-origin)+'px'
+    const pen=puff.getContext('2d')
+    if(!pen)return
+    const surface=document.querySelector('dialog:modal')||document.fullscreenElement||document.body
+    surface.append(puff)
+    const started=performance.now()
+    function paint(now){
+     const t=Math.max(0,(now-started)/395)
+     if(t>=1||resting()||!puff.isConnected){puff.remove();return}
+     const spread=1-(1-t)**3
+     pen.resetTransform()
+     pen.clearRect(0,0,264,216)
+     pen.globalAlpha=1-t*t
+     for(let i=0;i<count;i++){
+      const angle=Math.PI*(1.07+.86*i/(count-1)),r=spread*(i%2?36:52)
+      const size=(i%2?15:23)*(1-t*t*.73)
+      const dy=direction*(Math.sin(angle)*r+31*t*t)
+      pen.setTransform(2,0,0,2,132+2*Math.cos(angle)*r,2*(origin+dy))
+      pen.rotate((i%2?1:-1)*t*(id==='egypt'?1.4:4.6))
+      pen.drawImage(icons[i%2?3:i/2%3],-size/2,-size/2,size,size)
+     }
+     requestAnimationFrame(paint)
+    }
+    paint(started)
+   }
+   function react(el,event){
+    if(!el||el.matches(':disabled,[aria-disabled=true]')||document.hidden)return
+    const now=performance.now(),slider=el.matches('input[type=range]')
+    // Handle -> Spin and receipt -> Log are single actions.
+    if(now-last<(slider?105:42))return
+    const rect=el.getBoundingClientRect()
+    if(!rect.width||!rect.height)return
+    last=now
+    const point=event?.detail>0
+    const x=point?event.clientX:rect.left+rect.width*(slider?(+el.value-Number(el.min))/(Number(el.max||100)-Number(el.min)||1):.5)
+    const y=point?event.clientY:rect.top+rect.height/2
+    const hasSound=voiced(el)
+    const low=el.matches('#minus,#less,.close,.guideBack,#leave,[aria-pressed=true],[aria-label^=Close],[aria-label=Cancel]')
+    const high=el.matches('#plus,#more,#fast,#speed,[data-n],[data-hole],[aria-pressed=false]')
+    const factor=slider ? .65+Number(el.value)/125 : low ? .72 : high ? 1.25 : el.matches('.cell') ? 1.47 : 1
+    const count=slider?3:el.matches('#spin,.machinePull,[data-n]')?7:5
+    // Observe the updated mute, motion and dialog states after the handler.
+    requestAnimationFrame(()=>{
+     if(document.hidden)return
+     if(!hasSound)sound(factor)
+     if(!resting())spark(x,y,count)
+    })
+   }
+   const controls='button,a[href],summary,[role=button],input[type=checkbox],input[type=radio]'+(targets?','+targets:'')
+   document.addEventListener('click',e=>react(e.target.closest?.(controls),e),true)
+   document.addEventListener('input',e=>{if(e.target.matches?.('input[type=range],select'))react(e.target)},true)
+   return react
+  }
+  return {launch,brake,prize,clear,atmosphere,interactions}
  }
  return {create}
 })()
@@ -2063,6 +2202,11 @@ let fastMode=false
 try{fastMode=localStorage.getItem('blackwake.fast')==='1'}catch{}
 fastMode=SlotPlay.speed(fastMode)
 const reelFX=ReelFX.create('pirate',$('grid'),5,()=>quietSea.matches)
+const deckTap=reelFX.interactions({
+ bus(){if(S.muted||!S.volume)return;audio();return master},
+ voiced:el=>el.matches('#quick')||el.matches('#spin,.machinePull,[data-n],#songPreview')&&!skip,
+ targets:'#grid,.cell'
+})
 function rollSpeed(){return 1/SlotPlay.drums.scale(fastMode)}
 function toggleSpeed(){
  fastMode=SlotPlay.setSpeed(!fastMode)
@@ -2072,7 +2216,10 @@ function toggleSpeed(){
 $('speed').onclick=toggleSpeed
 let busy=false,auto=0,skip=null,fastRoll=false
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
-const gold=c=>dollars.format(c/100),icon=s=>'<i class="icon s'+s+'" role="img" aria-label="'+names[s]+'"></i>',cell=s=>'<div class="cell">'+icon(s)+(s>=7?'<label>'+(s===7?'WILD':'BONUS')+'</label>':'')+'</div>'
+const gold=c=>dollars.format(c/100),icon=s=>'<i class="icon s'+s+'" role="img" aria-label="'+names[s]+'"></i>'
+function cell(s,i){
+ return '<div class="cell" tabindex="'+(i?-1:0)+'" role="button" data-symbol="'+s+'" aria-haspopup="dialog" title="Inspect '+names[s]+'">'+icon(s)+(s>=7?'<label>'+(s===7?'WILD':'BONUS')+'</label>':'')+'</div>'
+}
 function notice(str){$('notice').innerHTML=str}
 // Keep the statement alongside the queued round. The five-round locker can
 // follow roundEnd and can pay at a different bet from the triggering spin.
@@ -2098,15 +2245,23 @@ function recordEvent(event,before){
  a.paid=S.last
  S.logbook=[a,...(S.logbook||[]).slice(0,1)]
  delete S.voyage
- showRound()
+ showRound(true)
 }
-function showRound(){
+function showRound(fresh=false){
  const a=S.logbook?.[0]
  if(!a||previewing)return
  const net=a.paid-a.bet
  document.body.dataset.outcome=net>0?'gain':net<0?'loss':'even'
- notice('<button id="roundSummary" aria-haspopup="dialog"><span>Bet '+gold(a.bet)+'</span><span>Paid '+gold(a.paid)+'</span><b>Net '+signedGold(net)+'</b> ›</button>')
+ const extras=a.spins?'<span class="extras">'+Number(a.spins)+' extra spin'+(a.spins===1?'':'s')+' · '+gold(a.free||0)+'</span>':''
+ notice('<button id="roundSummary" aria-haspopup="dialog"><span>Bet '+gold(a.bet)+'</span>'+extras+'<span>Paid '+gold(a.paid)+'</span><b>Net '+signedGold(net)+'</b> ›</button>')
  $('roundSummary').onclick=()=>$('roundLog').click()
+ if(fresh&&net>0&&(a.spins||a.raids||a.shore||a.locker)&&!quietSea.matches&&!SlotPlay.still(false)){
+  $('roundLog').animate([
+   {boxShadow:'inset 0 0 0 #ffdd7900',color:'#ffe4ae'},
+   {boxShadow:'inset 0 0 10px #ffd272,0 0 14px #ffc049aa',color:'#fffce2',offset:.3},
+   {boxShadow:'inset 0 0 0 #ffdd7900',color:'#ffe4ae'}
+  ],{duration:640,easing:'ease-out'})
+ }
 }
 $('roundLog').onclick=()=>{
  if(busy||!overlay.hidden||!S.logbook?.length)return
@@ -2164,7 +2319,7 @@ function hud(){
 }
 function draw(b){
  $('lines').innerHTML=''
- $('grid').innerHTML=many(5,i=>'<div class="reel"><div class="strip">'+b.slice(i*3,i*3+3).map(cell).join('')+'</div></div>').join('')
+ $('grid').innerHTML=many(5,i=>'<div class="reel"><div class="strip">'+b.slice(i*3,i*3+3).map((s,j)=>cell(s,i*3+j)).join('')+'</div></div>').join('')
 }
 function connect(wins,loot=[],board=[]){
  const cells=$('grid').querySelectorAll('.cell'),pins=new Set(),edges=new Set()
@@ -2283,13 +2438,20 @@ async function rollWait(ms,prize=false){
  skip=()=>{fastRoll=true}
 }
 // A skipped spin still shows its final payout. This overlay never blocks the next spin.
-function flashWin(c){
+function flashWin(c,ordinary=false){
  $('winFlash')?.remove()
  if(!previewing&&S.last+c<=S.bet*100)return
  const flash=document.createElement('div')
  flash.id='winFlash';flash.role='status';flash.shownAt=performance.now()
  flash.textContent='Paid '+gold(c)
- document.body.append(flash)
+ if(ordinary){
+  const title=document.querySelector('main h1')
+  const box=title.getBoundingClientRect()
+  // Keep the paid path visible. On a scrolled or compact cabinet, light the existing counter.
+  if(box.top>=document.querySelector('header').getBoundingClientRect().bottom&&box.height>=23&&getComputedStyle(title).visibility==='visible'){
+   title.querySelector('span').before(flash)
+  }else $('win').after(flash)
+ }else document.body.append(flash)
  flash.style.animationDuration=Celebration.timing.small+'ms'
  setTimeout(()=>flash.remove(),Celebration.timing.small)
 }
@@ -2303,9 +2465,9 @@ async function count(c,title='',sounded=false){
   const cue=fanfare(c/(100*S.bet))
   if(big)await cue
  }
- if(fastRoll){if(big&&winSong)fadeOut('shanty',winSong);flashWin(c);S.last+=c;S.cash+=c;hud();return}
+ if(fastRoll){if(big&&winSong)fadeOut('shanty',winSong);flashWin(c,!big&&!title);S.last+=c;S.cash+=c;hud();return}
  const tally=big||title?jackpot(c,title):null
- if(!tally)flashWin(c)
+ if(!tally)flashWin(c,true)
  const steps=title?17:8
  let skipped=false
  if(big)skipped=await songTally(c,tally,true)
@@ -2353,7 +2515,7 @@ async function run(resume=false){
    const stopped=scheduled&&(!auto||document.hidden)
    auto=0
    if(superseded||stopped)break
-   if(S.cash<100){if(!await ask('<h2>Empty coffers</h2><p>Top up the shared balance to '+gold(Bank.resetAmount())+', including open sports wagers?</p>',['Refresh Funds','Cancel'])){Bank.reset(S);save()}}
+   if(S.cash<100){if(!await ask('<h2>Empty coffers</h2><p>Top up the shared balance to '+gold(Bank.resetAmount())+'?</p>',['Refresh Funds','Cancel'])){Bank.reset(S);save()}}
    else notice('LOW BALANCE  •  LOWER YOUR BET')
    break
   }
@@ -2410,7 +2572,34 @@ function stopAuto(){if(auto){auto=0;hud()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()})
 window.addEventListener('pagehide',stopAuto)
 $('spin').onclick=()=>{audio();if(skip)skip();else if(!busy&&ready&&overlay.hidden)run()}
-$('grid').onclick=()=>skip?.()
+$('grid').onclick=e=>{
+ if(skip)return skip()
+ const tile=e.target.closest('[data-symbol]')
+ if(!tile||busy||auto||!ready||!overlay.hidden)return
+ const symbol=Number(tile.dataset.symbol)
+ $('rules').click()
+ const chart=$('chartRules')
+ if(!chart)return
+ // Focus the live port's chart. Use the same rates as the full guide.
+ const table=chart.querySelector('details')
+ table.open=symbol<7
+ const row=symbol<7?table.querySelector('table').rows[symbol+1]:
+  symbol===7?chart.querySelector('p'):panel.querySelector('.guideMaps')
+ row?.classList.add('inspected')
+ row?.scrollIntoView({block:'center',behavior:'instant'})
+}
+$('grid').onkeydown=e=>{
+ const tile=e.target.closest('[data-symbol]')
+ if(!tile)return
+ const step={ArrowUp:-1,ArrowDown:1,ArrowLeft:-3,ArrowRight:3}[e.key]
+ if(!step&&e.key!=='Enter'&&e.code!=='Space')return
+ e.preventDefault();e.stopPropagation()
+ if(!step){if(!e.repeat)tile.click();return}
+ const tiles=[...$('grid').querySelectorAll('[data-symbol]')],i=tiles.indexOf(tile)
+ const next=tiles[Math.abs(step)===1?i-i%3+(i%3+step+3)%3:(i+step+15)%15]
+ for(const t of tiles)t.tabIndex=t===next?0:-1
+ next.focus({preventScroll:true});deckTap(next)
+}
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape')stopAuto()
  if(e.code==='Escape'&&!overlay.hidden){
@@ -2436,7 +2625,7 @@ $('auto').onclick=()=>{
  SlotPlay.choose({bet:Math.min(S.bet,Bank.maxBet()),fast:fastMode,toggle:toggleSpeed,
   note:'Island spins are free.',start(count){auto=count;run()}})
 }
-$('hub').onclick=()=>{if(!busy&&overlay.hidden){save();location.href='../index.html?v=classic2#slots'}}
+$('hub').onclick=()=>{if(!busy&&overlay.hidden){save();location.href='../index.html?v=desktop20#slots'}}
 $('mute').onclick=()=>{S.muted=!S.muted;audio();level();hud();saveAudio()}
 $('volume').oninput=e=>{S.volume=+e.target.value;S.muted=false;audio();level();hud();saveAudio()}
 $('rules').onclick=()=>{
@@ -2461,7 +2650,8 @@ $('rules').onclick=()=>{
     <p>Three coins each pay 0.25×, 0.5×, 0.5×, 0.75×, 1× or 1.5× the lowest bet in those rounds. Each entry is equally likely.</p></details>
    <details><summary>Scatters &amp; extra prizes</summary><p>Five, six or seven-plus doubloons pay 0.5×, 1.5× or 5× anywhere. The same number of ships pays 1×, 2.5× or 7.5×. These prizes stack with reel wins.</p>
     <p>A cache adds 0.25× to 0.75×. On a miss, the grappling hook may complete a match.</p></details>
-   <details><summary>Spin, skip &amp; sound</summary><p>Use Space to spin or skip the reels. Fast mode speeds up rolls and shortens Auto Spin pauses. Stop, Escape or switching tabs ends Auto Spin after the current paid round, including any free spins.</p>
+   <details><summary>Spin, skip &amp; sound</summary><p>Press Space to spin or skip the reels. Click a stopped symbol to see its rules. You can also tab to the reels, move with the arrow keys and press Enter to inspect a symbol.</p>
+    <p>Fast mode speeds up rolls and shortens Auto Spin pauses. Stop, Escape or switching tabs ends Auto Spin after the current paid round, including any free spins.</p>
     <p>A bell rings from 1× up to 5×. At 5× or higher, a cannon starts the celebration. Press Space or Skip win to collect immediately.</p></details>
    <p class="finePrint">These bonus amounts are base prizes. Island visits double them. The paytable already includes your island multiplier.</p>
    <p class="finePrint">Play money only. The playtest targets a 100% long-run return at a fixed bet, including all free spins and bonuses. Individual sessions vary.</p>
@@ -2474,7 +2664,7 @@ $('rules').onclick=()=>{
   $('chartRules').querySelector('details').open=true
  }
  const back=panel.querySelector('.guideBack')
- back.onclick=()=>{hide();$('rules').focus({preventScroll:true})}
+ back.onclick=hide
  back.focus({preventScroll:true})
 }
 
@@ -2539,7 +2729,7 @@ async function songTally(prize,counter,toast){
  }
  const space=e=>{
   if(e.code!=='Space'||e.repeat)return
-  e.preventDefault();e.stopImmediatePropagation();complete()
+  e.preventDefault();e.stopImmediatePropagation();deckTap(finish);complete()
  }
  document.addEventListener('keydown',space,true)
  finish.onclick=complete
@@ -3584,7 +3774,7 @@ async function cinema(sink,prize,total=prize,raid){
  }
  function endOnSpace(e){
   if(e.code!=='Space'||e.repeat)return
-  e.preventDefault();end()
+  e.preventDefault();deckTap($('quick'));end()
  }
  document.addEventListener('keydown',endOnSpace)
  $('quick').onclick=end
@@ -3844,7 +4034,7 @@ async function navalBattle(r,stake,base=150){
  function shortcut(e){
   if(e.code!=='Space'||e.repeat||!stage.isConnected)return
   if(e.target===volley&&!volley.hidden){e.stopImmediatePropagation();return}
-  e.preventDefault();e.stopImmediatePropagation();skipBattle()
+  e.preventDefault();e.stopImmediatePropagation();deckTap(finish);skipBattle()
  }
  function wait(ms){
   if(ended)return Promise.reject(jump)

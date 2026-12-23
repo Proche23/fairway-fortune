@@ -6,6 +6,12 @@ const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
 let busy=false,automatic=false,autoTimer,remaining=0,fast=false
 const reelFX=ReelFX.create('egypt',$('board'),5,()=>!motion())
+const templeTap=reelFX.interactions({
+ bus(){if(state.muted||!state.volume)return;unlock();return master},
+ voiced:el=>el.matches('#spin,.machinePull,#less,#more,#help,#sound,#feature,#fast,#autoFast,[data-n],#guide form button')||
+  el.matches('#auto')&&!automatic||el.closest('#board')&&(!!skipRoll||!el.classList.contains('chosen')),
+ targets:'#board,#vision'
+})
 try{fast=localStorage.getItem('scarab.fast')==='1'}catch{}
 fast=SlotPlay.speed(fast)
 state.columns=[]
@@ -112,15 +118,16 @@ function heading(message,detail=''){
  document.body.classList.toggle('swarm',!!state.free)
  document.body.classList.toggle('eclipsed',!!state.free)
  $('boost').textContent=state.free?state.free+' free':'20 lines'
- const finished=!state.free&&state.receipt?.free
- $('status').textContent=message||(state.free?'Pair beetles in one row':finished?'Final free spin · '+money(state.receipt.lastWin):'3+ beetles start free spins')
+ const receipt=state.receipt
+ const complete=!state.free&&receipt?.free
+ const capped=receipt&&receipt.stake>0&&receipt.total>=1000*receipt.stake
+ $('status').textContent=message||(state.free?'New beetle +1 free spin':capped?'Sun Gate · 1,000×':complete?'Round total · '+money(receipt.total):'3+ beetles start free spins')
  const rows=Temple.rows(state.board).length
  $('bugs').style.setProperty('--progress',rows*25+'%')
  $('bugs').classList.toggle('charged',rows===3)
  $('bugs').innerHTML=state.free||rows===4?rows+' / 4 rows':art(8).repeat(3)
  Array.from($('bugs').children).slice(count).forEach(el=>el.classList.add('dim'))
  $('feature').textContent='Round details'
- const receipt=state.receipt
  if(receipt&&!state.free){
    const net=receipt.total-receipt.stake
    $('feature').textContent='Net '+(net<0?'−':net>0?'+':'')+money(Math.abs(net))
@@ -130,7 +137,7 @@ function heading(message,detail=''){
    delete $('feature').dataset.result
    $('feature').removeAttribute('aria-label')
  }
- $('result').textContent=detail||(state.free?(rows<3?'Next row +'+Temple.rowAwards[rows]/100+'×':'4th row → 1,000×'):'Tap a symbol')
+ $('result').textContent=detail||(state.free?(rows<3?'Next row +'+Temple.rowAwards[rows]/100+'×':'4th row → 1,000×'):'Click a symbol')
  if(state.columns.length>=3)$('boost').textContent=state.free?state.free+' free · 2×':'2× lines'
 }
 function cell(v){return '<div role="button" tabindex="-1" title="Inspect symbol" aria-label="Inspect '+(Temple.names[v]||(v===-1?'collected beetle':'guardian wild'))+'" class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
@@ -201,7 +208,7 @@ async function startSpin(){
    delete $('feature').dataset.result
    $('feature').removeAttribute('aria-label')
    drum(0);note(95,0,.4,.15,'triangle',550)
-   await roll(r,board,bonus)
+   let skipped=await roll(r,board,bonus)
    if(r.trigger){
      music(true)
      await awaken(r.added.length)
@@ -234,14 +241,22 @@ async function startSpin(){
    }
    if(prize>=5*bet*100){
      heading(r.capped?'Sun Gate · 1,000×':summary?'Bonus complete':'Counting winnings…','✦')
-     await countWin(prize,bet,r.capped,summary)
+     const skippedCount=await countWin(prize,bet,r.capped,summary)
+     skipped=skipped||skippedCount
    }
    hud()
+   if(!r.free&&prize>bet*100&&!skipped&&motion()&&!SlotPlay.still(false)){
+     $('win').parentElement.animate([
+       {outline:'1px solid #ffe38e00',outlineOffset:'-6px'},
+       {outline:'2px solid #ffe38e',outlineOffset:'-2px',offset:.34},
+       {outline:'1px solid #65ffeb00',outlineOffset:'2px'}
+     ],{duration:650,easing:'ease-out'})
+   }
    if(!r.free&&prize>bet*100)reelFX.prize([...$('board').querySelectorAll('.hit')],prize>=bet*500,$('cash'))
    if(!r.free&&prize>bet*100&&prize<bet*500)window.Celebration?.win({amount:(prize-bet*100)/100,big:false,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
    const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
-   heading(r.capped?'Sun Gate · 1,000×':summary?'Final free spin · '+money(r.win):r.free&&n?gained:
-     lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'Pair beetles in one row':'No win this spin',summary?'Total '+money(state.total):detail)
+   heading(r.capped?'Sun Gate · 1,000×':summary?'Round total · '+money(state.total):r.free&&n?gained:
+     lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'New beetle +1 free spin':'No win this spin',summary?'Last spin · '+money(r.win):detail)
 
    if(!r.capped)showLines(r.hits,bet)
    if(prize>=5*bet*100)return
@@ -339,7 +354,6 @@ $('volume').oninput=e=>{
  state.muted=false
  mix();music(!!state.free);Bank.sound(state);hud()
 }
-$('volume').onchange=()=>bell(5)
 $('music').oninput=e=>{
  state.music=+e.target.value
  music(!!state.free)

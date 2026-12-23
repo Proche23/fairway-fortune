@@ -1,9 +1,10 @@
 body{background-color:#643622;gap:1svh}
 canvas{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
-main{position:relative;width:min(96vw,86svh,940px)}
+html{min-width:1000px}
+main{position:relative;width:min(76vw,97svh,1320px)}
 button,a,section,footer,dialog{background:linear-gradient(#643e27,#271710);border-color:#ffcc76}
 h1{filter:drop-shadow(0 3px #67270a) drop-shadow(0 1px 6px #361206)}
-#board{background:#966742;border-color:#421d10}
+#board{background:#966742;border-color:#421d10;aspect-ratio:1.57}
 .cell{background:radial-gradient(#574538,#281b1c)}
 .cell:nth-child(even){background:radial-gradient(#664938,#352021)}
 .cell.wild{background:radial-gradient(#ffcd48,#932f15 60%,#321514)}
@@ -39,19 +40,12 @@ td:first-child,th:first-child{text-align:left}
 td .glyph{width:34px;margin-right:6px}
 #paths{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #paths svg{background:#23131b;width:100%;border:1px solid #bc955d}
-@media(max-width:700px) and (orientation:portrait){
-body{gap:2svh}header{height:min(115px,15svh)}
-#ribbon{font-size:3.6vw}
-table{font-size:13px}
-td .glyph{width:24px}
-}
 @media(max-height:520px) and (orientation:landscape){main{width:80svh}}
 .glyph[aria-label="Ruby"],.glyph[aria-label="Lotus"],.glyph[aria-label="Cobra"]{clip-path:inset(0 0 6% 0)}
 .glyph[aria-label="Eye of Horus"]{clip-path:inset(0 0 6% 0)}
 .glyph[aria-label="Anubis"]{clip-path:inset(0 5% 0 0)}
 .glyph[aria-label="Wild scarab"]{clip-path:inset(0 0 0 1%)}
 .glyph[aria-label="Cleopatra"]{clip-path:inset(2% 0 0 0)}
-@media(orientation:portrait){body{background-size:auto 100%;background-position:7% center}}
 .glyph.jade{background:url(jade.png) center/contain no-repeat}
 .cell.wild .glyph.jade,.cell.locked .glyph.jade{position:absolute;top:5%;height:90%;width:94%;animation:none}
 .cell.locked{background:radial-gradient(#076770,#091825);box-shadow:inset 0 0 0 2px #ffdc78,inset 0 0 20px #00ebc3}
@@ -84,7 +78,6 @@ td .glyph{width:24px}
 .pillar b{font:inherit;color:#70ffe0}
 .cell.locked .glyph.guardian{background:url(royals.png) 50% 100% / 300% 300%;border-radius:0;clip-path:inset(0 5% 0 0)}
 .swarm #ribbon{font-size:min(3.25vw,2.4svh)}
-@media(max-width:700px) and (orientation:portrait){.swarm #ribbon{font-size:3.4vw}}
 
 .controls{display:flex;align-items:stretch;width:34%;gap:6px}
 .controls #spin{width:60%;min-width:0;margin:0;padding:3px}
@@ -106,10 +99,6 @@ td .glyph{width:24px}
 @keyframes wheel{to{transform:rotate(360deg)}}
 @keyframes lift{0%{opacity:0}20%,75%{opacity:1}50%{transform:translateX(9px)}100%{top:-4%;opacity:0}}
 @keyframes shine{from{filter:drop-shadow(0 3px 3px #000a)}to{filter:drop-shadow(0 0 5px var(--aura)) brightness(1.12)}}
-@media(max-width:700px) and (orientation:portrait){
- .controls{width:100%;margin-top:12px}
- #auto{font-size:1.5em}
-}
 @media(max-height:520px) and (orientation:landscape){.controls{width:37%}#auto{font-size:1em}}
 #wins{position:absolute;inset:0;width:calc(96.8% - 8px);height:calc(100% - 8px);margin:auto;z-index:3;pointer-events:none;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 2px #210a18)}
 #wins:empty{display:none}
@@ -183,14 +172,6 @@ aside:has(#countPrize){inset:50% 0 auto;transform:translateY(-50%);border:0;back
  #volume{width:7vw;height:3svh}
  header h1{font-size:min(3.4vw,6svh)}
 }
-@media(orientation:portrait){
- .audio label{position:static;font-size:14px}
- #volume{width:min(26vw,136px)}
- #ribbon{font-size:3.1vw}
- #fast{padding:2px 6px}
- #auto[aria-pressed=true]{font-size:1.28em}
-}
-@media(orientation:portrait) and (min-width:701px){header h1{top:100%}header{margin-bottom:4svh}}
 @media(max-height:520px) and (orientation:landscape){#fast{min-height:0}#level{min-width:22px}}
 .strip canvas{position:static;display:block;width:100%;pointer-events:none}#board.inMotion~#columns .pillar>svg{animation-play-state:paused}
 .portrait{container-type:size;display:grid;place-items:center;width:100%;height:100%;z-index:1}

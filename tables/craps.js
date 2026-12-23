@@ -161,6 +161,10 @@ function throwDice(pair,style){
    -style.bank*across*sweep(q)*1.18
   // A localized glint on the rubber at each separate impact.
   spot.style.opacity=String(ease(after,-12,12)*(1-ease(after,12,142)))
+  if(after>=0&&after<90&&!d.struck){
+   d.struck=true
+   Table.sparks(spot,'impact')
+  }
   return {x:wide?forward:lateral,y:wide?lateral:forward,width,height,dz:start.dz-w*ease(t,0,.34)}
  }
  dealerHands.play(duration,t=>{
@@ -242,7 +246,7 @@ function result(id,n,p){
  if(id==='pass')return pass>0?251/244:-1
  return pass<0?976/949:-1
 }
-let state={point:0,bets:{},history:[]},pending=[],busy=false
+let state={point:0,bets:{},history:[]},pending=[],busy=false,showReturn=false
 const names={pass:'Pass Line',dont:'Don’t Pass',field:'Field',craps:'Any Craps',seven:'Any 7',yo:'Eleven'}
 const nameOf=id=>places[id]?'Place '+id:names[id]
 const isLine=id=>id==='pass'||id==='dont'
@@ -250,7 +254,7 @@ const sum=bets=>Object.values(bets).reduce((s,v)=>s+v,0)
 const newTotal=()=>pending.reduce((s,[,v])=>s+v,0)
 const money=n=>Math.round(n*100)/100
 const signed=n=>n>0?'+'+fmt(n):n<0?'−'+fmt(-n):'$0'
-const touch=matchMedia('(pointer: coarse)')
+
 function bets(){
  const all={...state.bets}
  for(const [id,v] of pending)all[id]=(all[id]||0)+v
@@ -284,7 +288,14 @@ function guide(){
   return 'Your place bets stay in play until their number or 7 rolls.'
  }
  if(Table.cash()<1)return 'Minimum bet is $1. Use Refresh Funds in the Hub to reset your balance.'
- if(state.history.length)return 'Line bets are open. Choose a chip and tap a bet.'
+ const last=state.receipts?.[0]
+ if(showReturn&&!p&&last&&Number.isFinite(last.paid)){
+  const label=rollName(last.pair,last.point)
+  const n=last.pair[0]+last.pair[1]
+  const race=last.point&&(n===7||n===last.point)?' · '+n+' before '+(n===7?last.point:7):''
+  return label+race+' · '+fmt(last.paid)+' returned'
+ }
+ if(state.history.length)return 'Line bets are open. Choose a chip and click a bet.'
  return 'Start with Pass Line. A 7 or 11 wins on the first roll.'
 }
 function say(title,detail,hint=guide(),net=0){
@@ -313,7 +324,7 @@ function ready(){
   const lastRoll=state.receipts?.[0]
   const title=lastRoll?state.history[0]+' · '+rollName(lastRoll.pair,lastRoll.point):state.title
   say(title||'Last roll · '+state.history[0],state.text||'',guide(),lastRoll?.net)
- }else say('Place a bet',fmt(Table.chip)+' chip selected. Tap a space on the felt.')
+ }else say('Place a bet',fmt(Table.chip)+' chip selected. Click a space on the felt.')
 }
 function showHistory(){
  const history=state.history
@@ -336,7 +347,7 @@ function draw(){
  const labels=p?['Line bets locked until '+p+' or 7',p+' before 7','7 before '+p]:openingLabels
  lineLabels.forEach((el,i)=>el.textContent=labels[i])
  $('#removeTip').textContent=busy?'':!cost?'You can bet on several spots per roll.':
-  touch.matches?'Hold a bet to remove a chip':'Right-click a bet to remove a chip'
+  'Right-click a bet to remove a chip'
  $('#newBets').hidden=!!active&&!cost
  $('#newBets b').textContent=fmt(cost)
  $('#activeBets').hidden=!active
@@ -379,6 +390,7 @@ function clearMarks(){
  }
 }
 function editBet(){
+ showReturn=false
  Table.click()
  clearMarks()
  draw()
@@ -390,6 +402,7 @@ function load(){
  const latest=read()
  if(state.id!==latest.id)pending=[]
  state=latest
+ showReturn=!!state.receipts?.length
  clearMarks()
  busy=!!state.rolling
  if(busy){
@@ -457,8 +470,16 @@ function settle(){
  if(paid)Table.credit(paid)
  showDice(pair)
  busy=false
+ showReturn=true
  showHistory()
  draw()
+ if(p!==state.point&&Table.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  $('#puck b').animate([
+   {transform:'perspective(260px) rotateX(70deg) translateY(-9px)'},
+   {transform:'perspective(260px) rotateX(-10deg) translateY(2px)',offset:.65},
+   {transform:'none'}
+  ],{duration:295,easing:'ease-out'})
+ }
  if(net>0)Table.win(net,net>=resolved*4)
 }
 function roll(){
@@ -548,9 +569,10 @@ $('#history').onclick=event=>{
 }
 const values=Table.denominations
 Table.chips(values,chip=>{
+ showReturn=false
  draw()
  if(Table.cash()-newTotal()<chip)shortFunds()
- else Table.say(fmt(chip)+' chip selected. Tap a bet to add it.')
+ else Table.say(fmt(chip)+' chip selected. Click a bet to add it.')
 })
 const colors=new Map(values.map((v,i)=>[v,$('#chips').children[i].style.getPropertyValue('--ink')]))
 for(const b of buttons){

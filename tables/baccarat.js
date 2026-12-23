@@ -19,8 +19,8 @@
  const manual=document.createElement('input')
  manual.type='checkbox'
  turnOption.append(manual,'Turn last card')
- turnOption.title='Drag across the last card to peek or tap to turn it. It turns automatically after four seconds.'
- $('rules').querySelectorAll('p')[1].append(' With Turn last card on, drag across the card to peek, tap it or press Reveal. It turns automatically after four seconds. This only changes the presentation.')
+ turnOption.title='Drag across the last card to peek or click to turn it. It turns automatically after four seconds.'
+ $('rules').querySelectorAll('p')[1].append(' With Turn last card on, drag across the card to peek, click it or press Reveal. It turns automatically after four seconds. This only changes the presentation.')
  try{manual.checked=sessionStorage.getItem(turnKey)==='on'}catch{}
  manual.onchange=()=>{
   try{sessionStorage.setItem(turnKey,manual.checked?'on':'off')}catch{}
@@ -77,9 +77,13 @@
  function drawNote(r){
   const p=score(r.player.slice(0,2)),b=score(r.banker.slice(0,2))
   if(r.natural)return 'Natural '+Math.max(p,b)+'. Both hands stop after two cards.'
-  if(!r.player[2])return 'Player stands on '+p+'. Banker '+(r.banker[2]?'draws':'stands')+' on '+b+'.'
-  const card=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][r.player[2].rank]
-  return 'Player draws '+card+' on '+p+'. Banker '+(r.banker[2]?'draws':'stands')+' on '+b+'.'
+  function describe(id,before){
+   const hand=r[id]
+   if(!hand[2])return names[id]+' stands on '+before+'.'
+   const card=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][hand[2].rank]
+   return names[id]+' draws '+card+' on '+before+' for '+score(hand)+'.'
+  }
+  return describe('player',p)+' '+describe('banker',b)
  }
  function report(title,detail,state=''){
   $('result').dataset.state=state
@@ -185,19 +189,29 @@
   $('deal').disabled=!busy&&(!wager||wager>available)
   $('deal').textContent=reveal?'Reveal':busy?'Skip':'Deal'
   $('undo').disabled=$('clear').disabled=busy||!wager
-  Table.doubleButton(wager,history.length?total(history[0].bets):0,busy)
-  $('repeat').disabled=busy||!!wager||!history.length||total(history[0].bets)>available
-  $('repeat').title=history.length&&total(history[0].bets)>Table.maxBet?'Last bet exceeds your $'+Table.maxBet+' maximum':'Put back the last round’s chips'
+  const last=history.length?total(history[0].bets):0
+  Table.doubleButton(wager,last,busy)
+  $('repeat').disabled=busy||!!wager||!last||last>available
+  $('repeat').title=last>Table.maxBet?'Last bet exceeds your $'+Table.maxBet+' maximum':'Put back the last round’s chips'
+  for(const [button,next] of [[$('repeat'),last],[$('doubleBet'),2*(wager||last)]]){
+   if(button.disabled)delete button.dataset.next
+   else button.dataset.next=money(next)
+  }
   $('history').disabled=busy
   Table.lock(busy)
   for(const spot of spots){
    const id=spot.dataset.id,value=at(chips,id),token=spot.querySelector('b')
    spot.disabled=busy
-   spot.classList.toggle('won',round?.winner===id)
+   spot.classList.toggle('won',round?.winner===id&&round.net>0)
+   const backed=round&&at(round.bets,id)
+   const returned=backed?money(round.returns[id]/100):''
+   const pushed=backed&&round.winner==='tie'&&id!=='tie'
+   spot.querySelector('em').textContent=backed?(pushed?'Push ':'Back ')+returned:''
    token.textContent=value?money(value):''
    const index=values.indexOf(value)
    token.style.setProperty('--chip-color',index<0?'#983251':$('chips').children[index].style.getPropertyValue('--ink'))
-   spot.setAttribute('aria-label',names[id]+'. '+spot.querySelector('small').textContent+'. '+money(value)+' on this spot.')
+   const detail=backed?'Last bet '+money(backed)+(pushed?' pushed, ':', ')+returned+' returned.':money(value)+' on this spot.'
+   spot.setAttribute('aria-label',names[id]+'. '+spot.querySelector('small').textContent+'. '+detail)
   }
  }
  function showResult(){
@@ -272,7 +286,7 @@
   if(source?.length)edit(source.concat(source))
  }
  $('shoe').innerHTML=cardArt(null,true)
- $('tip').textContent='Hold or right-click a bet to remove one chip.'
+ $('tip').textContent='Right-click a bet to remove one chip.'
 
  // Short, local sounds follow the table's mute setting and master gain.
  const sources=new Set()
@@ -299,7 +313,7 @@
   face.setAttribute('aria-label','Turn last '+names[id]+' card')
   face.tabIndex=0
   face.classList.add('turnNow')
-  report('Turn the last card','Drag to peek · Tap to reveal')
+  report('Turn the last card','Drag to peek · Click to reveal')
   Table.say('The '+names[id]+' card turns automatically in four seconds.')
   let drag=null,peeled=false,edge=90
   await new Promise(resolve=>{
@@ -315,6 +329,10 @@
     if(e.pointerId!==drag?.id)return
     const distance=e.clientX-drag.x
     if(!peeled&&Math.abs(distance)<4)return
+    if(!peeled){
+     Table.sparks(face,'peek')
+     cue('card',.16,.89)
+    }
     peeled=true
     const amount=Math.min(1,Math.abs(distance)/drag.width)
     edge=distance<0?90:-90
@@ -329,7 +347,7 @@
     back.style.transform=back.style.filter=''
    }
    face.onkeydown=e=>{
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal?.()}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();Table.sparks(face,'peek');reveal?.()}
    }
    $('deal').textContent='Reveal'
   })
@@ -464,7 +482,7 @@
     angle:-.63+(.82+side*.22)*ease(move,0,.8)*(1-release),
     pitch:-.1+.15*Math.sin(flip*Math.PI),roll:.12-.61*Math.sin(flip*Math.PI),
     spread:.23+.31*Math.sin(release*Math.PI),shoulder:hands.width*.59,
-    object:{dx:cx-hx,dy:cy-hy,width:width*Math.abs(Math.cos(turn)),height:width*1.4,rotation:angle}
+    object:{dx:cx-hx,dy:cy-hy,width:width*Math.abs(Math.cos(rotation)),height:width*1.4,rotation:angle}
    })
   })
   for(const {el} of neighbors)el.style.transform=''

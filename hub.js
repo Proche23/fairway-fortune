@@ -1,6 +1,96 @@
 (()=>{
 'use strict'
 const $=id=>document.getElementById(id)
+// The controls share the in-game volume and mute switch. Start audio only on input.
+const audioButton=$('hubAudio'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let audio,bus,settings
+const cueNames=['chip','card','spark','clack','pluck']
+function soundSettings(){
+ let pref
+ try{pref=JSON.parse(localStorage.getItem('slotHub.sound'))}catch{}
+ settings={muted:!!pref?.muted,volume:Number.isFinite(pref?.volume)?Math.max(0,Math.min(100,pref.volume)):50}
+ const on=!settings.muted&&settings.volume>0
+ audioButton.setAttribute('aria-pressed',String(on))
+ audioButton.title=on?'Mute sound':'Enable sound'
+ if(bus)bus.gain.setTargetAtTime(on?settings.volume/100:0,audio.currentTime,.008)
+}
+soundSettings()
+addEventListener('pageshow',soundSettings)
+addEventListener('storage',e=>{if(!e.key||e.key==='slotHub.sound')soundSettings()})
+function prime(){
+ if(settings.muted||!settings.volume||!window.AudioContext||!window.PlayCues)return false
+ if(!audio){
+  try{
+   audio=new AudioContext()
+   bus=audio.createGain()
+   bus.gain.value=settings.volume/100
+   bus.connect(audio.destination)
+   PlayCues.prime(audio,cueNames)
+  }catch{return false}
+ }
+ if(audio.state==='suspended')audio.resume().catch(()=>{})
+ return !!bus
+}
+function cue(name,rate=1){
+ if(!prime())return
+ if(PlayCues.play(name,audio,bus,{rate,gain:.34}))return
+ // A very short plucked note covers the first click while samples decode.
+ const note=audio.createOscillator(),env=audio.createGain(),now=audio.currentTime
+ note.frequency.value=rate*740
+ env.gain.setValueAtTime(.0001,now)
+ env.gain.exponentialRampToValueAtTime(.085,now+.004)
+ env.gain.exponentialRampToValueAtTime(.0001,now+.085)
+ note.connect(env).connect(bus)
+ note.onended=()=>{note.disconnect();env.disconnect()}
+ note.start();note.stop(now+.09)
+}
+audioButton.onclick=()=>{
+ settings.muted=audioButton.getAttribute('aria-pressed')==='true'
+ settings.volume||=50
+ Bank.sound(settings)
+ soundSettings()
+ if(!settings.muted)cue('pluck')
+}
+function glints(target,event,large=false){
+ if(reduce.matches||document.hidden||!target?.isConnected)return
+ const rect=target.getBoundingClientRect()
+ const x=event?.detail?event.clientX:rect.left+rect.width/2
+ const y=event?.detail?event.clientY:rect.top+rect.height/2
+ const layer=document.createElement('div')
+ layer.className='hubBurst'
+ layer.setAttribute('aria-hidden','true')
+ const host=document.querySelector('dialog[open]')||document.body
+ const active=host.querySelectorAll('.hubBurst')
+ if(active.length>=3)active[0].remove()
+ host.append(layer)
+ const count=large?18:8
+ for(let i=0;i<count;i++){
+  const fleck=document.createElement('i'),angle=i*2.4,radius=(large?60:24)+(i%5)*(large?16:7)
+  fleck.style.left=(x-3)+'px'
+  fleck.style.top=(y-3)+'px'
+  layer.append(fleck)
+  const pose=(k,scale)=>'translate('+Math.cos(angle)*radius*k+'px,'+(Math.sin(angle)*radius*k-14*k)+'px) rotate('+(45+i*24*k)+'deg) scale('+scale+')'
+  fleck.animate([{transform:pose(.15,.55),opacity:1},{transform:pose(.7,1),offset:.34,opacity:1},{transform:pose(1,0),opacity:0}],{easing:'cubic-bezier(.15,.65,.35,1)',duration:(large?560:340)+i%3*50,fill:'forwards'})
+ }
+ setTimeout(()=>layer.remove(),large?710:470)
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return
+ const link=e.target.closest('article a')
+ if(link){glints(link,e);cue('chip',1.08)}
+ else if(e.target.closest('button,summary,nav a'))prime()
+},true)
+document.addEventListener('click',e=>{
+ const item=e.target.closest('a,button,summary')
+ if(!item||item.disabled||e.detail&&item.matches('article a'))return
+ glints(item,e)
+ if(item===audioButton)return
+ if(item.matches('#debugFunds,#refresh,article a'))cue('chip')
+ else if(item.matches('.close,.cancel'))cue('card',.86)
+ else if(item.matches('article button,#guide,summary'))cue('card',1.12)
+ else cue('clack',item.matches('.scores')?1.16:1)
+},true)
+document.addEventListener('keydown',e=>{if(!e.repeat&&e.key==='Escape'&&document.querySelector('dialog[open]'))cue('card',.86)})
 const money=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0})
 const slot=(id,title,tag,art,path)=>({id,title,tag,art,path,group:'slots'})
 const table=(id,title,tag,art=id+'.jpg')=>({id,title,tag,art:'tables/'+art,path:'tables/'+id+'.html',group:'tables'})
@@ -32,7 +122,7 @@ function card(g,open){
  artwork(el,g)
  const action=document.createElement(open?'a':'button')
  if(open){
-  action.href=g.path+(g.path.includes('?')?'&':'?')+'v=classic2'
+  action.href=g.path+(g.path.includes('?')?'&':'?')+'v=desktop20'
   action.textContent='Play'
   action.className='gold'
   action.setAttribute('aria-label','Play '+g.title)
@@ -134,6 +224,8 @@ $('buy').onclick=async()=>{
  const item=$(g.id)
  if(item){
   item.classList.add('new')
+  cue('spark')
+  glints(document.querySelector('.token'),null,true)
   item.querySelector('a').focus({preventScroll:true})
   item.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }

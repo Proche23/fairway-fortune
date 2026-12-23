@@ -95,5 +95,23 @@ const Diving=(()=>{
    ${bubbles}${glitter}
   </svg></span>`
  }
- return {chest}
+ // Reuse the bubbles in the selected chest. Its SVG can be different sizes,
+ // so project the prize heading into each bubble's local coordinates.
+ function rise(button,title,animate){
+  const box=title.getBoundingClientRect()
+  const bubbles=button.querySelectorAll('.dive-bubble')
+  for(const [i,bubble] of bubbles.entries()){
+   const matrix=bubble.parentNode.getScreenCTM()
+   if(!matrix||!matrix.a||!matrix.d)continue
+   const end=new DOMPoint(box.left+box.width/2+(i-3.5)*5,box.bottom+3).matrixTransform(matrix.inverse())
+   const sway=(i%2?1:-1)*14
+   animate(bubble,[
+    {opacity:0,transform:'translate(0,12px) scale(.7)',offset:.15+i*.03},
+    {opacity:.88,transform:'translate('+(end.x*.4+sway)+'px,'+end.y*.52+'px) scale(1.2)',offset:.53+i*.024},
+    {opacity:0,transform:'translate('+end.x+'px,'+end.y+'px) scale(.55)'}
+   ],810+i*27,'ease-out')
+  }
+  animate(title,[{textShadow:'none',offset:.56},{textShadow:'0 0 12px #59f1fa',offset:.8},{textShadow:'none'}],1050)
+ }
+ return {chest,rise}
 })()

@@ -1,13 +1,13 @@
 @font-face{font-family:Club;src:url(../game/lobster-latin-400-normal.woff2)}
 @font-face{font-family:Bold;src:url(../game/barlow-condensed-latin-800-normal.woff2)}
 *{box-sizing:border-box}
-:root{--gold:#ffda8b;color-scheme:dark}
-body{margin:0;color:#fff1cd;background:#06171b;font:16px system-ui}
-.table-header{display:flex;align-items:center;height:68px;gap:14px;padding:0 max(3vw,12px);background:linear-gradient(#103336,#081e23);border-bottom:1px solid #a8874d;color:#fff1cd;position:relative;z-index:5}
+:root{--gold:#ffda8b;color-scheme:dark;--desk:clamp(950px,calc(156svh + 100px),1640px)}
+body{margin:0;min-width:1000px;color:#fff1cd;background:radial-gradient(ellipse at 50% 36%,#123336,transparent 72%) #06171b;font:16px system-ui}
+.table-header{display:flex;align-items:center;height:clamp(52px,8svh,68px);gap:14px;padding:0 max(2.5%,calc((100% - var(--desk))/2));background:linear-gradient(#103336,#081e23);border-bottom:1px solid #a8874d;color:#fff1cd;position:relative;z-index:5}
 .table-header :is(button,a),#rules .dismiss{display:grid;place-items:center;cursor:pointer;border:1px solid #52736f;border-radius:9px;padding:0 14px;height:38px;background:#143738;color:inherit;text-decoration:none;font:19px Bold;box-shadow:none}
 .table-header :is(button,a):hover,#rules .dismiss:hover{border-color:var(--gold);background:#25514e}
 .table-header .table-title{margin-right:auto}
-.table-header .brand{font:34px/1 Club;color:var(--gold);white-space:nowrap}
+.table-header .brand{font:clamp(26px,4svh,34px)/1 Club;color:var(--gold);white-space:nowrap}
 .table-header a{white-space:nowrap}
 #tableMax{display:block;margin-top:3px;font:600 12px/1.1 system-ui;color:#d1eae4;white-space:nowrap}
 .table-header .purse{font:26px/1 Bold;text-align:right;font-variant-numeric:tabular-nums}
@@ -28,31 +28,14 @@ body{margin:0;color:#fff1cd;background:#06171b;font:16px system-ui}
 #rules :is(h2,h3){color:var(--gold);margin-top:0}
 #rules .dismiss{float:right;margin:0 0 10px 10px}
 :focus-visible,#chips button:focus-visible{outline:3px solid white;outline-offset:3px}
-@media(max-width:680px){
-#tableMax{font-size:10px}
-.table-header{height:56px;gap:8px;padding:0 9px}
-.table-header .brand{font-size:clamp(19px,6vw,29px)}
-.table-header .purse{font-size:20px}
-.table-header .purse small{font-size:10px}
-.table-header :is(button,a){font-size:16px;padding:0 8px;height:34px}
-.table-header .speaker{width:34px}
-.table-header input,.table-header a span{display:none}
-#chips button{width:42px}
-#chips button span{font-size:16px}
-}
-@media(max-width:360px){
- .table-header{gap:5px;padding:0 5px}
- .table-header :is(button,a){padding:0 4px}
- .table-header .speaker{width:30px}
- .table-header .brand,.table-header .purse{font-size:17px}
-}
-.dealer-bar{display:flex;align-items:center;justify-content:center;gap:17px;padding:6px 12px;background:#081f24;border-bottom:1px solid #c5a25a44}
+.dealer-bar{position:relative;display:flex;align-items:center;justify-content:center;gap:17px;padding:clamp(3px,.55svh,6px) 12px;background:#081f24;border-bottom:1px solid #c5a25a44}
+.dealer-bar .fast{position:absolute;right:max(2.5%,calc((100% - var(--desk))/2))}
 .dealer-bar button,#dealers button{font:20px Bold;color:#fff2cd;cursor:pointer;padding:4px 12px;border:1px solid #857652;border-radius:10px;background:#123538}
 .dealer-bar .dealer{display:flex;align-items:center;gap:10px;padding:0 14px 0 0;text-align:left;border-radius:12px}
 .dealer small{display:block;font:12px system-ui;color:var(--gold);white-space:nowrap}
-.portrait{display:block;background:url(dealers.png?v=tux1) var(--pos) 43%/500% auto no-repeat;width:52px;height:72px;border-radius:11px 0 0 11px}
+.portrait{display:block;background:url(dealers.png?v=tux1) var(--pos) 43%/500% auto no-repeat;height:clamp(48px,8svh,72px);aspect-ratio:13/18;border-radius:11px 0 0 11px}
 .dealer-hands{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;filter:drop-shadow(3px 6px 5px #07081186)}
-.dealer-bar .call{font:19px/1.14 Bold;color:#fcecc3;max-width:480px}
+.dealer-bar .call{font:clamp(17px,2.35svh,21px)/1.14 Bold;color:#fcecc3;flex:0 1 525px;max-width:570px;text-wrap:pretty}
 #dealers{width:min(94vw,870px);padding:18px;border:1px solid var(--gold);border-radius:18px;background:#09272c;color:#ffefcc;text-align:center}
 #dealers::backdrop{background:#010b0ee8}
 #dealers h2{font:30px Club;margin:0 0 16px;text-align:left}
@@ -64,21 +47,47 @@ body{margin:0;color:#fff1cd;background:#06171b;font:16px system-ui}
 #dealers p{margin-bottom:0;font-size:14px}
 #dealers label{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:19px Bold;cursor:pointer}
 #showDealer{width:18px;height:18px;accent-color:var(--gold)}
-@media(max-width:680px){
- .dealer-bar{gap:9px;padding:4px 8px}
- .dealer-bar .call{font-size:16px}
- .dealer-bar .dealer{gap:6px;padding-right:7px;font-size:17px}
- .portrait{width:40px;height:56px}
- #dealers>div{grid-template-columns:repeat(3,1fr)}
- #dealers h2{font-size:23px}
-}
 
 #chips button[hidden]{display:none}
-#chips.high{gap:clamp(5px,.9vw,9px)}
-#chips.high button{width:clamp(36px,10.4vw,46px)}
-#chips.high button span{font-size:clamp(14px,4vw,17px)}
-@media(min-width:600px) and (max-width:960px){
- #chips.high{gap:5px}
- #chips.high button{width:36px}
- #chips.high button span{font-size:14px}
+#chips.high{gap:clamp(6px,.78vw,12px)}
+#chips.high button{width:clamp(40px,6.3svh,56px)}
+#chips.high button span{font-size:clamp(16px,2.26svh,20px)}
+@media(max-width:1120px){
+ #chips.high{gap:7px}
+ #chips.high button{width:42px}
+ #chips.high button span{font-size:16px}
+}
+@media(max-height:670px){
+ #chips button{width:42px}
+ #chips button span{font-size:16px}
+}
+
+.table-fx{
+ position:fixed;z-index:100;pointer-events:none;width:0;height:0;
+ --shape:polygon(50% 0,63% 35%,100% 50%,63% 65%,50% 100%,37% 65%,0 50%,37% 35%)
+}
+body[data-game=Baccarat] .table-fx{--shape:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+body[data-game="Draw Poker"] .table-fx{--shape:inset(0 17% round 1px)}
+body[data-game=Roulette] .table-fx{--shape:circle(40%)}
+body[data-game=Craps] .table-fx{--shape:inset(10% round 2px)}
+.table-fx i{
+ display:block;position:absolute;inset:-4px;width:8px;height:8px;background:currentColor;
+ clip-path:var(--shape);animation:feltSpark .39s cubic-bezier(.15,.62,.25,1) both
+}
+.table-fx i:nth-child(even){width:5px;height:5px;animation-duration:.32s}
+.table-fx[data-action=undo] i{animation:feltReturn .235s ease-in both}
+.table-fx[data-action=chip] i:nth-child(odd){clip-path:circle(40%)}
+@keyframes feltSpark{
+ from{transform:translate(0,0) scale(.45);opacity:.4}
+ 25%{opacity:1}
+ to{transform:translate(var(--dx),var(--dy)) rotate(var(--twist)) scale(.42);opacity:0}
+}
+@keyframes feltReturn{
+ from{transform:translate(var(--dx),var(--dy)) rotate(var(--twist)) scale(.56);opacity:0}
+ 40%{opacity:1}
+ to{transform:translate(0,0) scale(.4);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .table-fx{display:none}
+ #chips button{transition:none}
 }
