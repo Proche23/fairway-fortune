@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blackjack • Game Hub</title>
-<link rel="stylesheet" href="table.css?v=ladder1">
-<link rel="stylesheet" href="blackjack.css?v=spotlight1">
+<link rel="stylesheet" href="table.css?v=classic2">
+<link rel="stylesheet" href="blackjack.css?v=classic2">
 <body data-game="Blackjack">
 <main id="blackjack">
  <div id="felt">
@@ -31,66 +31,28 @@
   <div class="bjinfo">
    <span id="wager"></span>
    <span id="bjstatus" role="status"></span>
-   <button id="hints" role="switch" aria-checked="false" title="Suggest a move on each turn">Hints <span aria-hidden="true"></span></button>
-   <button id="playGuide" aria-haspopup="dialog" aria-controls="guide">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>
-    Play guide
-   </button>
+   <button id="hints" role="switch" aria-checked="true" title="Suggest a move on each turn">Hints <span aria-hidden="true"></span></button>
+   <button id="autoPerfect" aria-pressed="false" title="Play one round using basic strategy, including available doubles and splits">Auto Play Perfect</button>
   </div>
   <div id="betbar"><div id="chips" data-additive></div><div class="bjbuttons"><button id="undobet">Undo</button><button id="clearbet">Clear</button><button id="deal" class="bjgold">Deal</button></div></div>
   <div id="actions" hidden><button id="split">Split</button><button id="double">Double</button><button id="stand">Stand</button><button id="hit">Hit</button></div>
  </div>
 </main>
-<dialog id="guide" aria-labelledby="guideTitle">
- <header>
-  <h2 id="guideTitle">Blackjack guide</h2>
-  <button id="myHand" hidden>My hand</button>
-  <form method="dialog"><button autofocus>Close</button></form>
- </header>
- <div class="guideBody">
-  <section id="advice" aria-live="polite" aria-atomic="true">
-   <div id="preview" aria-hidden="true"></div>
-   <div class="adviceText">
-    <div id="matchup"></div>
-    <h3 id="suggestion"></h3>
-    <p id="reason"></p>
-    <p id="alternative"></p>
-   </div>
-  </section>
-  <div class="handTypes" role="group" aria-label="Hand type">
-   <button data-type="hard">Hard totals</button>
-   <button data-type="soft">Soft totals</button>
-   <button data-type="pair">Pairs</button>
-  </div>
-  <p id="handType"></p>
-  <div id="chartKey">
-   <span><b data-move="hit">H</b>Hit</span>
-   <span><b data-move="stand">S</b>Stand</span>
-   <span><b data-move="double">D</b>Double</span>
-   <span><b data-move="split">P</b>Split</span>
-  </div>
-  <table id="strategyChart" aria-label="Your hand down the left, dealer’s visible card across the top">
-   <thead></thead><tbody></tbody>
-  </table>
-  <p class="chartHelp">Choose a square to see why. The dealer’s card runs across the top. Use 10 for J, Q or K.</p>
-  <p class="guideNote">Basic strategy for six decks. The dealer stands on all 17s. You can double after splitting. Any hand can lose.</p>
- </div>
-</dialog>
 <dialog id="rules">
 <h2>Blackjack</h2>
 <p>Choose chips to add to your bet, then deal. Right-click or hold a chip to remove that denomination. Undo removes your most recent chip. Beat the dealer without going over 21. Aces count as 1 or 11, face cards as 10. A fresh six-deck shoe is shuffled for each round.</p>
 <p><b>Hit</b> draws a card. <b>Stand</b> ends your turn. <b>Double</b> on your first two cards to match your bet and take just one more card.</p>
 <p><b>Split</b> a matching rank once for a second equal bet. Play left to right. You may double after splitting. Split aces receive one more card each.</p>
-<p>Turn on <b>Hints</b> to see a suggested move in gold on each turn. Open <b>Play guide</b> to check your hand or look up other matchups. You always choose your move.</p>
-<p>The dealer checks for blackjack before you act and stands on all 17s. A two-card 21 before splitting pays about 1.60148 to 1. Other wins pay even money. Ties return your bet. A natural beats any other 21.</p><p>The 100% long-run target assumes you follow the Guide with enough credits for all recommended doubles and splits. Other decisions change the return.</p><p>For a fraction of a cent, the chance of rounding up equals that fraction. This keeps the same average return at every bet size.</p>
+<p><b>Hints</b> adds a gold glow to the recommended action. <b>Auto Play Perfect</b> uses basic strategy for one round, including any available doubles and splits. These can raise your total stake to four times the opening bet. Press Stop or take a turn yourself to resume manual play. Any hand can lose.</p>
+<p>The dealer checks for blackjack before you act and stands on all 17s. A two-card 21 before splitting pays about 1.60148 to 1. Other wins pay even money. Ties return your bet. A natural beats any other 21.</p><p>The 100% long-run target assumes you use basic strategy with enough credits for all recommended doubles and splits. Other decisions change the return.</p><p>For a fraction of a cent, the chance of rounding up equals that fraction. This keeps the same average return at every bet size.</p>
 <p>Finish the round before leaving. Leaving forfeits open bets.</p>
 </dialog>
-<script src="../wallet.js?v=reels1"></script>
-<script src="../celebrate.js?v=encore1"></script>
+<script src="../wallet.js?v=classic2"></script>
+<script src="../celebrate.js?v=classic2"></script>
 <script src="fair.js?v=par100"></script>
-<script src="table.js?v=ladder1"></script><script src="glove.js?v=tempo3"></script><script src="dealer.js?v=tempo3"></script>
+<script src="table.js?v=classic2"></script><script src="glove.js?v=tempo3"></script><script src="dealer.js?v=tempo3"></script>
 <script src="blackjack-art.js?v=tempo3"></script>
-<script src="blackjack-guide.js?v=finale2"></script>
-<script src="blackjack.js?v=ladder1"></script>
+<script src="blackjack-guide.js?v=classic2"></script>
+<script src="blackjack.js?v=classic2"></script>
 </body>
 </html>

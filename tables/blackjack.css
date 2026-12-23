@@ -93,8 +93,8 @@
 }
 #felt{grid-template-columns:minmax(0,1fr)}
 #players.split .bjhand{width:50%;grid-template-columns:minmax(0,1fr)}
-/* Live hints and the table's strategy reference */
-.bjinfo button,#guide button{
+/* One-hand strategy controls */
+.bjinfo button{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
  color:#ffefcd;background:#153638;border:1px solid #607f7d;border-radius:8px;
  padding:0 12px;min-height:36px;font:18px/1 Bold;white-space:nowrap
@@ -105,67 +105,12 @@
 #hints span:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#e0eeee;box-shadow:0 1px 3px #0006}
 #hints[aria-checked=true] span{background:var(--gold);box-shadow:none}
 #hints[aria-checked=true] span:before{background:#352309;transform:translateX(13px)}
-#playGuide svg{width:19px;height:19px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#actions .bjgold:before{
- content:"";display:inline-block;width:.85em;height:.85em;vertical-align:-.08em;margin-right:6px;
- background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2333230b' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4'/%3E%3C/svg%3E")
-}
-#guide{
- --cream:#fff1cd;--rule:#4b6d70;--gap:clamp(12px,3vw,22px);
- padding:0;background:#0b282c;color:var(--cream);border:1px solid #c49b5a;
- width:min(96vw,604px);max-width:none;max-height:95dvh;overflow:auto;
- border-radius:18px;box-shadow:0 18px 70px #0009;overscroll-behavior:contain;
- scrollbar-color:#6c8a88 #092024;scrollbar-width:thin
-}
-#guide::backdrop{background:#000a0cd9}
-#guide [hidden]{display:none}
-#guide header{display:flex;align-items:center;gap:10px;padding:12px var(--gap);position:sticky;top:0;z-index:2;background:#0b282c}
-#guide h2{font:30px/1 Club;color:var(--gold);margin:0 auto 0 0}
-#guide #myHand{background:none;color:var(--gold);border-color:transparent;padding-inline:4px}
-.guideBody{padding:0 var(--gap) 14px}
-#advice{
- display:flex;align-items:center;gap:20px;min-height:144px;padding:12px 16px;
- background:radial-gradient(ellipse at 20% 40%,#9b3044,#60132a 80%);
- border:1px solid #cd9863;box-shadow:inset 0 0 0 4px #501427,inset 0 0 0 5px #e4b77e55;
- border-radius:13px;position:relative
-}
-#preview{--card:40px;display:flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0;width:146px}
-#preview>div{display:flex}
-#preview span{color:#ffe2a9;font:italic 16px Georgia,serif}
-#preview .bjcard+.bjcard{margin-left:calc(var(--card)*(-1 + .67 / (var(--count) - 1)))}
-#preview>div .bjcard:first-child{transform:rotate(-9deg) translateY(-4%)}
-#preview>.bjcard{transform:rotate(6deg)}
-#matchup{font:17px/1.1 Bold;letter-spacing:.01em;color:#ffe8bc}
-#guide h3{font:32px/1 Bold;color:var(--gold);margin:2px 0 5px}
-.adviceText p,#handType,.chartHelp,.guideNote{font:14px/1.35 system-ui;margin:0;text-wrap:pretty}
-#reason{color:#fff9eb}
-#alternative:not(:empty){color:#ffdf9e;margin-top:4px;font-size:13px}
-.handTypes{display:flex;gap:6px;margin:14px 0 8px}
-#guide .handTypes button{flex:1;background:none}
-#guide .handTypes [aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:#1c2e2c}
-#handType,.chartHelp{color:#d3e7e4}
-#chartKey{display:flex;gap:8px;justify-content:space-between;align-items:center;font:17px Bold;margin:12px 0 4px}
-#chartKey span{display:flex;align-items:center;gap:6px}
-#chartKey b{width:23px;line-height:23px;text-align:center;border-radius:5px}
-#strategyChart{width:100%;border-spacing:2px;table-layout:fixed;text-align:center;font:17px/1 Bold}
-#strategyChart th{font-weight:normal;height:24px}
-#strategyChart th:first-child{width:48px}
-#strategyChart th.axis{color:#ffdb8d;background:#35493e;border-radius:4px}
-#strategyChart :is(th.axis~td,td.axis) button[aria-pressed=false]{box-shadow:inset 0 0 0 1px #ffdb8d8c}
-#strategyChart td{padding:0}
-#guide [data-move]{color:#fffef1}
-#guide [data-move=hit]{background:#245683}
-#guide [data-move=stand]{background:#166149}
-#guide [data-move=double]{background:#754967}
-#guide [data-move=split]{background:#8a4629}
-#strategyChart button{width:100%;border:0;min-height:clamp(25px,3.8svh,34px);font:17px/1 Bold;border-radius:4px;padding:0}
-#strategyChart button[aria-pressed=true]{color:#2a1908;background:var(--gold);box-shadow:inset 0 0 0 2px #fff1bc}
-#strategyChart button:focus-visible{position:relative;outline-offset:0;z-index:1}
-#guide .chartHelp{margin:8px 0}
-#guide .guideNote{font-size:13px;border-top:1px solid var(--rule);padding-top:8px;color:#b1cdca}
-@media(hover:hover){
- #guide button:hover{border-color:var(--gold);filter:brightness(1.16)}
- #strategyChart button:hover{outline:1px solid var(--gold);outline-offset:-1px}
+#autoPerfect{color:#ffe3a1;border-color:#b49455;background:linear-gradient(#194947,#10312e)}
+#autoPerfect[aria-pressed=true]{border-color:#ffd68a;color:#281809;background:#ffda89;min-width:82px}
+#autoPerfect:disabled{opacity:.54;cursor:default}
+#bjpanel #actions button.bjgold{
+ box-shadow:0 0 0 2px #fff4bf,0 0 12px #ffc44bee,0 0 30px #ffb23f80,inset 0 2px 4px #fff7cc;
+ background:linear-gradient(#fff4bf,#ffc057);color:#2c1c08
 }
 @media(prefers-reduced-motion:no-preference){
  #hints span:before{transition:transform .16s ease-out}
@@ -176,64 +121,11 @@
  #bjstatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .bjinfo button{font-size:17px;min-height:36px;gap:5px;padding:0 8px}
 }
-@media(max-width:570px),(min-width:630px) and (max-height:525px){
- #guide{--gap:10px;border-radius:13px}
- #guide header{gap:5px;padding-block:8px}
- #guide header button{font-size:16px;padding-inline:9px}
- #guide h2{font-size:24px}
- #advice{display:block;padding:12px 14px;min-height:140px}
- #preview{position:absolute;right:12px;top:12px;--card:28px;width:auto;gap:5px}
- #preview span{font-size:13px}
- #matchup{font-size:16px;max-width:calc(100% - 99px)}
- #guide h3{font-size:27px;margin-bottom:8px}
- #guide .handTypes button{padding-inline:0;font-size:17px}
- .handTypes{margin:10px 0 7px}
- .adviceText p,#guide #alternative,#handType,#guide .chartHelp,#guide .guideNote{font-size:13px}
- #chartKey{font-size:16px;margin-top:8px}
- #chartKey span{gap:4px}
- #chartKey b{font-size:15px;line-height:20px;width:20px}
- #strategyChart{border-spacing:1px;font-size:16px}
- #strategyChart th:first-child{width:34px}
- #strategyChart button{font-size:16px;min-height:clamp(25px,3.6svh,31px)}
-}
 @media(max-width:365px){
- #guide{--gap:6px}
- #guide h2{font-size:21px}
- #matchup{font-size:15px}
- #preview{--card:23px;right:10px}
  .bjinfo #hints{padding-inline:2px}
- #playGuide svg{width:16px}
- #actions .bjgold:before{display:none}
+ .bjinfo button{font-size:15px;padding-inline:5px}
+ #wager{font-size:16px}
  #bjpanel #actions button{font-size:18px;padding-inline:2px}
-}
-@media(max-height:760px){
- #guide header{padding-block:7px}
- .handTypes{margin-top:8px}
- #chartKey{margin-top:6px}
- #guide .chartHelp,#guide .guideNote{font-size:12px}
- .guideBody{padding-bottom:10px}
-}
-@media(max-height:735px){
- #guide{max-height:97dvh}
- #guide header{padding-block:5px}
- #guide .chartHelp{margin-block:5px}
- #guide .guideNote{padding-top:5px}
- #guide #strategyChart button{min-height:25px}
-}
-@media(max-width:570px) and (max-height:690px){
- #guide header button,#guide .handTypes button{min-height:32px}
- #advice{padding:9px 11px;min-height:132px}
- #guide h3{margin:1px 0 5px}
- #preview{top:9px}
- #handType{font-size:12px}
- .handTypes{margin-block:6px}
-}
-@media(max-width:570px) and (max-height:600px){
- #guide .adviceText p{font-size:12px}
- #guide #alternative{font-size:12px}
- #advice{min-height:124px}
- #guide #strategyChart button{min-height:24px}
- #guide header{padding-block:4px}
 }
 @media(max-width:680px) and (min-height:691px){
  #blackjack{--card:min(26vw,14svh,calc(28svh - 126px))}
@@ -267,18 +159,4 @@
  #chips button{width:39px}
  #chips button span{font-size:16px}
  #bjpanel :is(.bjbuttons,#actions) button{min-height:39px;font-size:18px;padding-inline:8px}
- #guide{width:min(98vw,960px);--gap:10px}
- #guide header{padding-block:4px}
- #guide header button{min-height:30px}
- .guideBody{display:grid;grid-template-columns:46% 1fr;column-gap:10px;align-items:center}
- #strategyChart{grid-area:1/2/6/3}
- #guide #strategyChart button{min-height:24px}
- #guide #advice{padding:10px;min-height:136px}
- #preview{--card:23px}
- #matchup{font-size:15px;max-width:calc(100% - 85px)}
- #guide :is(.adviceText p,#alternative,#handType){font-size:12px}
- #guide .handTypes button{min-height:32px}
- .handTypes{margin:5px 0}
- #chartKey{font-size:15px}
- #guide .guideNote{grid-column:1/-1}
 }

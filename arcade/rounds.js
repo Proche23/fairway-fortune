@@ -10,6 +10,7 @@ const ArcadeReport=(()=>{
  const totalCoins=f=>Object.values(f.values||{}).reduce((a,b)=>a+b,0)
  const lines=f=>f.hits.filter(h=>h.path)
  function headline(g,f){
+  if(f?.mode==='special')return [g.special.name,f.lit.length+' of 5 lit']
   switch(g.id){
    case 'titan':return ['1,024 ways',f?.mode==='smash'?f.label:'3+ reels from left']
    case 'storm':return ['8+ anywhere',f?.paid?'Drop pays '+factor(f)+'×':'Lightning up to 5×']
@@ -24,6 +25,7 @@ const ArcadeReport=(()=>{
   }
  }
  function title(g,f,i){
+  if(f.mode==='special')return g.special.name+' · '+f.lit.length+' of 5'
   if(f.mode==='free')return f.label+' · '+count(f,9)+' frozen'
   if(f.mode==='hold')return 'Respin '+i+' · '+(f.paid?f.label:collected(f)+' locked')
   if(f.mode==='smash')return f.label+' · '+(f.reels.length>1?'Reels ':'Reel ')+f.reels.map(x=>x+1).join(' & ')
@@ -35,6 +37,7 @@ const ArcadeReport=(()=>{
  }
  function reason(g,r,money){
   const last=r.frames.at(-1),paid=r.frames.filter(f=>f.paid)
+  if(last.mode==='special')return title(g,last)
   const hits=lines(last).length
   const regular=r.frames[0].hits.reduce((v,h)=>v+(h.path?h.amount:0),0)
   const linePart=regular?'Lines '+money(regular*r.bet)+' + ':''

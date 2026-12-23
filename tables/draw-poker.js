@@ -90,7 +90,7 @@ const DrawPoker=(()=>{
  const back=cardArt(null,true)
  const key='slotHub.drawPoker.1'
  const dealer=new DealerHands($('felt'))
- const chips=[1,5,10,25,100]
+ const chips=Table.denominations
  const lowBalance='Use Refresh Funds in the Hub to reset your play balance.'
  const spots=[],payRows=[]
  let phase='bet',hand=null,betChips=[],fallback=null
@@ -119,13 +119,17 @@ const DrawPoker=(()=>{
   $('stake').textContent=(betting?'Bet ':'In play ')+money(amount)
   $('betbar').hidden=!betting
   $('choices').hidden=betting
-  $('advice').hidden=betting
+  const perfect=$('autoPerfect')
+  perfect.disabled=!auto&&!playing&&(!betting||!amount||amount>Math.min(cash,Table.maxBet))
+  perfect.setAttribute('aria-pressed',!!auto)
+  perfect.textContent=auto?'Stop':'Auto Play Perfect'
+  perfect.title=auto?'Resume manual play':'Play one hand using Best hold'
+  if(!playing)highlight(null)
   $('deal').textContent=amount?'Deal '+money(amount):'Deal'
   $('deal').disabled=!betting||!amount||amount>Math.min(cash,Table.maxBet)
   $('undo').disabled=$('clear').disabled=!betting||!amount
   $('release').disabled=!playing||!hand.held
   $('best').disabled=$('draw').disabled=$('odds').disabled=!playing
-  $('best').textContent=phase==='solving'?'Checking…':'Best hold'
   const left=hand?unheld().length:5
   $('draw').textContent=left?'Draw '+left:'Keep all'
   for(const spot of spots)spot.disabled=!playing
@@ -155,6 +159,7 @@ const DrawPoker=(()=>{
   spots.forEach((_,i)=>renderCard(i,null))
  }
  function ready(){
+  stopAuto()
   phase='bet'
   controls()
   renderDeal()
@@ -177,7 +182,7 @@ const DrawPoker=(()=>{
   }
   ready()
  }
- function refreshHold(source=''){
+ function refreshHold(){
   phase='hold'
   const left=unheld().length,r=rank(...hand.cards)
   spots.forEach((spot,i)=>{
@@ -188,12 +193,10 @@ const DrawPoker=(()=>{
   controls()
   const title=r?handName(hand.cards,r):'Choose cards to keep'
   const summary=(5-left)+' held · '+left+' to replace'
-  const prompt=!left?'All five held. Press Keep all to finish.':
-   source==='best'?(left===5?'Best hold suggests drawing five. You can still hold cards.':'Best hold selected. Tap cards to adjust, then Draw '+left+'.'):
-   !hand.held?'Tap cards to hold them. Draw 5 replaces all five.':'Draw replaces only unheld cards. Tap a card to change your hold.'
-  say(title,summary,prompt)
+  say(title,summary,'Choose your hold')
+  recommend(hand)
  }
- function hold(mask,source){
+ function hold(mask){
   if(phase!=='hold')return
   hand.held=mask
   const current=hand
@@ -201,7 +204,7 @@ const DrawPoker=(()=>{
    const stored=read()
    if(stored?.id===current.id&&!stored.final)save(current)
   })
-  refreshHold(source)
+  refreshHold()
  }
  function toggle(i){
   if(phase!=='hold')return
@@ -209,6 +212,7 @@ const DrawPoker=(()=>{
   hold(hand.held^(1<<i))
  }
  function report(finished,paid){
+  stopAuto()
   const cards=finished.final,r=rank(...cards)
   const mult=payouts[r][0],title=handName(cards,r),net=Math.round((paid-finished.bet)*100)/100
   hand=null
@@ -326,6 +330,7 @@ const DrawPoker=(()=>{
    ready()
    return
   }
+  if(auto!==live.id)stopAuto()
   hand=live
   betChips=live.chips.slice()
   if(live.final){
@@ -348,6 +353,7 @@ const DrawPoker=(()=>{
   const fresh=await exclusive(()=>{
    if(read()||!Table.pay(stake())){restore();return false}
    hand={bet:stake(),chips:betChips.slice(),cards:pick(5),held:0,id:crypto.getRandomValues(new Uint32Array(2)).join('-')}
+   if(auto)auto=hand.id
    save(hand)
    return true
   })
@@ -377,16 +383,60 @@ const DrawPoker=(()=>{
   await animate(hand.final,replace)
   await exclusive(restore)
  }
+ let auto=null,timer
+ const picks=new WeakMap()
+ function stopAuto(){
+  clearTimeout(timer)
+  auto=null
+ }
+ function cancel(){
+  if(auto){stopAuto();controls()}
+ }
+ function highlight(mask){
+  spots.forEach((spot,i)=>{
+   const best=!!(mask&(1<<i))
+   spot.classList.toggle('recommended',best)
+   if(best)spot.setAttribute('aria-description','Recommended hold')
+   else spot.removeAttribute('aria-description')
+  })
+  const draw=mask!==null&&mask===hand?.held
+  $('draw').classList.toggle('recommended',draw)
+  if(draw)$('draw').setAttribute('aria-description','Recommended move')
+  else $('draw').removeAttribute('aria-description')
+ }
+ function pickFor(live){
+  if(!picks.has(live))picks.set(live,bestHold(live.cards))
+  return picks.get(live)
+ }
+ async function recommend(live){
+  const selected=await pickFor(live)
+  if(hand!==live||phase!=='hold')return
+  highlight(selected)
+  if(auto!==live.id)return
+  if(document.hidden||document.querySelector('dialog[open]')){cancel();return}
+  if(live.held!==selected){flick('hold');hold(selected);return}
+  clearTimeout(timer)
+  timer=setTimeout(()=>{
+   if(auto===live.id&&hand===live&&phase==='hold'&&live.held===selected)draw()
+  },600)
+ }
+ $('autoPerfect').onclick=()=>{
+  if(auto){cancel();return}
+  if(phase==='bet'&&!$('deal').disabled){auto=true;deal()}
+  else if(phase==='hold'){auto=hand.id;controls();recommend(hand)}
+ }
+ $('choices').addEventListener('click',cancel,true)
+ $('cards').addEventListener('click',cancel,true)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
+ $('rules').addEventListener('beforetoggle',e=>{if(e.newState==='open')cancel()})
+ addEventListener('pagehide',cancel)
  $('best').onclick=async()=>{
   if(phase!=='hold')return
   const live=hand
-  phase='solving'
-  controls()
-  const selected=await bestHold(live.cards)
-  if(hand!==live||phase!=='solving')return
-  phase='hold'
+  const selected=await pickFor(live)
+  if(hand!==live||phase!=='hold')return
   flick('hold')
-  hold(selected,'best')
+  hold(selected)
  }
  const oddsView=TableCoach.panel('holdOdds','Compare holds')
  const analyses=new WeakMap()
@@ -474,7 +524,7 @@ const DrawPoker=(()=>{
  Table.onUndo($('stake'),()=>changeBet(null,betChips.length-1))
  addEventListener('keydown',e=>{
   if(phase!=='hold'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
-  if(/^[1-5]$/.test(e.key)){e.preventDefault();toggle(+e.key-1)}
+  if(/^[1-5]$/.test(e.key)){e.preventDefault();cancel();toggle(+e.key-1)}
  })
  addEventListener('balancechange',()=>{
   if(phase!=='bet')return
@@ -483,6 +533,7 @@ const DrawPoker=(()=>{
  })
  addEventListener('storage',e=>{
   if(e.key!==key||phase==='drawing'||phase==='dealing')return
+  cancel()
   oddsView.dialog.close()
   exclusive(()=>{
    const live=read()

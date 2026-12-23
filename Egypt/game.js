@@ -238,7 +238,7 @@ async function startSpin(){
    }
    hud()
    if(!r.free&&prize>bet*100)reelFX.prize([...$('board').querySelectorAll('.hit')],prize>=bet*500,$('cash'))
-   if(!r.free&&prize>bet*100)window.Celebration?.win({amount:(prize-bet*100)/100,big:prize>=bet*500,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
+   if(!r.free&&prize>bet*100&&prize<bet*500)window.Celebration?.win({amount:(prize-bet*100)/100,big:false,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
    const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
    heading(r.capped?'Sun Gate · 1,000×':summary?'Final free spin · '+money(r.win):r.free&&n?gained:
      lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'Pair beetles in one row':'No win this spin',summary?'Total '+money(state.total):detail)
@@ -250,7 +250,7 @@ async function startSpin(){
      if(!window.Celebration)flourish(1)
      await showPayout(prize,'Bonus total',1600)
    }else if(r.win&&(bonus||r.free||r.win>cost)){
-     const duration=automatic?(fast?260:510):(fast?760:1350)
+     const duration=Celebration.timing.small
      showPayout(r.win,bonus?'Free spin payout':r.win>cost?'Win':'Payout',duration)
      if(r.free||r.win>cost&&!window.Celebration)flourish(0)
      if(bonus)shower(4*n)
@@ -265,7 +265,7 @@ async function startSpin(){
      refresh()
      $('status').textContent='Round paid '+money(total)+' · Next bet $'+state.bet
    }else hud()
-   if(automatic)scheduleAuto(state.total?(fast?430:820):(fast?120:300))
+   if(automatic)scheduleAuto(state.total>=500*bet?350:state.total?Celebration.timing.small:(fast?120:300))
  }
 }
 function stopAuto(){

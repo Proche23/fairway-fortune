@@ -20,9 +20,32 @@
   $('bjstatus').textContent=status
  }
  let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true,lastResult=''
- // Reuse the shared Skip button in the guide's slot while decisions are locked.
+ let auto=false,autoTimer,acting=false
+ const perfect=$('autoPerfect')
  const fastButton=document.querySelector('.dealer-bar .fast')
- $('playGuide').after(fastButton)
+ perfect.after(fastButton)
+ function stopAuto(){
+  clearTimeout(autoTimer)
+  auto=false
+ }
+ perfect.onclick=()=>{
+  if(auto){stopAuto();buttons();return}
+  if(phase==='bet'&&!$('deal').disabled){
+   auto=true
+   $('deal').click()
+   if(phase==='bet'){stopAuto();buttons()}
+  }else if(phase==='play'){
+   auto=true
+   buttons()
+  }
+ }
+ $('actions').addEventListener('click',()=>{if(!acting)stopAuto()},true)
+ function pauseAuto(){
+  if(auto){stopAuto();buttons()}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAuto()})
+ addEventListener('pagehide',pauseAuto)
+ $('rules').addEventListener('beforetoggle',e=>{if(e.newState==='open')pauseAuto()})
  fastButton.setAttribute('aria-label','Skip card animation')
 
  // Paper sliding against the felt, followed by the tap of a card corner.
@@ -111,7 +134,14 @@
   }
   if(phase!=='busy')fast=false
   Table.skip(phase==='busy'&&!fast?skip:null)
-  $('playGuide').hidden=!fastButton.hidden
+  clearTimeout(autoTimer)
+  if(betting)stopAuto()
+  $('hints').hidden=auto
+  perfect.hidden=!auto&&!fastButton.hidden
+  perfect.disabled=!auto&&(betting?(!bet||bet>Math.min(cash,Table.maxBet)):phase!=='play')
+  perfect.setAttribute('aria-pressed',auto)
+  perfect.textContent=auto?'Stop':'Auto Play Perfect'
+  perfect.title=auto?'Resume manual play':'Play one round, including affordable doubles and splits'
   $('undobet').disabled=$('clearbet').disabled=!bet
   $('deal').textContent=bet?'Deal '+money(bet):'Deal'
   $('deal').disabled=!bet||bet>Math.min(cash,Table.maxBet)
@@ -119,13 +149,21 @@
   $('double').disabled=phase!=='play'||h.cards.length!==2||h.stake>cash
   $('split').disabled=phase!=='play'||!canSplit()||h.stake>cash
   $('wager').textContent=(betting?'Bet ':'In play ')+money(betting?bet:total())
-  BlackjackGuide.update(phase==='play'?{
-   cards:h.cards,upcard:dealer[0],cost:money(h.stake),
+  const move=BlackjackGuide.update(phase==='play'?{
+   cards:h.cards,upcard:dealer[0],
    double:!$('double').disabled,split:!$('split').disabled,
-   doubleAfterSplit:cash>=2*h.stake,alreadySplit:hands.length>1,
-   title:hands.length>1?'Hand '+(turn+1):'Your hand',
-   prompt:hands.length>1?'Play hand '+(turn+1):'Your move'
-  }:null,phase==='busy')
+   doubleAfterSplit:cash>=2*h.stake
+  }:null,auto)
+  if(move){
+   tell(hands.length>1?'Play hand '+(turn+1):'Your move','')
+   if(auto)autoTimer=setTimeout(()=>{
+    if(!auto||phase!=='play'||hands[turn]!==h)return
+    if(document.hidden||$('rules').open||$(move).disabled){pauseAuto();return}
+    acting=true
+    try{$(move).click()}finally{acting=false}
+    if(phase==='play')pauseAuto()
+   },520)
+  }
  }
  function render(){
   $('house').innerHTML=renderHand(dealer,-1)
@@ -364,7 +402,7 @@
  }
  $('clearbet').onclick=()=>{Table.click();changeBet(0)}
  $('shoe').innerHTML=cardArt(null,true)
- const values=[1,5,10,25,100]
+ const values=Table.denominations
  function undo(i){
   if(phase!=='bet'||i<0)return
   const [amount]=chips.splice(i,1)

@@ -23,9 +23,23 @@
     sum?money(sum)+' on the table. The maximum is '+money(max)+'.':'Place your bets. Lines and crossings are in play.')
    $('total').textContent=money(sum)
    $('coverage').disabled=spinning
+   $('spin').hidden=spinning
+   $('skip').hidden=!spinning
+   const backed=new Set(bets.flatMap(b=>b.el.covers))
+   for(const n of numbers){
+     n.classList.toggle('backed',backed.has(n))
+     if(backed.has(n))n.setAttribute('aria-description','Covered by your bets')
+     else n.removeAttribute('aria-description')
+   }
+   layout.dataset.count=backed.size
+   if(!spinning&&bets.length)wheel.cover(numbers.flatMap((el,n)=>backed.has(el)?[n]:[]))
+   else if(!spinning&&!layout.querySelector('.landed'))wheel.cover([])
+   layout.classList.toggle('inPlay',spinning)
+   if(!spinning)hint()
    $('spin').disabled=spinning||!sum||sum>Math.min(max,Table.cash())
    $('clear').disabled=$('undo').disabled=spinning||!sum
    const last=previous.reduce((s,b)=>s+b.value,0)
+   Table.doubleButton(sum,last,spinning)
    $('repeat').disabled=spinning||sum>0||!last||last>Math.min(max,Table.cash())
    $('repeat').title=last>max?'Last bet exceeds your '+money(max)+' maximum':'Put back the last round’s chips'
    const amounts=new Map()
@@ -44,7 +58,7 @@
      }
    }
  }
- function place(items){
+ function place(items,doubling=false){
    if(spinning)return
    const extra=items.reduce((s,b)=>s+b.value,0)
    if(!Table.canAdd(total(),extra)){
@@ -55,9 +69,10 @@
      info('Balance too low','Choose a smaller bet');return
    }
    layout.querySelector('.landed')?.classList.remove('landed')
+   layout.querySelectorAll('.paidSpot').forEach(el=>el.classList.remove('paidSpot'))
    bets.push(...items)
    Table.click();update()
-   info('Bets open',items.length===1?money(items[0].el.amount)+' on '+items[0].el.description:'Previous bets restored')
+   info('Bets open',doubling?'Doubled to '+money(total()):items.length===1?money(items[0].el.amount)+' on '+items[0].el.description:'Previous bets restored')
  }
  function remove(el){
    if(spinning)return
@@ -66,9 +81,15 @@
    const [chip]=bets.splice(i,1)
    Table.click();update();info(money(chip.value)+' removed',el.description)
  }
+ function hint(){
+   const count=Number(layout.dataset.count)||0
+   $('hint').textContent=count?count+' of 37 covered · Gold marks your numbers':'Dots mark splits and crossings • Right-click or hold to remove a chip'
+ }
  function preview(el){
+   if(spinning)el=null
    for(const n of numbers)n.classList.toggle('covered',!!el?.covers.includes(n))
-   $('hint').textContent=el?.description||'Dots mark splits and crossings • Right-click or hold to remove a chip'
+   if(el)$('hint').textContent=el.description
+   else hint()
  }
  // A single grid transposes on phones. Boundary targets share the adjacent cell's grid area.
  function spot(label,style,x,y,values,w=1,h=1,name=label){
@@ -79,9 +100,9 @@
    const multiplier=Fair.roulette(values.length)
    el.description=name+' · '+(Number.isInteger(multiplier*100)?'':'≈')+Number((multiplier-1).toFixed(3))+' to 1'
    el.covers=values.map(n=>numbers[n]).filter(Boolean)
-   el.onpointerenter=()=>preview(el)
+   el.onpointerenter=e=>{if(e.pointerType!=='touch')preview(el)}
    el.onpointerleave=()=>preview()
-   el.onfocus=()=>preview(el)
+   el.onfocus=()=>{if(el.matches(':focus-visible'))preview(el)}
    el.onblur=()=>preview()
    Table.onUndo(el,()=>remove(el))
    el.onclick=()=>place([{el,value:Table.chip,match:n=>values.includes(n),multiplier}])
@@ -92,7 +113,7 @@
  const all=range(1,36)
  numbers[0]=spot('0','green zero',1,1,[0],1,3)
  for(const n of all)numbers[n]=spot(n,wheel.hue(n),2+Math.floor((n-1)/3),3-(n-1)%3,[n])
- numbers.forEach(el=>el.covers=[el])
+ numbers.forEach((el,n)=>{el.covers=[el];el.dataset.pocket=n})
  for(let r=1;r<=3;r++)spot('C'+r,'outside column',14,4-r,all.filter(n=>n%3===r%3),1,1,'Column '+r)
  function seam(type,x,y,values,axis){
    spot('','joint '+axis,x,y,values,1,1,type+' '+values.join(' / '))
@@ -118,12 +139,16 @@
    spot(label,(i===2?'red':i===3?'black':'outside')+' side',2+2*i,6,all.filter(match),2)
  })
  preview()
- Table.chips([1,5,10,25,100],n=>{
+ Table.chips(Table.denominations,n=>{
    $('betFeedback').textContent=money(n)+' chip selected · Tap the table to bet'
  })
  $('undo').onclick=()=>remove(bets.at(-1)?.el)
  $('clear').onclick=()=>{bets=[];Table.click();update();info('Bets open','Choose a chip, then tap a bet')}
- $('repeat').onclick=()=>place(previous)
+ $('repeat').onclick=()=>{if(!bets.length&&previous.length)place(previous)}
+ $('doubleBet').onclick=()=>{
+   if(bets.length)place(bets.slice(),true)
+   else if(previous.length)place(previous.concat(previous),true)
+ }
  const map=TableCoach.panel('betMap','Roulette bet map')
  $('coverage').onclick=()=>{
    if(spinning)return
@@ -201,7 +226,8 @@
    if(!Table.pay(stake)){
      update();info('Balance changed','Reduce your bets to spin');return
    }
-   spinning=true;Table.lock(true);update();info('No more bets','Wheel spinning…')
+   spinning=true;Table.lock(true);preview();update();info('No more bets','Wheel spinning…')
+   Table.say('No more bets. The ball is in play.')
    const n=Math.floor(Math.random()*37)
    const payout=Fair.cents(100*bets.reduce((s,b)=>s+(b.match(n)?b.value*b.multiplier:0),0))/100
    let settled=false
@@ -219,9 +245,11 @@
    history.prepend(badge)
    if(history.children.length>7)history.lastChild.remove()
    numbers[n].classList.add('landed')
+   for(const b of bets)if(b.match(n))b.el.classList.add('paidSpot')
    const net=payout-stake
    info(n+' '+wheel.hue(n),net>0?'Won +'+money(net):net<0?'Lost −'+money(-net):'Even • Bet returned')
    previous=bets;bets=[];spinning=false;Table.lock(false);update()
+   $('hint').textContent=n+' '+wheel.hue(n)+(payout?' · Winning spots marked in gold':' · No bets covered this number')
    if(net>0)Table.win(net,net>=stake*5)
  }
  update()

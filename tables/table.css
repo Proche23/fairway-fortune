@@ -72,3 +72,13 @@ body{margin:0;color:#fff1cd;background:#06171b;font:16px system-ui}
  #dealers>div{grid-template-columns:repeat(3,1fr)}
  #dealers h2{font-size:23px}
 }
+
+#chips button[hidden]{display:none}
+#chips.high{gap:clamp(5px,.9vw,9px)}
+#chips.high button{width:clamp(36px,10.4vw,46px)}
+#chips.high button span{font-size:clamp(14px,4vw,17px)}
+@media(min-width:600px) and (max-width:960px){
+ #chips.high{gap:5px}
+ #chips.high button{width:36px}
+ #chips.high button span{font-size:14px}
+}

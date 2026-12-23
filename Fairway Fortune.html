@@ -815,6 +815,22 @@ footer.wideAmounts .bet{padding-inline:.26em}
 #spinPlan .planHelp{margin:15px 0 0;color:#bbcad9;font-size:13px}
 @media(hover:hover){#spinPlan button:hover,#spinPlan #counts button:hover{background-color:#ffffff21;border-color:var(--trim)}}
 @media(max-height:450px){#spinPlan{padding:12px 17px}#spinPlan h2{font-size:23px}#spinPlan p{margin:0 0 7px}#spinPlan .planHelp{margin:7px 0 0;font-size:12px}#spinPlan #counts{margin:5px 0 8px}#spinPlan #counts button{padding:6px 0}}
+#spinPlan #classicDrums{display:block;width:100%;margin:9px auto 0;min-height:34px;padding:5px;font:600 14px system-ui}
+body .machinePull{position:fixed;z-index:4;display:block;width:52px;height:156px;min-width:0;min-height:0;max-width:none;padding:0;border:none;border-radius:0;background:none;box-shadow:none;user-select:none;touch-action:none;cursor:grab;filter:drop-shadow(1px 5px 3px #1109088a)}
+body .machinePull[hidden]{display:none!important}
+body .machinePull.port{scale:-1 1}
+body .machinePull:is(:hover,:active,:disabled){background:none;box-shadow:none;transform:none}
+body .machinePull:disabled{opacity:.72;pointer-events:none}
+.machinePull i,.machinePull b,.machinePull i:after,.machinePull b:before,.machinePull b:after{position:absolute;display:block;box-sizing:border-box;content:""}
+.machinePull i{left:0;top:77px;width:36px;height:49px;border-radius:0 45% 45% 0;background:linear-gradient(#593415,#fcd47b 12%,#ffefb8 22%,#c87520 44%,#481c0e 69%,#bc701f 93%,#ffe7a7);border:2px solid #522b12}
+.machinePull i:after{width:37px;height:37px;border-radius:50%;top:4px;left:7px;border:2px solid #45240e;box-shadow:inset 0 0 0 3px #edc17b,inset 0 0 0 5px #774424;background:radial-gradient(circle at 35% 34%,#fff,#d59450 29%,#341702 60%,#ffa)}
+.machinePull b{top:0;left:4px;width:44px;height:44px;translate:0 var(--draw,0px);transition:translate .32s cubic-bezier(.18,1.54,.45,1)}
+.machinePull.pulling b{transition:none}
+.machinePull b:before{top:20px;left:15px;width:14px;height:max(5px,calc(82px - var(--draw,0px)));background:linear-gradient(90deg,#361a13,#c28036,#fff8c6 34%,#ffde8b 54%,#663018 80%,#c0823f);border-radius:7px;transition:height .32s}
+.machinePull.pulling b:before{transition:none}
+.machinePull b:after{inset:0;border-radius:50%;background:radial-gradient(ellipse at 37% 19%,#fff 0 5%,#fffb 6%,transparent 25%),radial-gradient(circle at 39% 32%,#ff8059 3%,#dd1514 37%,#640918 68%,#250718 74%,#eb6b48);box-shadow:inset 0 0 2px 1px #ffca83,0 3px 4px #281109b0}
+.machinePull:enabled:hover b:after{box-shadow:0 0 14px #ffdc6f,inset 0 0 3px 1px #ffec9c}
+@media(prefers-reduced-motion:reduce){.machinePull b,.machinePull b:before{transition:none}}
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -869,7 +885,7 @@ footer.wideAmounts .bet{padding-inline:.26em}
    <input id="joinCode" aria-label="Join code" placeholder="6-character code" autocapitalize="characters" spellcheck="false" maxlength="12" autocomplete="off">
    <button id="joinRoom" type="submit">Join</button>
   </div>
-  <p class="friendNote">Only share codes with a trusted friend. PeerJS connects your browsers directly. Your bets, balance and scorecard stay private.</p>
+  <p class="friendNote">Use a nickname and share codes only with a trusted friend. Connecting uses jsDelivr and PeerJS. Your friend sees your nickname and bonus results and may see your IP address. Your wallet stays private.</p>
  </form>
  <div id="friendPending" hidden><p>Connecting to the clubhouse…</p><button type="button" id="cancelJoin">Cancel</button></div>
  <div id="friendSession" hidden>
@@ -890,16 +906,16 @@ footer.wideAmounts .bet{padding-inline:.26em}
  </div>
  <div id="friendStatus" role="status"></div>
 </dialog>
-<script>// The campaign uses play dollars in integer cents. Keeping cash, unlocks
-// and sports tickets in one record makes each purchase a single write.
-// The old sandbox balance is left untouched, outside the new campaign.
+<script>// One local snapshot for play money, unlocks and personal records.
 const Bank=(()=>{
+ // Temporary website playtest control. Set to zero to disable it everywhere.
+ const debugAddDollars=1000
  const key='slotHub.run.1'
  const starters=['titan','golf','blackjack']
- const games=[...starters,'pirate','egypt','storm','sugar','tide','ember','heist','dragon','frost','disco','crown','roulette','craps','baccarat','draw-poker','sports']
- const prices=[1000,1500,2200,3000,4000,5250,6750,8500,10500,13000,16000,19500,24000,30000,38000,50000]
- const refills=[200,250,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,8250,10000]
- const limits=[10,12,15,20,25,30,40,50,65,80,100,125,150,200,250,350,500]
+ const games=[...starters,'pirate','egypt','storm','sugar','tide','ember','heist','dragon','frost','disco','crown','roulette','craps','baccarat','draw-poker']
+ const prices=[1000,1500,2200,3000,4000,5250,6750,8500,10500,13000,16000,19500,24000,30000,38000]
+ const refills=[200,250,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,10000]
+ const limits=[10,20,30,40,50,65,80,100,125,150,175,200,250,300,350,500]
  const valid=v=>Number.isSafeInteger(v)&&v>=0
  let previous,volatile=false,temporary
  function temporaryOnly(){
@@ -912,9 +928,12 @@ const Bank=(()=>{
   status.style.cssText='position:fixed;z-index:1000;bottom:0;left:0;right:0;text-align:center;color:#fff0c7;background:#182623;font:14px/1.5 system-ui;pointer-events:none'
   document.body?.append(status)
  }
- function fresh(){return {cash:refills[0]*100,unlocked:[],tickets:[]}}
+ function fresh(){return {cash:refills[0]*100,unlocked:[],peak:refills[0]*100,win:0,swap:false}}
  function write(state){
   if(!valid(state.cash))throw Error('Invalid play balance')
+  if(state.debugCredit)state.debugCredit=Math.min(state.debugCredit,state.cash)
+  if(!state.debugCredit)delete state.debugCredit
+  state.peak=Math.max(state.peak,state.cash-(state.debugCredit||0))
   temporary=state
   if(!volatile)try{localStorage.setItem(key,JSON.stringify(state))}catch{temporaryOnly()}
   return state
@@ -928,23 +947,46 @@ const Bank=(()=>{
   try{s=JSON.parse(text)}catch{}
   if(!s||!valid(s.cash))return write(fresh())
   const unlocked=[...new Set(Array.isArray(s.unlocked)?s.unlocked:[])].filter(id=>games.includes(id)&&!starters.includes(id))
-  const tickets=Array.isArray(s.tickets)?s.tickets.filter(t=>t&&typeof t.id==='string'&&valid(t.stake)&&['open','won','lost','push','void'].includes(t.status)):[]
-  return {cash:s.cash,unlocked,tickets}
+  // One-time upgrade. Return outstanding stakes and let owners pick
+  // any replacement game. A completed collection gets its last price back.
+  const retired=Array.isArray(s.unlocked)&&s.unlocked.includes('sports')
+  const full=unlocked.length===prices.length
+  const credit=valid(s.debugCredit)?Math.min(s.cash,s.debugCredit):0
+  const state={cash:s.cash,unlocked,peak:valid(s.peak)?Math.max(s.cash-credit,s.peak):s.cash-credit,
+   win:valid(s.win)?s.win:0,swap:!full&&(s.swap===true||retired)}
+  if(credit)state.debugCredit=credit
+  // Reading a clean campaign must not write an older snapshot over a
+  // concurrent purchase, including old saves with an empty ticket list.
+  if(!retired&&!s.tickets?.length)return state
+  const seen=new Set()
+  if(Array.isArray(s.tickets))for(const t of s.tickets){
+   if(t?.status!=='open'||typeof t.id!=='string'||!t.id||seen.has(t.id)||!valid(t.stake)||t.stake>50000)continue
+   seen.add(t.id)
+   if(valid(state.cash+t.stake))state.cash+=t.stake
+  }
+  if(retired&&full&&valid(state.cash+5000000))state.cash+=5000000
+  // Do not overwrite a changed save on another tab during migration.
+  try{if(localStorage.getItem(key)!==text)return load()}catch{temporaryOnly()}
+  return write(state)
  }
  function read(){return load().cash}
- function maxBet(){return limits[load().unlocked.length]}
- function resetAmount(){return refills[load().unlocked.length]*100}
- function betSteps(max=maxBet()){return [1,2,5,...limits].filter(v=>v<=max)}
+ function levelIndex(s){return s.unlocked.length+Number(s.swap)}
+ function maxBet(){return limits[levelIndex(load())]}
+ const tableMultiplier=10
+ function tableMaxBet(){return maxBet()*tableMultiplier}
+ function resetAmount(){return refills[levelIndex(load())]*100}
+ // Keep all older stakes addressable by saved rounds and bonus receipts.
+ const steps=[1,2,5,12,15,25,425,...limits].sort((a,b)=>a-b)
+ function betSteps(max=maxBet()){return steps.filter(v=>v<=max)}
  function has(id,state=load()){return starters.includes(id)||state.unlocked.includes(id)}
- function reserved(s){return s.tickets.reduce((n,t)=>n+(t.status==='open'?t.stake:0),0)}
  function levelAt(i){
   if(i<0||i>=limits.length)return null
-  return {level:i+1,max:limits[i],refill:refills[i]*100,price:prices[i]?prices[i]*100:0}
+  return {level:i+1,max:limits[i],tableMax:limits[i]*tableMultiplier,refill:refills[i]*100,price:prices[i]?prices[i]*100:0}
  }
  function progress(state=load()){
-  const i=state.unlocked.length
-  return {...levelAt(i),cash:state.cash,games:[...starters,...state.unlocked],next:levelAt(i+1),
-   reserved:reserved(state),levels:limits.map((_,n)=>levelAt(n))}
+  const i=levelIndex(state)
+  return {...levelAt(i),cash:state.cash,games:[...starters,...state.unlocked],next:levelAt(state.swap?i:i+1),
+   price:state.swap?0:levelAt(i).price,swap:state.swap,peak:state.peak,win:state.win,levels:limits.map((_,n)=>levelAt(n))}
  }
  // One lock name across tabs, including the existing reels and tables.
  function begin(fn){
@@ -959,13 +1001,17 @@ const Bank=(()=>{
    if(p.price!==quotedPrice)return {error:'The price changed. Review the new level first.'}
    if(s.cash<p.price)return {error:'Your play balance is below the unlock price.'}
    s.unlocked.push(id)
-   s.cash=Math.max(s.cash-p.price,p.next.refill-p.reserved)
-   return progress(write(s))
+   if(s.swap)s.swap=false
+   else s.cash=Math.max(s.cash-p.price,p.next.refill)
+   const next=progress(write(s))
+   // Same-tab observers do not receive the browser's own storage event.
+   if(typeof dispatchEvent==='function')dispatchEvent(new Event('campaignchange'))
+   return next
   })
  }
  function reset(state){
   const s=load(),p=progress(s)
-  s.cash=Math.max(s.cash,p.refill-p.reserved)
+  s.cash=Math.max(s.cash,p.refill)
   write(s)
   if(state)previous=state.cash=s.cash
   return s.cash
@@ -975,7 +1021,11 @@ const Bank=(()=>{
   const change=state.cash-previous
   if(!change||!Number.isSafeInteger(change))return
   const s=load()
-  if(!blocked){s.cash=Math.max(0,s.cash+change);write(s)}
+  if(!blocked&&Number.isSafeInteger(s.cash+change)){
+   s.cash=Math.max(0,s.cash+change)
+   s.win=Math.max(s.win,change)
+   write(s)
+  }
   previous=state.cash=s.cash
  }
  function connect(id,state,refresh){
@@ -987,53 +1037,11 @@ const Bank=(()=>{
   }catch{}
   addEventListener('storage',e=>{if(e.key===key||!e.key)refresh()})
   addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+  addEventListener('campaignchange',refresh)
  }
  function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
 
- function placeTicket(ticket){
-  return begin(()=>{
-   const s=load()
-   if(!has('sports',s))return {error:'Unlock Sports in the Hub first.'}
-   if(!ticket||!['id','league','home','away','date'].every(k=>typeof ticket[k]==='string'&&ticket[k].trim())||ticket.home===ticket.away)return {error:'Invalid game. Refresh the board.'}
-   if(!valid(ticket.stake)||ticket.stake<100||ticket.stake>limits[s.unlocked.length]*100||ticket.stake>s.cash)return {error:'Choose an amount within your balance and bet limit.'}
-   if(s.tickets.some(t=>t.id===ticket.id))return {error:'You already have a ticket for this game.'}
-   if(!['home','away'].includes(ticket.side)||!['scheduled','live'].includes(ticket.state)||
-    !Number.isFinite(ticket.start)||!/^\d{8}$/.test(ticket.date)||
-    (ticket.state==='scheduled'&&Date.now()>=ticket.start)||
-    (ticket.state==='live'&&(!valid(ticket.homeScore)||!valid(ticket.awayScore))))return {error:'This market is closed. Refresh the board.'}
-   const row={...ticket,placed:Date.now(),status:'open',payout:0}
-   s.tickets.unshift(row)
-   s.cash-=ticket.stake
-   write(s)
-   return row
-  })
- }
- // A live ticket compares only points added after the confirmed snapshot.
- // The stake is returned on an equal score, void event or long data outage.
- function settleTicket(id,event){
-  return begin(()=>{
-   const s=load(),t=s.tickets.find(t=>t.id===id&&t.status==='open')
-   if(!t)return
-   const final=event?.id===id&&event.state==='final'&&valid(event.homeScore)&&valid(event.awayScore)
-   const expired=Date.now()>Math.max(t.placed,t.start)+72*3600000
-   if(!final&&!(event?.id===id&&event.state==='void')&&!expired)return
-   const home=final?event.homeScore-(t.state==='live'?t.homeScore:0):0
-   const away=final?event.awayScore-(t.state==='live'?t.awayScore:0):0
-   if(!final||home<0||away<0||event.home!==t.home||event.away!==t.away)t.status='void'
-   else{
-    t.finalHome=event.homeScore;t.finalAway=event.awayScore
-    t.status=home===away?'push':(home>away?'home':'away')===t.side?'won':'lost'
-   }
-   t.payout=t.stake*(t.status==='won'?2:t.status==='lost'?0:1)
-   t.closed=Date.now()
-   s.cash+=t.payout
-   s.tickets=s.tickets.filter(x=>x.status==='open'||x.closed>Date.now()-86400000*30)
-   write(s)
-   return t
-  })
- }
- // Guard game URLs as well as the Hub cards. The scoreboard is viewable
- // by everyone. Ticket placement checks the Sports unlock separately.
+ // Guard game URLs as well as Hub cards.
  function page(){
   if(typeof location==='undefined')return
   let path=location.pathname.toLowerCase()
@@ -1055,18 +1063,56 @@ const Bank=(()=>{
   document.documentElement.style.visibility='hidden'
   document.documentElement.inert=true
   const folder=location.pathname.includes('/tables/')?'tables':'slots'
-  location.replace('../index.html?v=reels1&locked='+encodeURIComponent(id)+'#'+folder)
+  location.replace('../index.html?v=classic2&locked='+encodeURIComponent(id)+'#'+folder)
  }
  guard()
+ function installDebug(){
+  if(blocked||!debugAddDollars||!document.getElementById('library'))return
+  const button=document.createElement('button')
+  button.type='button'
+  button.id='debugFunds'
+  button.title='Add play money for testing. This credit is excluded from winnings and peak balance.'
+  const label='Debug +$'+debugAddDollars.toLocaleString('en-US')
+  button.textContent=label
+  document.querySelector('main').prepend(button)
+  let timer
+  button.onclick=async e=>{
+   if(e.detail)button.blur()
+   if(blocked||button.disabled)return
+   button.disabled=true
+   try{
+    const added=await begin(()=>{
+     const s=load(),credit=debugAddDollars*100
+     if(!valid(s.cash+credit))return false
+     s.cash+=credit
+     s.debugCredit=(s.debugCredit||0)+credit
+     write(s)
+     return true
+    })
+    if(added)dispatchEvent(new StorageEvent('storage',{key}))
+    button.textContent=added?'Added $'+debugAddDollars.toLocaleString('en-US'):'Limit reached'
+    clearTimeout(timer)
+    timer=setTimeout(()=>{button.textContent=label},740)
+   }finally{button.disabled=false}
+  }
+ }
+ if(typeof document!=='undefined'&&document.getElementById?.('library'))installDebug()
  if(typeof window!=='undefined'){
   window.addEventListener('pageshow',e=>{if(e.persisted)guard()})
   window.addEventListener('storage',e=>{if(e.key===key||!e.key)guard()})
  }
- return {key,read,sync,begin,connect,sound,commit,reset,maxBet,resetAmount,betSteps,has,progress,purchase,placeTicket,settleTicket,tickets:()=>load().tickets}
+ return {key,read,sync,begin,connect,sound,commit,reset,maxBet,tableMaxBet,resetAmount,betSteps,has,progress,purchase}
 })()
 </script><script>// Shared play-money win cues. No game state, result generation or balance writes.
 window.Celebration=(()=>{
  'use strict'
+ // All durations in ms. Neither autoplay nor Fast mode changes these.
+ // Long themed counts may follow a recorded song or a bonus scene.
+ const timing=Object.freeze({
+  small:1220,big:2480,count:510,partial:670,
+  hold(multiple){return multiple>=8?this.big:multiple>1?this.small:this.partial},
+  tally(multiple){return multiple>=100?12000:multiple>=50?9000:multiple>=25?6500:multiple>=10?4000:this.big}
+ })
  const tau=2*Math.PI
  const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -1323,9 +1369,9 @@ window.Celebration=(()=>{
    v:rand(),angle:rand()*tau,delay:rand()*.45,size:.006+rand()*.024
   }))
   let w,h,r,stamp,frame
-  const started=performance.now(),duration=still?1.45:big?2.28:1.05
+  const started=performance.now(),duration=(big?timing.big:timing.small)/1000
   function draw(now){
-   const t=still?.79:Math.max(0,(now-started)/1000)
+   const t=still?.79:Math.max(0,(now-started)/1000)*(big?2.28:1.05)/duration
    const wi=canvas.clientWidth,hi=canvas.clientHeight
    const density=Math.min(2,devicePixelRatio||1,Math.sqrt(2600000/Math.max(1,wi*hi)))
    if(w!==wi||h!==hi||r!==density){
@@ -1392,7 +1438,7 @@ window.Celebration=(()=>{
     }
     c.restore()
    }
-   if(!still&&t<duration)frame=requestAnimationFrame(draw)
+   if(!still&&now-started<duration*1000)frame=requestAnimationFrame(draw)
   }
   draw(started)
   const timer=setTimeout(()=>{cancelAnimationFrame(frame);canvas.remove()},duration*1000)
@@ -1416,13 +1462,13 @@ window.Celebration=(()=>{
   const stop=play(context,output,big,index)
   const remove=(!still||big)?launch(big,'+'+dollars.format(amount),theme,still):null
   const pulse=still?null:balance?.animate?.([{color:'#fff9e5',textShadow:'0 0 14px #ffc254'},{color:'#ffda8b',offset:.65},{}],{duration:970})
-  active={stop,remove,pulse,timer:setTimeout(clear,big?2480:1220)}
+  active={stop,remove,pulse,timer:setTimeout(clear,big?timing.big:timing.small)}
   addEventListener('pointerdown',clear,true)
   addEventListener('keydown',clear,true)
   addEventListener('pagehide',clear)
   reduced.addEventListener('change',clear)
  }
- return {win,clear}
+ return {win,clear,timing}
 })()
 </script><script>// Shared slot controls. Only the speed preference survives navigation.
 // Each game counts its own paid rounds so free spins and bonus picks stay local.
@@ -1440,6 +1486,94 @@ const SlotPlay=(()=>{
   try{localStorage.setItem(speedKey,on?'1':'0')}catch{}
   return on
  }
+ // Blackwake's strip travels in symbol pitches. The same lift, cruise,
+ // brake and short spring return drive canvas, DOM and requestAnimationFrame.
+ const drums=Object.freeze({
+  first:730,interval:142,pitch:77,fastScale:.54,
+  stop(i){return this.first+i*this.interval},
+  scale(fast){return fast?this.fastScale:1},
+  distance(t,n){
+   const ramp=.09,brake=.14,v=n/(1-(ramp+brake)/2)
+   if(t>=1)return n
+   if(t>=.978)return n-.012*(1-t)/.022
+   if(t>=.95)return n+.046-.058*(t-.95)/.028
+   const p=Math.max(0,t/.95)
+   if(p<ramp)return v*p*p/(2*ramp)
+   if(p<1-brake)return v*(p-ramp/2)
+   const u=(1-p)/brake
+   return n-v*brake*u*u/2+.046*(1-u)**2
+  },
+  frames(n,span=n+3,extra=0){
+   const frames=[]
+   const key=offset=>frames.push({offset,transform:'translate3d(0,'+((this.distance(offset,n)-n-extra)*100/span)+'%,0)'})
+   for(let j=0;j<=5;j++)key(.95*.09*j/5)
+   for(let j=0;j<=8;j++)key(.95*(1-.14*(1-j/8)))
+   key(.978);key(1)
+   return frames
+  }
+ })
+ // The user's explicit choice can override the system default for reel travel.
+ let preference
+ try{preference=localStorage.getItem('slotHub.drums.1')}catch{}
+ const still=fallback=>preference==='classic'?false:preference==='still'?true:fallback
+ function setMotion(next){
+  preference=next
+  try{localStorage.setItem('slotHub.drums.1',next)}catch{}
+ }
+ // An extra input for the existing Spin button. Only the button may start
+ // a round. Pointer capture keeps one pull to a single native click.
+ function fitHandle(){
+  const spin=document.getElementById('spin')
+  const board=document.querySelector('.edge,.wood,#window,#board')
+  if(!spin||!board)return
+  const pull=document.createElement('button')
+  pull.type='button'
+  pull.className='machinePull'
+  pull.innerHTML='<i aria-hidden="true"></i><b aria-hidden="true"></b>'
+  pull.title='Pull down or click to spin'
+  document.body.append(pull)
+  const sync=()=>{
+   const blocked=spin.disabled||!!document.querySelector('dialog[open]')||/skip|stop|collect|refill|continue|take|bonus|win|reset/i.test(spin.textContent+' '+(spin.getAttribute('aria-label')||''))
+   pull.disabled=blocked
+   pull.setAttribute('aria-label','Pull handle · '+(spin.getAttribute('aria-label')||spin.textContent.trim()))
+  }
+  const fit=()=>{
+   const r=board.getBoundingClientRect(),left=board.classList.contains('wood')
+   const room=left?r.left:innerWidth-r.right
+   pull.hidden=room<56||r.height<130||r.bottom<0||r.top>innerHeight
+   pull.style.left=Math.round(left?r.left-51:r.right-1)+'px'
+   pull.style.top=Math.round(r.top+r.height*.45-80)+'px'
+   pull.classList.toggle('port',left)
+  }
+  const observer=new MutationObserver(sync)
+  observer.observe(spin,{attributes:true,childList:true,subtree:true,characterData:true})
+  new ResizeObserver(fit).observe(board)
+  addEventListener('resize',fit);addEventListener('scroll',fit,{passive:true})
+  document.fonts?.ready.then(fit)
+  sync();fit()
+  let y,drag=0
+  pull.onpointerdown=e=>{
+   if(e.button||pull.disabled||!e.isPrimary)return
+   pull.setPointerCapture(e.pointerId);y=e.clientY;drag=0
+   pull.classList.add('pulling')
+  }
+  pull.onpointermove=e=>{
+   if(y===undefined||!pull.hasPointerCapture(e.pointerId))return
+   drag=e.clientY-y
+   pull.style.setProperty('--draw',Math.min(100,Math.max(0,drag))+'px')
+  }
+  pull.onlostpointercapture=()=>{pull.classList.remove('pulling');y=undefined;pull.style.removeProperty('--draw')}
+  pull.onclick=e=>{
+   sync()
+   if(pull.disabled||e.detail&&drag< -10||!spin.getClientRects().length)return
+   spin.click()
+  }
+  spin.addEventListener('click',()=>{
+   if(pull.hidden||pull.disabled||still(matchMedia('(prefers-reduced-motion: reduce)').matches))return
+   pull.querySelector('b').animate([{translate:'0 0'},{translate:'0 77px',offset:.32},{translate:'0 -5px',offset:.83},{translate:'0 0'}],365)
+  },true)
+ }
+ addEventListener('DOMContentLoaded',fitHandle,{once:true})
  const price=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
  const presets=[5,10,25,50,100]
  let stopAtFive=false
@@ -1453,8 +1587,12 @@ const SlotPlay=(()=>{
    '<div class="planLabel">Choose a count to start</div>'+
    '<div id="counts">'+presets.map((n,i)=>'<button type="button" data-n="'+n+'" data-choice="'+i+'"><b>'+n+'</b><span>spins</span><small>'+price.format(n*bet)+' max</small></button>').join('')+'</div>'+
    '<div class="planSwitches"><button type="button" id="autoFast">Fast mode</button><button type="button" id="planLimit" aria-pressed="false">Stop on 5× or more</button></div>'+
-   '<p class="planHelp">Stop or Esc ends the run after the current spin. Leaving the tab or running low on funds also stops Auto Spin.'+(note?' '+note:'')+'</p>'
+   '<button type="button" id="classicDrums"></button><p class="planHelp">Fast changes the roll only. Win timing stays the same. Stop or Esc ends the run after the current spin. Leaving the tab or running low on funds also stops Auto Spin.'+(note?' '+note:'')+'</p>'
   document.body.append(box)
+  const drumsBtn=box.querySelector('#classicDrums')
+  const label=()=>{drumsBtn.textContent='Reel motion · '+({classic:'Classic',still:'Still'}[preference]||'System')}
+  label()
+  drumsBtn.onclick=()=>{setMotion(preference==='classic'?'still':preference==='still'?'system':'classic');label()}
   const fastBtn=box.querySelector('#autoFast'),limit=box.querySelector('#planLimit')
   fastBtn.setAttribute('aria-pressed',String(fast))
   fastBtn.onclick=()=>fastBtn.setAttribute('aria-pressed',String(toggle()))
@@ -1471,7 +1609,7 @@ const SlotPlay=(()=>{
   }
   box.showModal()
  }
- return {speed,setSpeed,choose,stopAt:payoutMultiple=>stopAtFive&&payoutMultiple>=5}
+ return {drums,still,setMotion,speed,setSpeed,choose,stopAt:payoutMultiple=>stopAtFive&&payoutMultiple>=5}
 })()
 </script><script>// A single transient particle layer per cabinet. Positions follow the real
 // board, including portrait layouts. No game random stream is sampled here.
@@ -1616,7 +1754,7 @@ const ReelFX=(()=>{
    return board.getBoundingClientRect()
   }
   function spray(x,y,size,count,kind,delay=0){
-   const at=performance.now()+delay,pace=quick?.73:1
+   const at=performance.now()+delay,pace=quick&&kind!=='prize'?.73:1
    const prize=kind==='prize',start=kind==='start'
    const float=shape==='bubble'||shape==='fire'||shape==='pearl'
    if(!start)particles.push({at,x,y,vx:0,vy:0,gravity:0,wave:prize?1:.19,r:size*.54,life:pace*(prize?420:300)})
@@ -2706,7 +2844,7 @@ function scheduleAuto(){
  }
  if(document.hidden||state.played>=18)return stopAuto()
  spin(false,0,true)
- },state.fast?160:650)
+ },state.fast&&!state.win?160:650)
 }
 function showSpeed(){
  $('fast').setAttribute('aria-pressed',String(!!state.fast))
@@ -3209,7 +3347,7 @@ state.fast=SlotPlay.speed(state.fast)
 const reelFX=ReelFX.create('golf',$('grid'),5,()=>reduced())
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
 limitStake()
-$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=reels1':'index.html?v=reels1'}
+$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=classic2':'index.html?v=classic2'}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -3571,7 +3709,7 @@ async function rollReels(cols){
  // affect how long the remaining reels take or what they pay.
  let flags=0
  const trigger=cols.findIndex(col=>(flags+=col.filter(s=>s===8).length)>=2)
- const run={skip:false,start:performance.now(),still:state.still||reduced(),pace:state.fast?.45:1,
+ const run={skip:false,start:performance.now(),still:SlotPlay.still(state.still||reduced()),pace:SlotPlay.drums.scale(state.fast),
  trigger:flags===2&&trigger<4?trigger:5,landed:0,pulse:0,nextBeat:0}
  run.signal=new Promise(resolve=>run.finish=resolve)
  reelRun=run
@@ -3586,13 +3724,7 @@ async function rollReels(cols){
  $('spin').disabled=true
  reelRun=null
 }
-function stripDistance(t,steps){
- const ramp=.16,coast=.66,brake=.92,velocity=steps/.71
- if(t<ramp)return velocity*t*t/(2*ramp)
- if(t<coast)return velocity*(t-ramp/2)
- if(t<brake)return steps-velocity*(brake-t)**2/(2*(brake-coast))
- return steps+.105*Math.sin(Math.PI*(t-brake)/.08)
-}
+function stripDistance(t,steps){return SlotPlay.drums.distance(t,steps)}
 function bonusPulse(beat){
  const pitch=[294,370,440,494,587,659,740,880,988,1109,1175][Math.min(beat,10)]
  sample('chip',0,.073,1+Math.min(beat,8)*.055,.36,530)
@@ -3626,14 +3758,15 @@ async function rotateReel(el,arr,i,run){
  else{
  // Feed the strip down one symbol at a time. Five cells cover the three
  // visible rows and both edges, even while the machine is settling.
- const normal=(780+i*125)*run.pace,triggerAt=(780+run.trigger*125)*run.pace
+ const normal=SlotPlay.drums.stop(i)*run.pace,triggerAt=SlotPlay.drums.stop(run.trigger)*run.pace
  // The fast strip runs independently of the final symbols. Give the fifth
  // reel its own beat, even when flag two arrives on the fourth reel.
  const boosted=i>run.trigger,tail=((i-run.trigger)*410+(i===4?550:0))*Math.max(.6,run.pace)
  const duration=boosted?triggerAt+tail:normal
- const startRow=boosted?stripDistance(triggerAt/normal,7+i):0
+ const travelRows=Math.round(SlotPlay.drums.stop(i)/SlotPlay.drums.pitch)
+ const startRow=boosted?stripDistance(triggerAt/normal,travelRows):0
  const brake=54,settle=35,cruise=tail-settle-brake/2
- const steps=boosted?Math.ceil(startRow+cruise*(i===4?.052:.047)):7+i
+ const steps=boosted?Math.ceil(startRow+cruise*(i===4?.052:.047)):travelRows
  const strip=[...arr,...Array.from({length:steps-3},()=>Math.floor(Math.random()*9))]
  const icons=art.map((_,j)=>icon(j))
  const nodes=[...el.children]
@@ -3647,7 +3780,7 @@ async function rotateReel(el,arr,i,run){
  function frame(now){
  if(run.skip){resolve();return}
  const elapsed=Math.min(duration,Math.max(0,now-run.start)),t=elapsed/duration
- let distance=stripDistance(elapsed/normal,7+i)
+ let distance=stripDistance(elapsed/normal,travelRows)
  if(boosted&&elapsed>=triggerAt){
  // Keep the strip at speed until a short mechanical brake and spring stop.
  const remaining=duration-elapsed,u=1-remaining/tail
@@ -3764,7 +3897,7 @@ function coinRain(ms,final=true){
 }
 function bigWinTime(prize,bet){
  const multiple=prize/bet
- return multiple>=100?12000:multiple>=50?9000:multiple>=25?6500:multiple>=10?4000:0
+ return multiple>=10?Celebration.timing.tally(multiple):0
 }
 // Emit from the sidelines. Keep the center clear even in portrait mode.
 function sidelines(multiplier){
@@ -4149,15 +4282,14 @@ async function playHole(free,prizeBet){
  $('flash').innerHTML=(path?'Free Gimme!':k===0&&!free?'Partial return':['Par','Par','Birdie!','Eagle!','Albatross!'][k])+'<b>'+money(base)+'</b>'
  if(k>=3){sidelines(base/bet);victoryMusic(rise.end+.055);if(!r.bonus)applause()}
  const start=state.cash-state.win
- const quick=state.fast&&k<3&&!free&&!path
- const duration=k>=3?1050:free||path?660:quick?300:460
+ const duration=k>=3?1050:free||path?660:Celebration.timing.count
  if(k>=3)coinRain(duration)
  if(k>=3||free||path)countUp($('flash').querySelector('b'),0,base,duration)
  countUp($('win'),carried,carried+base,duration)
  countUp($('balance'),start,start+base,duration)
  coins($('flash'),$('win'),3+2*k)
  if(k||free)celebrate($('flash'))
- await sleep(k>=3?duration+350:quick?Math.max(440+50*k,rise.end*1000):790+100*k);$('flash').textContent=''
+ await sleep(Math.max(Celebration.timing.hold(base/bet),(rise?.end||0)*1000));$('flash').textContent=''
  }
  }
  if(r.bonus){
@@ -4199,12 +4331,12 @@ async function playHole(free,prizeBet){
  await sleep(1200);$('flash').textContent=''
  }
  if(autoLeft&&!finishing&&log&&SlotPlay.stopAt(log.total/log.bet))stopAuto()
- if(net>0){
+ if(net>0&&!extended&&!(r.bonus&&bigWinTime(state.win-base-extra,bet))){
  reelFX.prize([...$('grid').querySelectorAll('.cell.hit')],state.win>=5*bet,$('balance'))
  // Keep the full-screen effect, but let Fairway's own fanfare play alone.
  const fanfare=base>=5*bet||state.win-base-extra>=5*bet||performance.now()<victoryUntil
  const context=state.muted||fanfare?null:ctx
- window.Celebration?.win({amount:net/100,big:state.win>=8*bet,context,output:context?mixBus():null,balance:$('balance'),theme:'#29bc75',quietMotion:state.still})
+ window.Celebration?.win({amount:net/100,big:false,context,output:context?mixBus():null,balance:$('balance'),theme:'#29bc75',quietMotion:state.still})
  }
  $('grid').classList.remove('freeReels')
  holeResult(extra?'Found a ball +'+money(extra):joke,free&&!state.win)
@@ -4456,9 +4588,10 @@ $('leaveRoom').onclick=()=>{
  if(close)dialog.close()
 }
 addEventListener('pagehide',leave)
+const shareLink=location.protocol==='https:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)
 function inviteURL(){
- const published='https://proche23.github.io/fairway-fortune/Fairway%20Fortune.html?v=reels1'
- const url=location.protocol==='file:'?new URL(published):new URL(location.href)
+ if(!shareLink)return ''
+ const url=new URL(location.pathname,location.origin)
  url.hash='join='+session.code
  return url.href
 }
@@ -4475,8 +4608,9 @@ async function copy(value,label){
  }
 }
 $('copyCode').onclick=()=>copy(session.code,'Code')
+$('copyLink').hidden=!shareLink
 $('copyLink').onclick=()=>copy(inviteURL(),'Invite link')
-$('shareLink').hidden=!navigator.share
+$('shareLink').hidden=!shareLink||!navigator.share
 $('shareLink').onclick=async()=>{
  const url=inviteURL()
  try{await navigator.share({title:'Fairway Fortune',text:'Join me in Fairway Fortune. My code is '+session.code+'.',url})}
@@ -4508,11 +4642,12 @@ function disconnected(s){
  if(s.phase==='connecting')return reset('Couldn’t join. Check the code and ask your friend to keep the game open.')
  if(!s.host)return ended(s,'Your friend disconnected.')
  s.link=null;s.phase='waiting';s.history=[]
- s.notice='Your friend left. They can rejoin with this code.'
+ s.notice='Your friend left. They can rejoin for five minutes.'
+ s.timeout=setTimeout(()=>{if(session===s&&s.phase==='waiting')ended(s,'Code expired. Create a new room.')},300000)
  status('');render()
 }
 function attach(s,link){
- let accepted=false,closed=false
+ let accepted=false,closed=false,windowStart=0,count=0
  const isCurrent=()=>session===s&&!closed&&(!accepted||s.link===link)
  const timeout=setTimeout(()=>{if(!accepted)link.close()},12000)
  const drop=()=>{
@@ -4527,6 +4662,8 @@ function attach(s,link){
  })
  link.on('data',m=>{
   if(!isCurrent()||!m||typeof m!=='object')return
+  if(Date.now()-windowStart>5000){windowStart=Date.now();count=0}
+  if(++count>120){drop();link.close();return}
   if(!accepted){
    if(!s.host&&m.type==='full')return reset('That room already has two golfers. Ask for a new code.')
    if(m.type!==(s.host?'join':'welcome'))return
@@ -4582,6 +4719,7 @@ async function connect(host){
    s.started=true
    if(host){
     clearTimeout(s.timeout)
+    s.timeout=setTimeout(()=>{if(active()&&s.phase==='waiting')ended(s,'Code expired. Create a new room.')},900000)
     s.phase='waiting';render()
    }else attach(s,peer.connect(prefix+code,{reliable:true,serialization:'json'}))
    s.pulse=setInterval(()=>{

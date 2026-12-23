@@ -58,12 +58,27 @@ const RouletteWheel=(()=>{
    disc.fillStyle=gradient(disc.createLinearGradient(-16,0,16,0),gold);disc.fillRect(-16,-165,32,165);knob(28,-165)
  }
  knob(68,0);knob(44,0)
+ // Bake the rim marks once when bets change. The marks turn with their
+ // pockets, and no animation callback changes the selected outcome.
+ const marks=layer()
+ function cover(numbers){
+   marks.clearRect(-540,-540,1080,1080)
+   marks.save()
+   marks.lineWidth=13;marks.strokeStyle='#fff18a'
+   marks.shadowBlur=12;marks.shadowColor='#ffc341'
+   for(const n of numbers){
+    const center=order.indexOf(n)*arc-pi/2
+    marks.beginPath();marks.arc(0,0,419,center-arc*.4,center+arc*.4);marks.stroke()
+   }
+   marks.restore()
+   paint(angle,ballAngle,ballRadius)
+ }
  const shine=gradient(screen.createLinearGradient(-315,-310,315,310),'fffacf08 ffffff29 fffbda04 18060233 00000008')
  const pearl=gradient(screen.createRadialGradient(-7,-9,2,0,0,22),'ffffff fffffa fcefcf ccbfaa 837369')
  let angle=0,ballAngle=.32,ballRadius=480
  function paint(rotation,b,r,lift=0){
    screen.drawImage(rim.canvas,-540,-540)
-   screen.save();screen.rotate(rotation);screen.drawImage(disc.canvas,-540,-540);screen.restore()
+   screen.save();screen.rotate(rotation);screen.drawImage(disc.canvas,-540,-540);screen.drawImage(marks.canvas,-540,-540);screen.restore()
    circle(screen,431,shine)
    screen.save();screen.translate(Math.sin(b)*r,-Math.cos(b)*r)
    if(lift){
@@ -75,12 +90,8 @@ const RouletteWheel=(()=>{
  }
  paint(angle,ballAngle,ballRadius)
  function spin(n,tick,launch){
-   const view=document.getElementById('spinView'),skip=document.getElementById('skip')
-   const home=canvas.parentNode
+   const view=canvas.parentNode,skip=document.getElementById('skip')
    const call=document.getElementById('spinCall')
-   document.getElementById('croupier').textContent=Table.dealer
-   call.textContent='No more bets'
-   view.insertBefore(canvas,skip);view.showModal()
    const reduced=!Table.animate
    const hands=new DealerHands(view)
    const {ease,sweep}=DealerHands
@@ -104,7 +115,7 @@ const RouletteWheel=(()=>{
    const speed=(travel+exit)*1.8/(duration*.83)
    const windup=1.43,flickTime=116,flickPower=speed*flickTime/(windup-exit)
    const start=performance.now()
-   let frameId,last=-1,rolling,launched=false
+   let frameId,last=-1,rolling,launched=false,finished=false
    function gesture(ms,rotor){
      const unit=center.width/1080
      const lift=ease(ms,224,362)-ease(ms,release-flickTime,release)
@@ -142,17 +153,34 @@ const RouletteWheel=(()=>{
      return {a,r,lift}
    }
    return new Promise(resolve=>{
+     function escape(e){
+       if(e.key==='Escape'&&!document.querySelector('dialog[open]'))finish()
+     }
      function finish(){
+       if(finished)return
+       finished=true
+       removeEventListener('keydown',escape)
+       skip.onclick=null
        cancelAnimationFrame(frameId)
        rolling?.stop()
        hands.hide()
+       marks.clearRect(-540,-540,1080,1080)
        angle=target;ballAngle=0;ballRadius=320
        paint(angle,ballAngle,ballRadius)
-       home.prepend(canvas);view.close()
+       // A fixed gold pocket at twelve o'clock, aligned with the stopped ball.
+       screen.save()
+       screen.strokeStyle='#fff599';screen.lineWidth=7
+       screen.shadowColor='#ffc431';screen.shadowBlur=12
+       screen.beginPath()
+       screen.arc(0,0,427,-pi/2-arc/2,-pi/2+arc/2)
+       screen.arc(0,0,285,-pi/2+arc/2,-pi/2-arc/2,true)
+       screen.closePath();screen.stroke()
+       screen.restore()
+       canvas.setAttribute('aria-label','Single-zero roulette wheel. Landed on '+n+' '+hue(n))
        resolve()
      }
      skip.onclick=finish
-     view.oncancel=e=>{e.preventDefault();finish()}
+     addEventListener('keydown',escape)
      function frame(now){
        const ms=Math.max(0,now-start)
        const p=Math.max(0,Math.min(1,(ms-release)/duration))
@@ -189,6 +217,6 @@ const RouletteWheel=(()=>{
      frameId=requestAnimationFrame(frame)
    })
  }
- return {spin,hue}
+ return {spin,hue,cover}
 })()
 

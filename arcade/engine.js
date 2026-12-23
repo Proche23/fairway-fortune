@@ -225,7 +225,20 @@ const Reels=(()=>{
     f.label='Treasure dive'
    }
   }
-  if(g.type==='ways')ways()
+  // Each marked stop has three equally likely positions, one pays.
+  // This draw replaces the ordinary round. No extra stake or bonus chain.
+  if(g.special&&int(10)===0){
+   const {name,spots,pays}=g.special
+   const b=Array.from({length:g.cols},()=>Array(g.rows).fill(14)),lit=[]
+   for(const k of spots){
+    const on=int(3)===0
+    b[Math.floor(k/10)][k%10]=on?12:13
+    if(on)lit.push(k)
+   }
+   const f=add(b,'special',name,{lit})
+   if(pays[lit.length])hit(f,name+' · '+lit.length+' of 5',lit,pays[lit.length])
+  }
+  else if(g.type==='ways')ways()
   else if(g.type==='lines')tracks()
   else cascade()
   let units=0

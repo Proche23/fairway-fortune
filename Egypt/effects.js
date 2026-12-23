@@ -90,7 +90,7 @@ function showPayout(amount,label,duration){
 // All winnings have already settled in the wallet. Only the display counts up.
 async function countWin(amount,bet,full,summary){
  const ratio=amount/(bet*100)
- const duration=ratio>=100?14000:ratio>=50?11000:ratio>=25?8000:ratio>=10?4600:2500
+ const duration=Celebration.timing.tally(ratio)
  const stages=ratio>=100?5:ratio>=50?4:ratio>=25?3:ratio>=10?2:1
  const names=['Big win','Mega win','Massive win','Royal treasure','Pharaoh’s fortune']
  const title=full?'Sun Gate · 1,000×':summary?'Bonus total':names[stages-1]

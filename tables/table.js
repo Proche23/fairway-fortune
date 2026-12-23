@@ -2,7 +2,7 @@ const Table=(()=>{
  const state={muted:false,volume:50}
  const head=document.createElement('header')
  head.className='table-header'
- head.innerHTML=`<a href="../index.html?v=ladder1#tables" aria-label="Back to Game Hub">‹ Hub</a>
+ head.innerHTML=`<a href="../index.html?v=classic2#tables" aria-label="Back to Game Hub">‹ Hub</a>
  <div class="table-title"><div class="brand">${document.body.dataset.game}</div><span id="tableMax" role="status"></span></div>
  <div class="purse"><small>Play balance</small><b></b></div>
  <button class="speaker"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path/></svg></button>
@@ -16,12 +16,14 @@ const Table=(()=>{
  const maxLabel=head.querySelector('#tableMax')
  const tray=document.querySelector('#chips')
  const additive=tray.hasAttribute('data-additive')
+ const denominations=Object.freeze([1,5,10,25,100,500])
  let maxShown,locked=false,selected=1
  function lock(disabled){
    locked=disabled
    for(const button of tray.children){
      const value=Number(button.dataset.value)
      const over=value>maxShown
+     button.hidden=over
      button.disabled=locked||over
      button.classList.toggle('above-limit',over)
      button.title=over?'Over the current $'+maxShown+' maximum':''
@@ -29,9 +31,10 @@ const Table=(()=>{
    }
  }
  function syncLimit(){
-   const max=Bank.maxBet()
+   const max=Bank.tableMaxBet()
    if(maxShown===max)return false
    maxShown=max
+   tray.classList.toggle('high',max>=500)
    if(selected>max)selected=1
    maxLabel.textContent='Max bet $'+max
    limitNote.textContent='Your current maximum is $'+max+
@@ -46,13 +49,21 @@ const Table=(()=>{
  }
  syncLimit()
  function canAdd(current,amount){
-   const max=Bank.maxBet()
+   const max=Bank.tableMaxBet()
    if(current+amount<=max)return true
    say('Max bet $'+max+'. '+(current<max?'Choose a chip of $'+(max-current)+' or less.':'No room for another chip.'))
    return false
  }
+ function doubleButton(current,last,busy){
+   const button=document.getElementById('doubleBet')
+   const amount=2*(current||last)
+   const reason=!amount?'Place a bet first':amount>maxShown?'Above the table limit':amount>Bank.read()/100?'Above your balance':''
+   button.disabled=busy||!!reason
+   button.title=reason||'Double '+(current?'these bets':'the last round')+' to $'+amount.toLocaleString('en-US')
+   button.setAttribute('aria-description',button.title)
+ }
  function cleared(){
-   say('Max bet $'+Bank.maxBet()+'. Unplayed bets above the limit were cleared.')
+   say('Max bet $'+Bank.tableMaxBet()+'. Unplayed bets above the limit were cleared.')
  }
  rules.insertAdjacentHTML('afterbegin','<button class="dismiss">Close</button>')
  rules.querySelector('.dismiss').onclick=()=>rules.close()
@@ -179,7 +190,7 @@ const Table=(()=>{
    tray.replaceChildren()
    values.forEach((v,i)=>{
      const b=document.createElement('button')
-     b.type='button';b.style.setProperty('--ink',['#42607a','#b5213c','#1859ac','#087452','#271e36'][i%5])
+     b.type='button';b.style.setProperty('--ink',['#42607a','#b5213c','#1859ac','#087452','#271e36','#692c89'][i])
      b.innerHTML='<span>$'+v+'</span>'
      b.dataset.value=v
      if(additive)b.setAttribute('aria-label','Add $'+v)
@@ -206,8 +217,8 @@ const Table=(()=>{
    }
  }
  return {say,skip,onUndo,get dealer(){return bar.querySelector('b').textContent},get animate(){return motion.checked},
- cash:()=>Bank.read()/100,credit:v=>change(v,1),audio,get output(){return output},click,chips,win,lock,
- get chip(){return selected},get maxBet(){return Bank.maxBet()},canAdd,cleared,
+ cash:()=>Bank.read()/100,credit:v=>change(v,1),audio,get output(){return output},click,chips,denominations,win,lock,
+ get chip(){return selected},get maxBet(){return Bank.tableMaxBet()},canAdd,cleared,doubleButton,
  // Cap the opening stake only. Blackjack may match a paid bet on a double or split.
  pay:(v,carried=0)=>canAdd(carried,v)&&change(v,-1),matchStake:v=>change(v,-1)}
 })()

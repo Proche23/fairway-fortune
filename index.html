@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#082829">
 <title>Game Hub • Choose a game</title>
-<link rel="stylesheet" href="hub.css?v=ladder1">
+<link rel="stylesheet" href="hub.css?v=classic2">
+<link rel="stylesheet" href="rankings.css?v=classic2">
 </head>
 <body>
 <main>
@@ -20,15 +21,16 @@
   <div><b id="target"></b><span id="short"></span></div>
   <progress id="meter" aria-label="Next unlock"></progress>
  </div>
- <div class="limit"><small>Max bet</small><b id="max"></b></div>
+ <div class="limit"><small>Slot max</small><b id="max"></b><small>Table max</small><b id="tableLimit"></b></div>
  <button id="guide" aria-haspopup="dialog">Level guide</button>
 </div>
-<div id="reserved" hidden></div>
 <div id="message" role="status"></div>
 <nav class="categories" aria-label="Game categories">
  <a href="#all">All Games</a><a href="#slots">Slots</a><a href="#tables">Table Games</a>
- <a href="sports/index.html?v=reels1" class="scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h6l3-9 4 18 3-9h6"/></svg>Sports</a>
+ <a href="#leaderboards" class="scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6M12 14v6m-5 1h10"/></svg>Global Leaderboards</a>
 </nav>
+<div id="rankings" hidden></div>
+<div id="library">
 <div class="heading"><h2>Play now</h2><small id="count"></small></div>
 <section id="play" aria-label="Unlocked games"></section>
 <div id="choose">
@@ -36,9 +38,9 @@
  <p id="chooseHint"></p>
  <section id="locked" aria-label="Games to unlock"></section>
 </div>
-<details id="returns"><summary>100% play-dollar return target</summary><p>The 18 casino games aim to return $100 for every $100 wagered over many completed rounds at a fixed bet, including bonuses. A single session can finish above or below that amount.</p><p>Blackjack assumes the Guide with enough credits to double and split. Draw Poker assumes Best hold. Fairway Fortune assumes completed solo courses and a continuing pot. Some slots use simulation estimates.</p><p>Sports Picks pays according to actual results. Its return depends on your picks. Refills and game unlocks are separate from payouts.</p></details>
+<details id="returns"><summary>100% play-dollar return target</summary><p>The 18 casino games aim to return $100 for every $100 wagered over many completed rounds at a fixed bet, including bonuses. A single session can finish above or below that amount.</p><p>Blackjack assumes basic strategy with enough credits to double and split. Draw Poker assumes Best hold. Fairway Fortune assumes completed solo courses and a continuing pot. Some slots use simulation estimates.</p><p>Refills and game unlocks are separate from payouts.</p></details>
+</div>
 <p class="note">Play dollars only. No cash value, deposits or paid upgrades.<br>Progress is saved in this browser on this device.</p>
-<a class="source" id="provider" hidden href="https://sportscore.com/" rel="dofollow" title="Sports data by SportScore">Powered by SportScore</a>
 </main>
 <dialog id="unlock" aria-labelledby="name">
  <form method="dialog"><button aria-label="Close" class="close">×</button></form>
@@ -58,15 +60,14 @@
  <div class="dialogBody">
  <h2 id="levelTitle">Level guide</h2>
  <p>Pick any locked game when your balance reaches its price. Spend play dollars once to keep the game and move up one level.</p>
- <p>Each unlock raises your free refill and max opening bet. Keep any money left over. If you have less than the new refill, we top you up.</p>
- <p>Use Refresh Funds anytime you fall below that level’s refill. Open sports stakes count toward it. Blackjack doubles and splits can add to an opening bet.</p>
- <table><thead><tr><th>Level</th><th>Free refill</th><th>Max bet</th><th>Next game</th></tr></thead><tbody id="ladder"></tbody></table>
+ <p>Each unlock raises your free refill and bet limits for slots and tables. Keep any money left over. If you have less than the new refill, we top you up.</p>
+ <p>Use Refresh Funds anytime you fall below that level’s refill. Blackjack doubles and splits can add to an opening bet.</p>
+ <table><thead><tr><th>Level</th><th>Free refill</th><th>Slots</th><th>Tables</th><th>Next game</th></tr></thead><tbody id="ladder"></tbody></table>
  </div>
 </dialog>
-<script src="wallet.js?v=reels1"></script>
-<script src="arcade/games.js?v=par100"></script>
-<script src="sports/feed.js?v=ladder1"></script>
-<script src="sports/settle.js?v=ladder1"></script>
-<script src="hub.js?v=reels1"></script>
+<script src="wallet.js?v=classic2"></script>
+<script src="arcade/games.js?v=classic2"></script>
+<script src="rankings.js?v=classic2"></script>
+<script src="hub.js?v=classic2"></script>
 </body>
 </html>

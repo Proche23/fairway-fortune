@@ -46,6 +46,11 @@ function header(f){
  $('format').textContent=left
  $('mechanic').textContent=right
  const badge=$('emblem')
+ if(f?.mode==='special'){
+  cabinet.guide(f)
+  return
+ }
+ badge.querySelectorAll(':scope > i').forEach(dot=>dot.remove())
  const levels=crown?3:game.id==='sugar'?5:game.id==='ember'?f?.mode==='hold'?3:4:0
  if(!levels)return
  const n=crown?f?report.count(f,11):0:game.id==='sugar'?f?.paid?report.factor(f):1:f?.mode==='hold'?f.left:f?report.count(f,10):0
@@ -71,8 +76,10 @@ const icons=bounds[game.index].map(([x,y,w,h],i)=>{
  const scale=89/Math.max(w,h)
  return '<span aria-hidden="true" class="art" style="width:'+w*scale+'cqmin;height:'+h*scale+'cqmin;background-size:'+125400/w+'% '+125400/h+'%;background-position:'+x*100/(1254-w)+'% '+y*100/(1254-h)+'%"></span>'
 })
+const cabinet=createCabinet({game,icons,note,sample})
 function tile(s,value=0,stake=bet,boost=false){
  if(s<0)return ''
+ if(s>=12)return cabinet.stamp(s)
  if(s===Reels.COIN)return '<span class="moneycoin">'+times(value||100)+'</span>'
  if(s===Reels.SCATTER)return '<span class="magic scatter">'+(crown?'DIVE':'FREE')+'</span>'
  if(s===Reels.WILD)return game.id==='dragon'||boost?'<span class="magic multi">WILD<br>2×</span>':'<span class="magic">WILD</span>'
@@ -81,7 +88,7 @@ function tile(s,value=0,stake=bet,boost=false){
 }
 function cell(s,value,add='',stake=bet,x){
  const boost=game.id==='heist'&&x===2
- const name=game.symbols[s]||({9:game.id==='dragon'||boost?'Wild 2×':'Wild',10:'Gold coin',11:crown?'DIVE':'FREE'})[s]||'Empty'
+ const name=game.symbols[s]||({12:game.symbols[game.special.icon]+' lit',13:'Unlit target',14:'Background',9:game.id==='dragon'||boost?'Wild 2×':'Wild',10:'Gold coin',11:crown?'DIVE':'FREE'})[s]||'Empty'
  return '<div role="img" aria-label="'+name+(value?' '+(game.id==='tide'?cash(value*stake):times(value)):'')+'" class="cell '+add+'">'+tile(s,value,stake,boost)+'</div>'
 }
 const reels=Array.from({length:game.cols},()=>{
@@ -93,6 +100,7 @@ const reels=Array.from({length:game.cols},()=>{
 function show(f,stake=bet){
  endInspect()
  frame={...f,stake}
+ cabinet.setup(f)
  $('effects').replaceChildren()
  $('lines').replaceChildren()
  $('reels').classList.remove('hasWin')
@@ -111,7 +119,9 @@ function ticker(message,won=false){
 // The shared picker starts a finite set of paid spins. The plan lives in
 // this page only. A stopped plan can never pass the wallet's lock later.
 let fast=SlotPlay.speed(),plan=null
-const pace=()=>fast?.47:1
+// Payout and feature presentations always use wall time.
+let rolling=false
+const pace=()=>rolling?SlotPlay.drums.scale(fast):1
 const reelFX=ReelFX.create(game.id,$('field'),game.cols,()=>motion.matches||skipping)
 const atmosphere=()=>reelFX.atmosphere(document.querySelector('.scene'))
 atmosphere()
@@ -133,7 +143,7 @@ function nextSpin(r){
  if(!plan)return
  if(!plan.left||SlotPlay.stopAt(r.units/100)||document.hidden||Bank.read()<bet*100)return stopAuto()
  // Keep a profitable result visible, especially the full-screen celebration.
- const delay=r.units>=800?(fast?1500:2450):r.units>100?(fast?600:1210):r.units?(fast?380:670):(fast?175:405)
+ const delay=r.units?Celebration.timing.hold(r.units/100):(fast?175:405)
  const active=plan
  plan.timer=setTimeout(()=>{
   if(plan!==active)return
@@ -284,7 +294,7 @@ function mark(f,pulse=true){
  if(!wins.size)return
  if(pulse&&!skipping&&!motion.matches)$('field').classList.add('paying')
  $('reels').classList.add('hasWin')
- if(game.id==='sugar')f.hits.forEach((h,i)=>h.cells.forEach(k=>atCell(k).classList.add('cluster'+(i%3+1))))
+ if(game.id==='sugar'&&f.mode!=='special')f.hits.forEach((h,i)=>h.cells.forEach(k=>atCell(k).classList.add('cluster'+(i%3+1))))
  wins.forEach(k=>{
   const el=reels[Math.floor(k/10)].firstElementChild.children[k%10]
   el.classList.add('win')
@@ -356,7 +366,10 @@ function inspect(x,y){
  const names=game.symbols
  const row=game.pays[s]
  let info
- if(row){
+ if(frame.mode==='special'){
+  info=game.special.name+' · '+frame.lit.length+' of 5 lit · '+times(frame.paid)
+  for(const k of game.special.spots)atCell(k).classList.add('studied')
+ }else if(row){
   info=names[s]+' · '+row.map((pay,i)=>matchSizes[i]+' = '+times(pay)).join('   ')
   if(game.id==='sugar'){
    const group=new Set(),search=[x*10+y]
@@ -387,7 +400,7 @@ function inspect(x,y){
  if(game.id==='disco'&&s===0)info+=' on a line · 3 anywhere spin the wheel.'
  if(game.id==='tide'&&frame.values?.[key])info=cash(frame.values[key]*frame.stake)+(frame.label?' caught':' with Captain')+' · Lines · '+info
  if(game.id==='heist'&&s===9&&(x===1||x===3))atCell((4-x)*10+y).classList.add('studied')
- const way=game.type==='ways'&&frame.hits.find(h=>h.cells.includes(key))
+ const way=frame.mode!=='special'&&game.type==='ways'&&frame.hits.find(h=>h.cells.includes(key))
  if(way){
   const m=WinViews.ways(frame,way)
   board.classList.add('oneMatch')
@@ -401,7 +414,7 @@ function inspect(x,y){
  sound()
  const cueName={titan:'chip',storm:'spark',sugar:'sugar',tide:'pluck',ember:'clack',heist:'mirror',dragon:'fire',frost:'ice',disco:['kick','clack','flash','kick','clack'][s]||'flash',crown:'depth'}[game.id]
  sample(cueName,.22,1.32-s*.045)
- note(196*2**([0,2,4,7,9,12,14,16,19,21,24,26][s]/12),.18,.064)
+ note(196*2**([0,2,4,7,9,12,14,16,19,21,24,26,12,5,0][s]/12),.18,.064)
  readTimer=setTimeout(endInspect,4200)
 }
 function brake(x){
@@ -436,21 +449,6 @@ addEventListener('keydown',e=>{
 board.addEventListener('blur',endInspect)
 // Feed the old board out of the bottom, then cruise through the tape.
 // End on the exact saved board with a short, damped mechanical rebound.
-function drumFrames(rows,steps){
- const frames=[],ramp=.15,brake=.685,hit=.91
- const step=(time,travel)=>frames.push({offset:time,transform:'translate3d(0,'+(travel-steps)*100/rows+'%,0)'})
- const speed=(steps+.094)/((hit+brake-ramp)*.5)
- for(let j=0;j<=6;j++){
-  const t=ramp*j/6
-  step(t,speed*t*t/(2*ramp))
- }
- for(let j=0;j<=9;j++){
-  const u=1-j/9
-  step(hit-(hit-brake)*u,steps+.094-speed*(hit-brake)*u*u/2)
- }
- step(.965,steps-.025);step(1,steps)
- return frames
-}
 const featureMeter={
  crown:[11,3,'DIVE'],frost:[11,3,'FREE'],ember:[10,4,'coins'],disco:[0,3,'disco balls']
 }
@@ -471,14 +469,19 @@ function brakeSound(x,special){
  }
 }
 async function roll(f){
+ rolling=true
+ try{await travel(f)}
+ finally{rolling=false;document.querySelector('.edge').classList.remove('running')}
+}
+async function travel(f){
  const prev=frame
  show(f)
  if(game.id==='ember'&&reveal.manual()&&Object.keys(f.values||{}).length>=4){
   for(const k of Object.keys(f.values))atCell(+k).innerHTML=tile(1)
  }
- if(skipping||motion.matches){note(240,.06,.09);await sleep(190);return}
- const free=f.mode==='free'
- const [symbol,goal,label]=!free&&featureMeter[game.id]||[-1,0,'']
+ if(skipping||SlotPlay.still(motion.matches)){note(240,.06,.09);await sleep(190);return}
+ const free=f.mode==='free',hunt=f.mode==='special'
+ const [symbol,goal,label]=!hunt&&!free&&featureMeter[game.id]||[-1,0,'']
  const count=col=>col.filter(s=>s===symbol).length
  // Only a threshold on already-landed reels changes the pacing. The
  // remaining symbols, and whether they trigger a bonus, never influence it.
@@ -489,6 +492,7 @@ async function roll(f){
  }
  const landed=new Set()
  reelFX.launch(fast)
+ cabinet.pull(f,pace())
  $('field').classList.add('inGear')
  noise(1450,185,(free?.42:.72)*pace(),.21)
  sample('clack',.24,.74)
@@ -497,14 +501,16 @@ async function roll(f){
  await Promise.all(reels.map(async (r,x)=>{
   const strip=r.firstElementChild,n=f.b[x].length
   const stretch=charged>=0&&x>charged?x-charged:0
-  const extra=Math.max(4,(free?8:10)+Math.round(x*1.65)+3*stretch-n)
+  const duration=SlotPlay.drums.stop(x)+stretch*(game.special.brake+105)
+  const steps=Math.max(n+4,Math.round(duration/SlotPlay.drums.pitch))
+  const extra=steps-n
   const before=prev.b[x]
   // Presentational symbols are deliberately separate from the engine.
   let prior=-1
   const stream=Array.from({length:extra},()=>{
    const symbol=(prior+1+Math.floor(Math.random()*(game.symbols.length-1)))%game.symbols.length
    prior=symbol
-   return cell(symbol,0,'flyby')
+   return cell(hunt?[12,13,14][symbol%3]:symbol,0,'flyby')
   })
   strip.insertAdjacentHTML('beforeend',stream.join(''))
   const oldStrip=document.createElement('div')
@@ -518,19 +524,21 @@ async function roll(f){
    r.insertAdjacentHTML('beforeend',cell(9,0,'locked ice'))
    r.lastElementChild.style.setProperty('--y',k%10)
   }
-  const duration=free?515+x*89:770+x*(game.cols===3?190:130)+stretch*248
+  const keys=SlotPlay.drums.frames(steps,n)
   r.classList.add('turning')
-  await animate(strip,drumFrames(n,n+extra),duration,'linear')
+  const flatten=cabinet.wrap(strip,n,steps,before.length,duration*pace(),keys)
+  try{await animate(strip,keys,duration,'linear')}finally{flatten()}
   r.classList.remove('turning','charged')
   while(strip.children.length>n)strip.lastElementChild.remove()
   for(const k of f.locks||[])if(Math.floor(k/10)===x)atCell(k).style.visibility=''
   r.querySelectorAll('.locked').forEach(el=>el.remove())
   if(skipping)return
   landed.add(x)
-  const special=!!count(f.b[x])||f.b[x].includes(9)
+  cabinet.stop(x,f,landed)
+  const special=hunt?f.b[x].includes(12):!!count(f.b[x])||f.b[x].includes(9)
   r.classList.add('braking')
   reelFX.brake(x,special)
-  brakeSound(x,special)
+  brakeSound(x,special&&!hunt)
   if(goal){
    const n=[...landed].reduce((sum,i)=>sum+count(f.b[i]),0)
    f.b[x].forEach((s,y)=>{if(s===symbol)atCell(x*10+y).classList.add('orbit')})
@@ -775,6 +783,19 @@ async function present(r){
  header()
  for(const [index,f] of r.frames.entries()){
   if(skipping)break
+  if(f.mode==='special'){
+   $('format').textContent=game.special.name
+   ticker(game.special.name+' · Light the five targets')
+   await roll(f)
+   if(skipping)return
+   header(f)
+   if(f.paid){
+    mark(f)
+    $('paid').textContent=cash(f.paid*r.bet)
+    await sleep(Celebration.timing.count)
+   }
+   return
+  }
   const next=r.frames[index+1]
   if(index)ticker(f.mode==='drop'?(f.paid?'Drop '+(index+1):'Refilling reels…'):f.mode==='hold'?'Respin '+index:f.label)
   if(f.mode==='spin'||f.mode==='free')await roll(f)
@@ -845,6 +866,7 @@ function read(){
   const r=JSON.parse(localStorage.getItem(key))
   if(!r||!options.includes(r.bet)||!Number.isSafeInteger(r.units)||r.units<0||!Array.isArray(r.frames)||!r.frames.length)return last
   if(!r.frames.every(f=>Array.isArray(f.b)&&f.b.length===game.cols&&f.b.every(col=>Array.isArray(col)&&col.length>=2&&col.length<=game.rows&&col.every(Number.isInteger))&&Array.isArray(f.hits)))return last
+  if(r.frames.some(f=>f.mode==='special'&&(!Array.isArray(f.lit)||r.choice||r.frames.length!==1||f.lit.length>5||f.lit.some(k=>!game.special.spots.includes(k)))))return last
   if(r.choice&&(!crown||r.choice.length!==3||!r.choice.every(n=>[200,300,500,800,1200,2500].includes(n))))return last
   return r
  }catch{return last}
@@ -867,7 +889,7 @@ function winSeal(r){
  seal.setAttribute('aria-hidden','true')
  seal.innerHTML='<div class="sealArt">'+icons[0]+'</div><div><span>Net win</span><b></b></div>'
  $('effects').append(seal)
- const text=seal.querySelector('b'),start=performance.now(),ms=fast?250:510
+ const text=seal.querySelector('b'),start=performance.now(),ms=Celebration.timing.count
  const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
  function count(now){
   if(!seal.isConnected)return
@@ -882,7 +904,7 @@ function winSeal(r){
   {translate:'0',scale:1,offset:.27},
   {opacity:1,scale:1,offset:.78},
   {opacity:0,translate:'0 -35%',scale:.97}
- ],1150,'linear').then(()=>seal.remove())
+ ],Celebration.timing.small,'linear').then(()=>seal.remove())
 }
 function settle(r,celebrate=true){
  const pulse=celebrate&&!skipping
@@ -894,7 +916,7 @@ function settle(r,celebrate=true){
  // The wheel uses the original board. Keep both the line win and the
  // disco balls lit when it stops, without crediting either a second time.
  mark(end.mode==='wheel'?{...end,hits:[...r.frames[0].hits,...end.hits]}:end,pulse)
- const cascade=game.type==='cluster'||game.type==='any'
+ const cascade=end.mode!=='special'&&(game.type==='cluster'||game.type==='any')
  const best=cascade?r.frames.filter(f=>f.paid).sort((a,b)=>b.mult-a.mult)[0]:null
  header(best||end)
  if(best)$('mechanic').textContent=(game.id==='storm'?'Best drop ':'Top gear ')+report.factor(best)+'×'
@@ -902,9 +924,9 @@ function settle(r,celebrate=true){
   $('format').textContent='Free spins done'
   $('mechanic').textContent='Locks cleared'
  }
- if(crown&&report.count(end,11)<3)$('mechanic').textContent=report.count(end,11)+' of 3 DIVE'
+ if(crown&&end.mode!=='special'&&report.count(end,11)<3)$('mechanic').textContent=report.count(end,11)+' of 3 DIVE'
  summary(r)
- PrizePaths.result(r,pulse)
+ if(end.mode!=='special')PrizePaths.result(r,pulse)
  if(replaying){
   replaying=false
   ticker('Replay finished · '+$('ticker').textContent,r.units>100)
@@ -914,7 +936,7 @@ function settle(r,celebrate=true){
   const tiles=[...$('reels').querySelectorAll('.win')]
   reelFX.prize(tiles,r.units>=500,$('paid'))
   winSeal(r)
-  if(game.id==='disco'&&end.mode!=='wheel')stage.beat(end)
+  if(game.id==='disco'&&!['special','wheel'].includes(end.mode))stage.beat(end)
   const edge=$('field').parentElement
   animate(edge,[{boxShadow:'0 0 0 1px '+game.color},{boxShadow:'0 0 38px 3px '+game.color+'aa',offset:.26},{boxShadow:getComputedStyle(edge).boxShadow}],730)
   animate($('paid'),[{scale:.86},{scale:1.14,offset:.32},{scale:1}],475)
@@ -1060,7 +1082,9 @@ function rules(){
  const heads=matchSizes
  const col=(name,i)=>'<div class="sample">'+tile(i)+'</div>'+name
  let html='<p>Your maximum bet is $'+Bank.maxBet()+'. It increases with each new game you unlock in the Hub.</p><p>Choose your bet and press Spin. Space also spins or skips. Skipping shows the same result. Tap any spinning reel to stop it early, or tap a symbol between spins to see its paytable.</p><h3>'+game.feature+'</h3><p>'+game.rule+'</p>'
- html+='<p>Fast mode shortens the roll and bonus animations. Auto Spin plays a set number at your selected bet. Stop or Esc ends the run after the current spin. Free spins cost nothing and never use up your count.</p><button id="motionMode" aria-pressed="'+!motion.matches+'">Reel motion · '+(motion.matches?'Off':'On')+'</button>'
+ const prize=game.special
+ html+='<h3>'+prize.name+'</h3><p>On 1 in 10 paid spins on average, five '+game.symbols[prize.icon].toLowerCase()+' targets replace the regular game. Each independently lights with a 1 in 3 chance. Only the lit targets count. This round has no extra cost, paylines or other features.</p><p>'+prize.pays.map((v,i)=>i+' lit = '+times(v)).join(' · ')+'</p>'
+ html+='<p>Fast mode shortens the roll. Wins keep their regular timing. Auto Spin plays a set number at your selected bet. Stop or Esc ends the run after the current spin. Free spins cost nothing and never use up your count.</p><button id="motionMode" aria-pressed="'+!SlotPlay.still(motion.matches)+'">Reel motion · '+(SlotPlay.still(motion.matches)?'Off':'On')+'</button>'
  html+=reveal.explanation
  if(types[game.type]){
   html+='<p>'+types[game.type]+'</p><div class="samples">'+col('Wilds replace regular symbols',9)+'</div>'
@@ -1081,7 +1105,8 @@ function rules(){
  html+='<p>Open Spin details to review the reels and payouts. The net result is the payout minus the bet. These are shared play dollars with no cash value.</p>'
  modal(game.title,html)
  $('motionMode').onclick=()=>{
-  motionSetting=motion.matches?'on':'off'
+  motionSetting=SlotPlay.still(motion.matches)?'on':'off'
+  SlotPlay.setMotion(motionSetting==='on'?'classic':'still')
   try{localStorage.setItem('slotHub.arcadeMotion',motionSetting)}catch{}
   $('motionMode').setAttribute('aria-pressed',String(!motion.matches))
   $('motionMode').textContent='Reel motion · '+(motion.matches?'Off':'On')
@@ -1156,13 +1181,13 @@ function details(jump=false){
    Array.from(board.children).forEach((c,x)=>Array.from(c.children).forEach((el,y)=>el.classList.toggle('win',cells.has(x*10+y))))
    breakdown.querySelectorAll('.payoutRow:is(button)').forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'))
    const hit=f.hits[i===-1&&picks.length===1?0:i]
-   if(hit&&game.type==='ways')WinViews.explorer(breakdown,board,f,hit,r.bet,cash)
+   if(hit&&f.mode!=='special'&&game.type==='ways')WinViews.explorer(breakdown,board,f,hit,r.bet,cash)
   }
   let current=-1
   if(f.hits.length>1)row('Select a match to see its symbols.','').classList.add('instruction')
   f.hits.forEach((hit,i)=>{
    let label=hit.label
-   if(game.id==='sugar')label='Group '+(i+1)+' · '+label
+   if(game.id==='sugar'&&f.mode!=='special')label='Group '+(i+1)+' · '+label
    const el=row(label,cash(hit.amount*r.bet),picks.length>1)
    if(picks.length>1)el.onclick=()=>{
     if(game.id==='disco'&&hit.line){
@@ -1206,7 +1231,7 @@ function details(jump=false){
    row('Paid through this step',cash(soFar*r.bet)).classList.add('subtotal')
   }
   highlightHit(-1)
-  if(game.id==='disco')WinViews.lines(game,r,board,breakdown,cash,()=>{sound();sample('kick',.3,1.04)})
+  if(game.id==='disco'&&f.mode!=='special')WinViews.lines(game,r,board,breakdown,cash,()=>{sound();sample('kick',.3,1.04)})
   if(game.id==='ember'&&Object.keys(f.values||{}).length>=4)WinViews.coins(r,f,board,breakdown,cash,()=>{sound();sample('chip',.35,1.14)})
  }
  display()

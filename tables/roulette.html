@@ -3,15 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>European Roulette • Game Hub</title>
-<link rel="stylesheet" href="table.css?v=ladder1">
+<link rel="stylesheet" href="table.css?v=classic2">
 <link rel="stylesheet" href="guide-tools.css?v=spotlight1">
-<link rel="stylesheet" href="roulette.css?v=spotlight1">
+<link rel="stylesheet" href="roulette.css?v=classic2">
 <body data-game="Roulette">
 <main id="roulette">
  <div class="felt">
-  <canvas id="wheel" aria-label="Single-zero roulette wheel"></canvas>
+  <div class="wheelSeat"><canvas id="wheel" aria-label="Single-zero roulette wheel"></canvas></div>
   <div class="round">
-   <div id="result" aria-live="polite" aria-atomic="true"><b>European Roulette</b><span>Choose a chip, then tap a bet</span></div>
+   <div id="result" aria-live="polite" aria-atomic="true"><b>European Roulette</b><span id="spinCall">Choose a chip, then tap a bet</span></div>
    <div id="history" aria-label="Recent spins, newest first"></div>
   </div>
   <div id="layout" aria-label="Roulette bets"></div><div id="hint"></div>
@@ -19,29 +19,25 @@
  <div class="rack">
   <span id="betFeedback" aria-hidden="true">Hold a bet to remove a chip</span>
   <div id="chips"></div>
-  <div class="edit"><button id="undo">Undo</button><button id="clear">Clear</button><button id="repeat">Rebet</button></div>
+  <div class="edit"><button id="undo">Undo</button><button id="clear">Clear</button><button id="repeat">Rebet</button><button id="doubleBet">Double Bet</button></div>
   <button id="coverage" class="stake" aria-haspopup="dialog">Total bet <strong id="total"></strong><small>Bet map ›</small></button>
-  <button id="spin">Spin</button>
+  <div class="wheelAction"><button id="spin">Spin</button><button id="skip" hidden>Skip spin</button></div>
  </div>
 </main>
-<dialog id="spinView" aria-label="Spinning wheel">
- <div class="spin-host"><span class="portrait"></span><div><b id="croupier"></b><small id="spinCall"></small></div></div>
- <button id="skip">Skip spin</button>
-</dialog>
 <dialog id="rules">
 <h2>European Roulette</h2>
-<p>Choose a chip and tap one or more spaces to bet. Tap again to add chips. Undo removes the latest chip. Rebet restores the previous bets on an empty layout.</p>
+<p>Choose a chip and tap one or more spaces to bet. Mint outlines preview a bet. Gold outlines stay on every number your chips cover. A solid gold pocket marks the result. Tap again to add chips. Undo removes the latest chip. Rebet restores the previous bets on an empty layout. <strong>Double Bet</strong> doubles every chip placement, or repeats the last round at twice the stake on an empty table. Press Spin to play.</p>
 <p>Spin commits the total bet. The ball lands in one of 37 equally likely pockets. Skip spin reveals the same result immediately. Zero wins only on inside bets that include it.</p>
 <p>Right-click a spot, hold it on a touchscreen or press Delete while focused to remove its latest chip.</p>
 <p>Every spot targets 100% long-run return. A hit returns 37 divided by the number of pockets covered, times your bet. The odds below show profit per $1, rounded for display.</p>
 <ul><li>One number wins $36. A split on the line between two numbers wins $17.50.</li><li>A street or a trio with zero wins about $11.33. A corner or the first four numbers wins $8.25.</li><li>Diamonds between streets cover six numbers and win about $5.17.</li><li>Dozens and columns win about $2.08. Columns C1, C2 and C3 cover every third number starting with 1, 2 and 3.</li><li>Red, black, even, odd and either half win about $1.06.</li></ul>
 <p>Winning bets also return their stakes. The result shows the net change across all bets.</p><p>For a fraction of a cent, the chance of rounding up equals that fraction. This keeps the same average return at every bet size.</p>
 </dialog>
-<script src="../wallet.js?v=reels1"></script>
-<script src="../celebrate.js?v=encore1"></script>
+<script src="../wallet.js?v=classic2"></script>
+<script src="../celebrate.js?v=classic2"></script>
 <script src="fair.js?v=par100"></script>
-<script src="table.js?v=ladder1"></script><script src="glove.js?v=tempo3"></script><script src="dealer.js?v=tempo3"></script>
-<script src="roulette-wheel.js?v=finale2"></script>
+<script src="table.js?v=classic2"></script><script src="glove.js?v=tempo3"></script><script src="dealer.js?v=tempo3"></script>
+<script src="roulette-wheel.js?v=classic2"></script>
 <script src="guide-tools.js?v=spotlight1"></script>
-<script src="roulette.js?v=ladder1"></script>
+<script src="roulette.js?v=classic2"></script>
 </body></html>

@@ -114,8 +114,6 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
 .trialResult strong{font:clamp(19px,5vw,23px) Bold}
 .trialResult span{color:var(--gold)}
 .trialResult small{width:100%;font-size:14px}
-#advice{text-align:center;color:#c4dcd9;font:14px/1.35 system-ui;margin:10px 0 0}
-@media(max-width:700px),(pointer:coarse){#advice span{display:none}}
 #rules .dismiss{position:sticky;top:0}
 #rules h3{margin:22px 0 8px}
 #rules ol{padding-left:19px}
@@ -151,7 +149,6 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
  .buttons{width:100%;gap:6px}
  .buttons button,.buttons .primary{min-width:0;min-height:45px;flex:1;padding:0 4px;font-size:19px}
  .buttons #deal{flex:1.45}
- #advice{font-size:13px}
  #controls{margin-top:14px}
  .readout{font-size:18px;min-height:26px}
  #cards .paying .bjcard,#cards button[aria-pressed=true] .bjcard{translate:0 -4px;outline-offset:0}
@@ -176,7 +173,6 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
  #controls{margin-top:11px}
  .buttons button,.buttons .primary{min-height:41px;font-size:18px}
  #chips button{width:38px}
- #advice{font-size:12px}
 }
 @media(min-width:701px) and (max-height:690px){
  main{--card:16svh;margin-top:8px}
@@ -193,7 +189,6 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
  #headline{min-height:7.4svh}
  .readout{margin-bottom:6px}
  #cards .tag{margin-top:8px;height:27px}
- #advice{margin-top:5px;font-size:13px}
  #choices button{min-height:44px}
 }
 @media(min-width:481px) and (max-width:700px) and (max-height:780px){
@@ -246,5 +241,17 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
  #betbar{flex-direction:row}
  .buttons{width:auto;gap:6px}
  .buttons button,.buttons .primary{font-size:17px;min-height:36px;padding:0 12px}
- #advice{font-size:12px;margin-top:5px}
 }
+
+#status{flex:1;text-align:center}
+#autoPerfect{font:18px/1 Bold;color:#ffe2a4;background:linear-gradient(#483661,#291d42);border:1px solid #b89e6b;border-radius:8px;min-height:36px;padding-inline:12px;cursor:pointer}
+#autoPerfect[aria-pressed=true]{background:#ffda89;color:#2a1739;min-width:82px}
+#autoPerfect:disabled{opacity:.55;cursor:default}
+#cards button.recommended .bjcard,#choices #draw.recommended{box-shadow:0 0 0 2px #fff1b8,0 0 10px #ffbf43,0 0 25px #ffc653aa}
+#cards button.recommended .tag{color:#2d1946;background:var(--gold);border-color:#fff4d5}
+@media(max-width:700px){
+ .readout{gap:5px;font-size:17px}
+ #autoPerfect{font-size:16px;padding-inline:7px;max-width:102px}
+ #status{font-size:15px;line-height:1.08}
+}
+@media(max-height:525px){#autoPerfect{min-height:32px}}

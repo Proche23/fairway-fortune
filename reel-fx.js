@@ -141,7 +141,7 @@ const ReelFX=(()=>{
    return board.getBoundingClientRect()
   }
   function spray(x,y,size,count,kind,delay=0){
-   const at=performance.now()+delay,pace=quick?.73:1
+   const at=performance.now()+delay,pace=quick&&kind!=='prize'?.73:1
    const prize=kind==='prize',start=kind==='start'
    const float=shape==='bubble'||shape==='fire'||shape==='pearl'
    if(!start)particles.push({at,x,y,vx:0,vy:0,gravity:0,wave:prize?1:.19,r:size*.54,life:pace*(prize?420:300)})

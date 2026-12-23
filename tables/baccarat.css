@@ -359,3 +359,12 @@ dialog p{color:#e1eeeb;margin:12px 0}
  #history{font-size:15px}
  #recent span{height:22px;font-size:12px}
 }
+
+#actions #doubleBet{color:#ffdb89;border-color:#ae8e50}
+@media(max-width:1040px){#actions button{padding-inline:8px}#actions .gold{min-width:92px}}
+@media(max-width:760px){
+ #actions{gap:4px;min-width:0}
+ #actions button{padding-inline:5px;font-size:clamp(15px,4.2vw,17px)}
+ #actions .gold{min-width:0}
+ #actions #doubleBet{line-height:.98}
+}

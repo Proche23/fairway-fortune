@@ -546,7 +546,7 @@ $('#history').onclick=event=>{
  $('#breakdown').scrollTop=0
  $('#breakdown').showModal()
 }
-const values=[1,5,10,25,100]
+const values=Table.denominations
 Table.chips(values,chip=>{
  draw()
  if(Table.cash()-newTotal()<chip)shortFunds()

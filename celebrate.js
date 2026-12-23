@@ -1,6 +1,13 @@
 // Shared play-money win cues. No game state, result generation or balance writes.
 window.Celebration=(()=>{
  'use strict'
+ // All durations in ms. Neither autoplay nor Fast mode changes these.
+ // Long themed counts may follow a recorded song or a bonus scene.
+ const timing=Object.freeze({
+  small:1220,big:2480,count:510,partial:670,
+  hold(multiple){return multiple>=8?this.big:multiple>1?this.small:this.partial},
+  tally(multiple){return multiple>=100?12000:multiple>=50?9000:multiple>=25?6500:multiple>=10?4000:this.big}
+ })
  const tau=2*Math.PI
  const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -257,9 +264,9 @@ window.Celebration=(()=>{
    v:rand(),angle:rand()*tau,delay:rand()*.45,size:.006+rand()*.024
   }))
   let w,h,r,stamp,frame
-  const started=performance.now(),duration=still?1.45:big?2.28:1.05
+  const started=performance.now(),duration=(big?timing.big:timing.small)/1000
   function draw(now){
-   const t=still?.79:Math.max(0,(now-started)/1000)
+   const t=still?.79:Math.max(0,(now-started)/1000)*(big?2.28:1.05)/duration
    const wi=canvas.clientWidth,hi=canvas.clientHeight
    const density=Math.min(2,devicePixelRatio||1,Math.sqrt(2600000/Math.max(1,wi*hi)))
    if(w!==wi||h!==hi||r!==density){
@@ -326,7 +333,7 @@ window.Celebration=(()=>{
     }
     c.restore()
    }
-   if(!still&&t<duration)frame=requestAnimationFrame(draw)
+   if(!still&&now-started<duration*1000)frame=requestAnimationFrame(draw)
   }
   draw(started)
   const timer=setTimeout(()=>{cancelAnimationFrame(frame);canvas.remove()},duration*1000)
@@ -350,11 +357,11 @@ window.Celebration=(()=>{
   const stop=play(context,output,big,index)
   const remove=(!still||big)?launch(big,'+'+dollars.format(amount),theme,still):null
   const pulse=still?null:balance?.animate?.([{color:'#fff9e5',textShadow:'0 0 14px #ffc254'},{color:'#ffda8b',offset:.65},{}],{duration:970})
-  active={stop,remove,pulse,timer:setTimeout(clear,big?2480:1220)}
+  active={stop,remove,pulse,timer:setTimeout(clear,big?timing.big:timing.small)}
   addEventListener('pointerdown',clear,true)
   addEventListener('keydown',clear,true)
   addEventListener('pagehide',clear)
   reduced.addEventListener('change',clear)
  }
- return {win,clear}
+ return {win,clear,timing}
 })()

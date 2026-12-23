@@ -23,3 +23,19 @@
 #spinPlan .planHelp{margin:15px 0 0;color:#bbcad9;font-size:13px}
 @media(hover:hover){#spinPlan button:hover,#spinPlan #counts button:hover{background-color:#ffffff21;border-color:var(--trim)}}
 @media(max-height:450px){#spinPlan{padding:12px 17px}#spinPlan h2{font-size:23px}#spinPlan p{margin:0 0 7px}#spinPlan .planHelp{margin:7px 0 0;font-size:12px}#spinPlan #counts{margin:5px 0 8px}#spinPlan #counts button{padding:6px 0}}
+#spinPlan #classicDrums{display:block;width:100%;margin:9px auto 0;min-height:34px;padding:5px;font:600 14px system-ui}
+body .machinePull{position:fixed;z-index:4;display:block;width:52px;height:156px;min-width:0;min-height:0;max-width:none;padding:0;border:none;border-radius:0;background:none;box-shadow:none;user-select:none;touch-action:none;cursor:grab;filter:drop-shadow(1px 5px 3px #1109088a)}
+body .machinePull[hidden]{display:none!important}
+body .machinePull.port{scale:-1 1}
+body .machinePull:is(:hover,:active,:disabled){background:none;box-shadow:none;transform:none}
+body .machinePull:disabled{opacity:.72;pointer-events:none}
+.machinePull i,.machinePull b,.machinePull i:after,.machinePull b:before,.machinePull b:after{position:absolute;display:block;box-sizing:border-box;content:""}
+.machinePull i{left:0;top:77px;width:36px;height:49px;border-radius:0 45% 45% 0;background:linear-gradient(#593415,#fcd47b 12%,#ffefb8 22%,#c87520 44%,#481c0e 69%,#bc701f 93%,#ffe7a7);border:2px solid #522b12}
+.machinePull i:after{width:37px;height:37px;border-radius:50%;top:4px;left:7px;border:2px solid #45240e;box-shadow:inset 0 0 0 3px #edc17b,inset 0 0 0 5px #774424;background:radial-gradient(circle at 35% 34%,#fff,#d59450 29%,#341702 60%,#ffa)}
+.machinePull b{top:0;left:4px;width:44px;height:44px;translate:0 var(--draw,0px);transition:translate .32s cubic-bezier(.18,1.54,.45,1)}
+.machinePull.pulling b{transition:none}
+.machinePull b:before{top:20px;left:15px;width:14px;height:max(5px,calc(82px - var(--draw,0px)));background:linear-gradient(90deg,#361a13,#c28036,#fff8c6 34%,#ffde8b 54%,#663018 80%,#c0823f);border-radius:7px;transition:height .32s}
+.machinePull.pulling b:before{transition:none}
+.machinePull b:after{inset:0;border-radius:50%;background:radial-gradient(ellipse at 37% 19%,#fff 0 5%,#fffb 6%,transparent 25%),radial-gradient(circle at 39% 32%,#ff8059 3%,#dd1514 37%,#640918 68%,#250718 74%,#eb6b48);box-shadow:inset 0 0 2px 1px #ffca83,0 3px 4px #281109b0}
+.machinePull:enabled:hover b:after{box-shadow:0 0 14px #ffdc6f,inset 0 0 3px 1px #ffec9c}
+@media(prefers-reduced-motion:reduce){.machinePull b,.machinePull b:before{transition:none}}

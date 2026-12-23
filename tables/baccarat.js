@@ -10,7 +10,7 @@
  const score=cards=>cards.reduce((sum,c)=>sum+point(c),0)%10
  const total=chips=>chips.reduce((sum,[,value])=>sum+value,0)
  const at=(chips,id)=>total(chips.filter(([spot])=>spot===id))
- const values=[1,5,10,25,100]
+ const values=Table.denominations
  const key='slotHub.baccarat.history.1'
  let history=[],chips=[],round=null,active=null,skip=false
  let reveal=null,flipAnimation=null
@@ -185,6 +185,7 @@
   $('deal').disabled=!busy&&(!wager||wager>available)
   $('deal').textContent=reveal?'Reveal':busy?'Skip':'Deal'
   $('undo').disabled=$('clear').disabled=busy||!wager
+  Table.doubleButton(wager,history.length?total(history[0].bets):0,busy)
   $('repeat').disabled=busy||!!wager||!history.length||total(history[0].bets)>available
   $('repeat').title=history.length&&total(history[0].bets)>Table.maxBet?'Last bet exceeds your $'+Table.maxBet+' maximum':'Put back the last round’s chips'
   $('history').disabled=busy
@@ -236,7 +237,7 @@
  function edit(next){
   if(active)return
   const increase=total(next)-total(chips)
-  if(increase>0&&!Table.canAdd(total(chips),increase))return
+  if(increase>0&&(!Table.canAdd(total(chips),increase)||total(next)>Table.cash()))return
   if(round&&next.length){clearPrize();round=null;showCards(null)}
   chips=next
   Table.click()
@@ -266,6 +267,10 @@
  $('undo').onclick=()=>remove(chips.length-1)
  $('clear').onclick=()=>edit([])
  $('repeat').onclick=()=>{if(!chips.length&&history.length)edit(history[0].bets.slice())}
+ $('doubleBet').onclick=()=>{
+  const source=chips.length?chips:history[0]?.bets
+  if(source?.length)edit(source.concat(source))
+ }
  $('shoe').innerHTML=cardArt(null,true)
  $('tip').textContent='Hold or right-click a bet to remove one chip.'
 

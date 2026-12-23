@@ -145,7 +145,7 @@ async function roll(r,old,bonus){
  }
 }
 async function rollTravel(r,old,bonus,delay,stopped){
- if(!motion()){
+ if(SlotPlay.still(!motion())){
    // Keep the result and landing cues without moving a full screen of reels.
    await delay(fast?90:200)
    $('board').innerHTML=r.landed.map(cell).join('')
@@ -163,7 +163,7 @@ async function rollTravel(r,old,bonus,delay,stopped){
    for(let i=x;i<20;i+=5)if(old[i]===9)cells[i].outerHTML=cell(10)
  }
 
- const factor=fast ? .38 : .66
+ const factor=SlotPlay.drums.scale(fast)
  const lead=bonus?340:400
  const board=$('board')
  const pitch=(board.clientHeight+2)/4
@@ -176,7 +176,11 @@ async function rollTravel(r,old,bonus,delay,stopped){
  const guardians=updateGuardians(retained,lead*factor,r.arrivals.length)
  await Promise.all([...guardians,...reelPlan(r,old,bonus).map(async plan=>{
    const {x,steps,brake,kind,focus}=plan
-   const {frames,duration:baseDuration}=rowTravel(plan,lead)
+   // Unobstructed paid rolls use the same continuous pitch as Blackwake.
+   // Held rows, moving guardians and dramatic final stops retain their cues.
+   const plain=!bonus&&!focus&&!r.arrivals.length&&!retained.length&&r.added.length<2
+   const {frames,duration:baseDuration}=plain?
+    {frames:SlotPlay.drums.frames(steps+4,1,1),duration:SlotPlay.drums.stop(x)}:rowTravel(plan,lead)
    const duration=baseDuration*factor
    // Extra symbols above and below keep the window filled through the rebound.
    const tape=Array.from({length:steps+10},()=>Math.floor(Math.random()*9))
@@ -221,7 +225,7 @@ async function rollTravel(r,old,bonus,delay,stopped){
    }
    if(motion()&&focus)spotlight(x,indexes,{...plan,start:(plan.start+lead)*factor,duration},bonus,reel)
    else if(x===0)for(let j=1;j<steps+4;j++)note(1300,j*(brake+lead)*factor/(steps+4)/1000,.034,.036,'triangle',360)
-   await delay((brake+lead)*factor)
+   await delay((plain?baseDuration*.95:brake+lead)*factor)
    if(!stopped())note(700+x*65,0,.064,.16,'triangle',90)
    if(kind&&!stopped()){
      note(1150,.075,.043,.062,'triangle',430)
