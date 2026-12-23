@@ -36,6 +36,8 @@
 #result{width:100%;text-wrap:balance}
 #call{font:clamp(26px,3vw,38px)/1 DiceBold;color:var(--gold);text-shadow:0 2px 3px #021327aa}
 #outcome{font:600 15px/1.37 system-ui;min-height:2.74em;margin-top:7px;text-shadow:0 1px 2px #02132788}
+#outcome[data-result=profit]{color:#aaffd6}
+#outcome[data-result=loss]{color:#ffd0c4}
 #trail{display:grid;place-items:center;min-height:40px;width:100%;font:17px DiceBold;color:#cce9fe}
 #removeTip{font:500 13px/1.35 system-ui;text-wrap:balance}
 #history{padding:5px 4px;border:0;background:none;border-radius:8px}
@@ -70,8 +72,10 @@
 #layout [data-id=pass]{background:#fcca5833;color:#ffe09a}
 #layout .lines button:disabled{background:#05172e66;color:#b4cada}
 #layout .lines button.activeBet{background:#142f4099;color:#fff3c4}
-#layout button.mark{animation:hit 1.25s ease-out}
-@keyframes hit{0%,42%{background:#ffe48d55;box-shadow:inset 0 0 0 3px #ffeb9c}}
+#layout button.mark{--edge:#ffeb9c;--wash:#ffe48d55;animation:hit 1.25s ease-out}
+#layout button.mark[data-result=loss]{--edge:#ffb2a1;--wash:#8b294c80}
+#layout button.mark[data-result=push]{--edge:#daf1ff;--wash:#abcfff44}
+@keyframes hit{0%,42%{background:var(--wash);box-shadow:inset 0 0 0 3px var(--edge)}}
 #layout button:focus-visible{outline:3px solid white;outline-offset:-3px;z-index:2}
 @media(hover:hover){
  #layout button:enabled:hover{background-color:#d2eaff33}
@@ -134,6 +138,7 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
 #receipt table td:first-child,#receipt table td:last-child{font-weight:650}
 #receipt tfoot :is(td,th){border:0;font-size:17px}
 #receipt .profit{color:#94ebbd}
+#receipt .loss{color:#ffb9ac}
 #receipt p{font-size:14px}
 #receipt p span{display:block}
 @media(min-width:841px) and (min-height:700px){
@@ -231,6 +236,7 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
  #actions button{padding-inline:8px}
  #layout .props [data-bet] .token{--size:25px;font-size:13px}
  #layout .lines [data-bet] .label{font-size:18px}
+ #layout .lines [data-bet] small{font-size:12px}
  .lines button{height:calc(37px + var(--pad)*2)}
  #layout [data-id=field][data-bet] .numbers{gap:3.5%}
  #layout .props [data-bet] .label{font-size:15px}
@@ -256,6 +262,7 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
  #rail{padding-inline:0}
  #layout .group{letter-spacing:1.45px}
  #layout .lines [data-bet] .label{font-size:16px}
+ #layout .lines [data-bet] small{font-size:11px}
  .numbers{gap:3%}
  #trail{font-size:14px}
  #history:not([hidden]),.totals{gap:3px}
@@ -384,5 +391,5 @@ dialog :is(th,td):last-child,#receipt :is(td,th):nth-child(2){text-align:right}
 }
 @media(prefers-reduced-motion:reduce){
  #craps button,#craps .token{animation:none!important;transition:none!important}
- #layout button.mark{box-shadow:inset 0 0 0 2px #ffeb9c}
+ #layout button.mark{box-shadow:inset 0 0 0 2px var(--edge)}
 }

@@ -2,7 +2,7 @@ const Table=(()=>{
  const state={muted:false,volume:50}
  const head=document.createElement('header')
  head.className='table-header'
- head.innerHTML=`<a href="../index.html?v=encore1#tables" aria-label="Back to Game Hub">‹ Hub</a>
+ head.innerHTML=`<a href="../index.html?v=finale2#tables" aria-label="Back to Game Hub">‹ Hub</a>
  <div class="brand">${document.body.dataset.game}</div>
  <div class="purse"><small>Play balance</small><b></b></div>
  <button class="speaker"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path/></svg></button>

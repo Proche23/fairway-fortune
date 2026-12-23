@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Slots • Game Hub</title>
-<link rel="stylesheet" href="style.css?v=encore1">
+<link rel="stylesheet" href="style.css?v=finale2">
+<link rel="stylesheet" href="features.css?v=finale2">
 </head>
 <body>
 <div class="world" aria-hidden="true"><div class="scene"></div></div>
 <header>
- <a href="../index.html?v=encore1#slots" aria-label="Back to the Game Hub"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Hub</a>
+ <a href="../index.html?v=finale2#slots" aria-label="Back to the Game Hub"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Hub</a>
  <div class="wallet"><small>Play balance</small><strong id="balance"></strong></div>
  <button id="sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4Z"/><path id="wave" d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
  <input id="volume" aria-label="Volume" type="range" min="0" max="100" value="50">
@@ -21,7 +22,7 @@
    <div class="brand"><h1></h1><h2 id="feature"></h2><p id="what"></p></div>
   </div>
   <div class="game">
-   <div class="topline"><span id="format"></span><span id="mechanic"></span></div>
+   <div class="topline"><span id="format"></span><span id="emblem" aria-hidden="true"></span><span id="mechanic"></span></div>
    <div class="edge">
     <div id="field">
      <div id="reels" aria-label="Reels"></div>
@@ -38,11 +39,12 @@
    <div><small>Bet</small><strong id="stake"></strong></div>
    <button id="more" aria-label="Raise bet">+</button>
   </div>
-  <button id="receipt" aria-haspopup="dialog"><div><small>Last payout</small><strong id="paid">$0</strong></div>
+  <button id="receipt" aria-haspopup="dialog"><span><small id="payLabel">Last payout</small><strong id="paid">$0</strong></span>
    <svg viewBox="0 0 24 24"><path d="M4 5v5h5M4 9a9 9 0 1 1 1 8M12 7v5l3 2"/></svg>
   </button>
   <button id="spin"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5l-2 3m0-6v6h6M4 13a8 8 0 0 0 14 5l2-3m0 6v-6h-6"/></svg><span>Spin</span></button>
  </section>
+ <p id="storageNote" role="status" hidden></p>
 </main>
 <dialog id="info" aria-labelledby="heading">
  <div class="bar"><h2 id="heading"></h2><form method="dialog"><button autofocus>Close</button></form></div>
@@ -53,10 +55,11 @@
  <p>Choose one chest to add its prize to your spin.</p>
  <div id="chests"></div>
 </dialog>
-<script src="../wallet.js?v=encore1"></script>
+<script src="../wallet.js?v=finale2"></script>
 <script src="../celebrate.js?v=encore1"></script>
-<script src="games.js?v=encore1"></script>
-<script src="engine.js?v=encore1"></script>
-<script src="arcade.js?v=encore1"></script>
+<script src="games.js?v=finale2"></script>
+<script src="engine.js?v=finale2"></script>
+<script src="rounds.js?v=finale2"></script>
+<script src="arcade.js?v=finale2"></script>
 </body>
 </html>

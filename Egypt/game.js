@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms))
 const bets=[1,2,5,10,20,50,100],key='scarab.v2'
-const state={bet:5,free:0,total:0,volume:50,music:42,muted:false,board:[0,5,3,1,2,6,4,8,7,0,1,3,2,5,6,7,0,4,3,1]}
+const state={bet:5,free:0,total:0,receipt:null,volume:50,music:42,muted:false,board:[0,5,3,1,2,6,4,8,7,0,1,3,2,5,6,7,0,4,3,1]}
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
@@ -20,6 +20,8 @@ function restore(){
    const saved=JSON.parse(localStorage.getItem(key))
    if(saved){
      Object.assign(state,saved)
+     // Older saves kept one receipt even when the player switched bets.
+     state.receipt=saved.receipt?.stake===state.bet*100?saved.receipt:null
      if(!saved.rowsVersion&&state.free){
        for(let pos=0;pos<20;pos+=5){
          const row=state.board.slice(pos,pos+5),n=Temple.bugs(row)
@@ -65,7 +67,7 @@ function hud(){
  $('cash').textContent=money(state.cash)
  $('bet').textContent='$'+state.bet
  $('win').textContent=money(state.total)
- $('winLabel').textContent=state.free?'Round total':'Payout'
+ $('winLabel').textContent=state.free||state.receipt?.free?'Round total':'Payout'
  $('spin').textContent=state.free?'Free spin':'Spin'
  const short=!state.free&&state.cash<state.bet*100
  if(!busy&&short)automatic=false
@@ -88,7 +90,8 @@ function heading(message,detail=''){
  document.body.classList.toggle('swarm',!!state.free)
  document.body.classList.toggle('eclipsed',!!state.free)
  $('boost').textContent=state.free?state.free+' free':'20 lines'
- $('status').textContent=message||(state.free?'Pair beetles in one row':'3+ beetles start free spins')
+ const finished=!state.free&&state.receipt?.free
+ $('status').textContent=message||(state.free?'Pair beetles in one row':finished?'Final free spin · '+money(state.receipt.lastWin):'3+ beetles start free spins')
  const rows=Temple.rows(state.board).length
  $('bugs').style.setProperty('--progress',rows*25+'%')
  $('bugs').classList.toggle('charged',rows===3)
@@ -122,6 +125,14 @@ refresh()
 async function play(){
  if(busy||document.querySelector('dialog[open]'))return
  unlock()
+ busy=true
+ $('payout')?.remove()
+ hud()
+ return Bank.begin(startSpin)
+}
+async function startSpin(){
+ busy=false
+ if(document.querySelector('dialog[open]'))return hud()
  restore()
  const {bet,free,board}=state,bonus=free>0
  if(!bonus&&state.cash<bet*100)return hud()
@@ -134,7 +145,6 @@ async function play(){
    hud()
    window.Celebration?.clear()
    clearLines()
-   $('payout')?.remove()
    for(const slot of $('board').querySelectorAll('.hit'))slot.classList.remove('hit')
    music(bonus)
    const r=Temple.spin(state)
@@ -181,8 +191,7 @@ async function play(){
    const summary=bonus&&!r.free
    const prize=summary?state.total:r.win
    if(summary&&r.win&&!r.capped){
-     showPayout(r.win,'Final free spin',950)
-     await wait(950)
+     await showPayout(r.win,'Final free spin',950)
    }
    if(prize>=5*bet*100){
      heading(r.capped?'Sun Gate · 1,000×':summary?'Bonus complete':'Counting winnings…','✦')
@@ -191,18 +200,18 @@ async function play(){
    hud()
    if(!r.free&&prize>bet*100)window.Celebration?.win({amount:(prize-bet*100)/100,big:prize>=bet*500,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
    const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
-   heading(r.capped?'Sun Gate · 1,000×':bonus&&!r.free?'Bonus complete':r.free&&n?gained:
-     lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'Pair beetles in one row':'No win this spin',bonus&&!r.free?'Total '+money(state.total):detail)
+   heading(r.capped?'Sun Gate · 1,000×':summary?'Final free spin · '+money(r.win):r.free&&n?gained:
+     lines?lines+' winning line'+(lines===1?'':'s'):r.arrivals.length?'Guardian wild active':bonus?'Pair beetles in one row':'No win this spin',summary?'Total '+money(state.total):detail)
 
    if(!r.capped)showLines(r.hits,bet)
    if(prize>=5*bet*100)return
    if(summary&&prize){
-     showPayout(prize,'Bonus total',1600)
      shower(24)
      if(!window.Celebration)flourish(1)
-     await wait(1600)
+     await showPayout(prize,'Bonus total',1600)
    }else if(r.win){
-     showPayout(r.win,bonus?'Free spin payout':r.win>cost?'Win':'Payout',fast?760:1350)
+     const duration=automatic?(fast?260:510):(fast?760:1350)
+     showPayout(r.win,bonus?'Free spin payout':r.win>cost?'Win':'Payout',duration)
      if(r.free||r.win>cost&&!window.Celebration)flourish(0)
      if(bonus)shower(4*n)
    }else if(!r.free)note(220,0,.2,.075,'triangle',147)
@@ -263,9 +272,9 @@ for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
  unlock()
  clearLines()
  // Keep active guardians at the stake that earned them.
- state.savedReels[state.bet]={board:state.board,columns:state.columns,total:state.total}
+ state.savedReels[state.bet]={board:state.board,columns:state.columns,total:state.total,receipt:state.receipt}
  state.bet=bets[bets.indexOf(state.bet)+delta]
- Object.assign(state,state.savedReels[state.bet]||{columns:[],board:starter.slice(),total:0})
+ Object.assign(state,{receipt:null},state.savedReels[state.bet]||{columns:[],board:starter.slice(),total:0})
  save()
  bell(delta>0?4:2)
  refresh()

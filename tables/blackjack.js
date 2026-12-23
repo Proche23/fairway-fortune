@@ -14,7 +14,11 @@
    dealerHands.finish?.()
    resume?.()
  }
- const tell=message=>{Table.say(message);$('bjstatus').textContent=message}
+ const tell=(message,status=message)=>{
+  Table.say(message)
+  $('bjstatus').dataset.call=message
+  $('bjstatus').textContent=status
+ }
  let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true
 
  // Paper sliding against the felt, followed by the tap of a card corner.
@@ -59,10 +63,11 @@
  const canSplit=()=>hands.length===1 && hands[0].cards.length===2 && hands[0].cards[0].rank===hands[0].cards[1].rank
  function renderHand(cards,i){
   const house=i===-1, playing=phase==='play'&&turn===i
-  const count=score(house&&hidden?cards.slice(0,1):cards)
+  const {total:count,soft}=BlackjackStrategy.value(house&&hidden?cards.slice(0,1):cards)
   const result=house?'':hands[i]?.result
   const label=house?'Dealer':hands.length<2?'You':'Hand '+(i+1)
-  const description=[label,count||'',result|| (count>21?'Bust':'')].filter(Boolean).join(' · ')
+  const points=playing&&soft?'Soft '+count:count
+  const description=[label,points||'',result|| (count>21?'Bust':'')].filter(Boolean).join(' · ')
   let art=cards.map((c,n)=>cardArt(c,house&&hidden&&n===1)).join('')
   if(!cards.length) {
    const chip=bet?'<div class="bjstake"><span>'+money(bet)+'</span></div>':'♠'
@@ -86,6 +91,20 @@
   $('betbar').hidden=!betting
   $('actions').hidden=betting
   Table.lock(!betting)
+  if(betting){
+   const counts=new Map()
+   for(const v of chips)counts.set(v,(counts.get(v)||0)+1)
+   Array.from($('chips').children).forEach((chip,i)=>{
+    const count=counts.get(values[i])
+    if(count){
+     chip.dataset.count=count
+     chip.setAttribute('aria-description',count+' in your bet. Press Delete to remove one.')
+    }else{
+     delete chip.dataset.count
+     chip.removeAttribute('aria-description')
+    }
+   })
+  }
   if(phase!=='busy')fast=false
   Table.skip(phase==='busy'&&!fast?skip:null)
   $('undobet').disabled=$('clearbet').disabled=!bet
@@ -312,7 +331,9 @@
   $('bjprize').textContent=''
   if(!value)chips.length=0
   bet=value;hands=[];dealer=[]
-  tell(bet?'Add chips or deal':'Choose chips to place your bet')
+  const ready=matchMedia('(pointer:coarse)').matches?'Add chips or deal. Hold a chip to remove it.':'Add chips or deal.'
+  tell(bet?ready:'Choose chips to place your bet',
+   bet?chips.length+(chips.length===1?' chip':' chips')+' · Right-click or hold to remove one':'Right-click or hold a chip to remove it')
   render()
  }
  $('clearbet').onclick=()=>{Table.click();changeBet(0)}

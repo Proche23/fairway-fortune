@@ -75,7 +75,7 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
  text-transform:uppercase;letter-spacing:.075em;font:17px/1 Bold;
  color:#f5dbf1;border-radius:5px;border:1px solid #eac7ff66;background:#251237
 }
-#cards button:disabled:not(.paying) .tag{visibility:hidden}
+#cards button:disabled:not(.paying):not([aria-pressed]) .tag{visibility:hidden}
 #cards .paying .tag,#cards button[aria-pressed=true] .tag{color:#081d1e;background:var(--mint);border-color:#edfff8}
 #cards .paying .bjcard,#cards button[aria-pressed=true] .bjcard{box-shadow:0 0 0 3px var(--mint),0 6px 18px #0c001d99;translate:0 -6px}
 #cards .paying .tag{background:var(--gold);color:#28182c;border-color:#ffe8c3}
@@ -97,6 +97,7 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
 .buttons button:disabled{opacity:.52;cursor:default}
 #choices button{flex:1}
 #advice{text-align:center;color:#c4dcd9;font:14px/1.35 system-ui;margin:10px 0 0}
+@media(max-width:700px),(pointer:coarse){#advice span{display:none}}
 #rules .dismiss{position:sticky;top:0}
 #rules h3{margin:22px 0 8px}
 #rules ol{padding-left:19px}

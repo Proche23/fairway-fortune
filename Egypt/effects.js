@@ -64,9 +64,9 @@ function shower(count){
  }
 }
 function showPayout(amount,label,duration){
- const panel=document.createElement('div')
+ const panel=document.createElement('button')
  panel.id='payout'
- panel.setAttribute('role','status')
+ panel.setAttribute('aria-label',label+' '+money(amount)+'. Dismiss')
  panel.innerHTML='<span>'+label+'</span><strong>'+money(amount)+'</strong>'
  $('frame').append(panel)
  if(motion())panel.animate([
@@ -76,7 +76,15 @@ function showPayout(amount,label,duration){
    {opacity:1,transform:'scale(1)',offset:.83},
    {opacity:0,transform:'scale(.98)'}
  ],{duration,easing:'ease-out'})
- setTimeout(()=>panel.remove(),duration)
+ return new Promise(resolve=>{
+   const timer=setTimeout(dismiss,duration)
+   function dismiss(){
+     clearTimeout(timer)
+     panel.remove()
+     resolve()
+   }
+   panel.onclick=dismiss
+ })
 }
 
 // All winnings have already settled in the wallet. Only the display counts up.
@@ -86,11 +94,11 @@ async function countWin(amount,bet,full,summary){
  const stages=ratio>=100?5:ratio>=50?4:ratio>=25?3:ratio>=10?2:1
  const names=['Big win','Mega win','Massive win','Royal treasure','Pharaoh’s fortune']
  const title=full?'Sun Gate · 1,000×':summary?'Bonus total':names[stages-1]
- banner.innerHTML='<button id="countPrize" aria-label="Finish counting"><span></span><strong></strong><small>Tap to finish</small></button>'
+ banner.innerHTML='<button id="countPrize" aria-label="Skip counting"><span></span><strong></strong><small>Skip count ›</small></button>'
  banner.hidden=false
  const button=$('countPrize'),label=button.querySelector('span'),digits=button.querySelector('strong')
  const start=performance.now()
- let beat=0,next=0,level=-1,skip=false
+ let beat=0,next=0,level=-1,skip=!motion()
  button.onclick=()=>{skip=true}
  const finish=e=>{
    if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();skip=true}

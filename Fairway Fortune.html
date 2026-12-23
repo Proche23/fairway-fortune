@@ -19,7 +19,7 @@ h1{font:normal 6em/.8 club,cursive;margin:0 0 .51em;transform:rotate(-5deg);colo
 h1 span{display:block;font:italic .88em/.93 score;letter-spacing:.005em;color:#ffdc4b;text-shadow:0 .045em #c87b18,0 .096em #063d31,0 .125em #ffc447,0 .16em #07392f}
 section,footer{width:100%;position:relative;background:linear-gradient(#0c6250,#003227) padding-box,var(--gold) border-box;border:.38em solid transparent;border-radius:2em;box-shadow:0 0 0 .25em #14392b,0 .55em #032a21,0 .95em 1em #00251f59}
 section{padding:.85em .85em 0}
-.ribbon{font-size:1.55em;letter-spacing:.09em;position:absolute;top:-1.1em;left:50%;transform:translateX(-50%);padding:.12em 1.6em .22em;background:#075542;border:.12em solid #ffdb69;border-radius:2em;z-index:1}
+.ribbon{font-size:1.55em;position:absolute;left:50%;transform:translateX(-50%);border-radius:2em;z-index:1}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.36em;border-radius:1.02em;overflow:hidden;background:#07362d;box-shadow:0 0 0 .25em #032c25}
 .reel{background:linear-gradient(90deg,#f6edcd,#fffef4 12%,#fffff8 88%,#f7efd5);box-shadow:inset 0 0 1.4em #ab793568;overflow:hidden}
 .cell{height:10.35em;display:grid;place-items:center;position:relative}
@@ -33,11 +33,12 @@ section{padding:.85em .85em 0}
 @keyframes pop{0%{transform:scale(.6)}65%{transform:scale(1.1)}}
 footer{margin-top:1.6em;display:flex;align-items:center;justify-content:space-evenly;padding:1.25em .5em;border-width:.24em}
 footer>div{font-size:1.45em;letter-spacing:.09em;text-transform:uppercase;color:#aed9b9;min-width:8em}
-footer strong{display:block;color:white;font:1.94em/1.1 score;letter-spacing:0}
+footer strong{display:block;color:white;font:1.94em/1.22 score;letter-spacing:0}
 #win{color:#ffe479}
 .bet{border-inline:1px solid #ffffff47;padding:0 1em}
 .bet div{display:flex;align-items:center;gap:.53em}
-.bet button{width:1.34em;height:1.34em;border-radius:50%;border:1px solid #8ab99c;background:#196551;color:white;font:1.4em/1 Arial}
+.bet button{position:relative;isolation:isolate;width:1.98em;height:1.98em;margin:-.32em;border-radius:50%;color:white;font:1.4em/1 Arial}
+.bet button:before{content:"";position:absolute;z-index:-1;inset:.32em;border-radius:50%;border:1px solid #8ab99c;background:#196551}
 .bet button:disabled{opacity:.42}
 #spin,.action{display:flex;align-items:center;justify-content:center;gap:.22em;background:linear-gradient(#fff395,#ffce23 60%,#ffae14);border:.07em solid #fff6a4;color:#123e2a;box-shadow:0 .12em #bb6a09,0 .18em #07241e,inset 0 -.08em #ffbf06;border-radius:2em;font:3.3em/1 score;padding:.34em .82em .38em}
 #spin svg{width:.9em}
@@ -221,7 +222,7 @@ nav{margin-top:2em}
 #course{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.43em 1em;height:auto;padding:.65em .55em .85em}
 #hole{text-align:left}
 #pot{text-align:right}
-#courseName{font:2.22em/1.15 club;min-width:6em;color:#fffadd}
+#courseName{font:2.22em/1.25 club;min-width:6em;color:#fffadd}
 #courseName:before,#courseName:after{content:"✦";font:normal .57em serif;vertical-align:middle;color:#fbd15a;margin:0 .66em}
 #track{grid-column:1/-1}
 #track i{height:.68em}
@@ -250,7 +251,7 @@ section{padding-bottom:.85em}
 #holeStrip .marked{background:#6cf6ba;animation:pop .24s}
 #holeStrip .marked:nth-child(n+10){background:#ffd442}
 #ranks{display:flex;flex-direction:column;gap:6px}
-.playerRow{--accent:#34e7ac;display:grid;grid-template-columns:27px 40px 1fr 64px;align-items:center;border-radius:10px;background:#00362e;border:1px solid #ffffff29;box-shadow:inset 4px 0 var(--accent);font:22px score;padding:4px 5px}
+.playerRow{--accent:#34e7ac;display:grid;grid-template-columns:27px 40px 1fr 64px;align-items:center;border-radius:10px;background:#00362e;border:1px solid var(--accent);font:22px score;padding:4px 5px}
 .playerRow[data-player="1"]{--accent:#ffae41}
 .playerRow[data-player="2"]{--accent:#71cdff}
 .playerRow[data-player="3"]{--accent:#dbadff}
@@ -262,7 +263,7 @@ section{padding-bottom:.85em}
 .playerRow svg{width:100%;height:40px}
 .playerRow .place{color:var(--accent);font-size:.9em}
 .playerRow strong{font:28px score}
-.playerRow.ahead{background:linear-gradient(110deg,#fff1a8,#ffc344);color:#062e28;box-shadow:inset 4px 0 var(--accent),0 0 12px #ffc3443b}
+.playerRow.ahead{background:linear-gradient(110deg,#fff1a8,#ffc344);color:#062e28;box-shadow:0 3px 10px #071d1b69}
 .playerRow.ahead span{color:#644412}
 .playerRow.legend{background:none;box-shadow:none;border-color:transparent;color:#afe4cd;font:15px score;padding-block:0 5px}
 .legend b{grid-column:2/4}
@@ -435,7 +436,8 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 #clubs .picked{background:#ffdb66;color:#073831;box-shadow:0 0 16px #ffc63280}
 .prizeHero svg{width:min(42vw,220px);filter:drop-shadow(0 0 15px #ffdf6980)}
 @media(prefers-reduced-motion:reduce){.aceScene strong,.entry strong{animation:none}}
-nav #duel{background:var(--gold);color:#052e25;border-color:#ffe496;min-width:4em}
+nav #duel{color:#c0ffea;border-color:#86e9cb;gap:.28em}
+nav #duel svg{width:1.12em;height:1em}
 @media(max-aspect-ratio:1/1){nav{gap:.55em}nav button{padding:.5em .65em;font-size:2.28em}}
 #match{width:min(480px,96vw);padding:16px 19px;max-height:96svh;background:linear-gradient(150deg,#106147,#00332a 56%,#00251f);color:#fff9dc;border:3px solid #ffc951;box-shadow:0 14px 55px #001e19b0;text-align:center}
 #match::backdrop{background:#001e1bc7;backdrop-filter:blur(4px)}
@@ -462,7 +464,7 @@ nav #duel{background:var(--gold);color:#052e25;border-color:#ffe496;min-width:4e
 #roster{display:grid;gap:5px;margin:12px 0}
 .golfer{font:18px score;background:#ffffff0d;padding:6px 11px;border-radius:8px;border:1px solid #fff2}
 .golfer.self{background:#bbffe0;color:#00392e}
-.golfer.current{box-shadow:inset 5px 0 #ffb51e;outline:2px solid #ffcc3f}
+.golfer.current{outline:2px solid #ffcc3f}
 #match .courseScene{position:relative;height:clamp(45px,8vh,76px);border-radius:10px;overflow:hidden;margin:10px 0}
 #match .courseScene canvas{position:absolute;z-index:0;object-fit:cover;object-position:50% 45%}
 .courseScene strong{position:absolute;inset:0;background:linear-gradient(transparent,#001b17d9);display:grid;align-items:end;padding:4px;font:22px score;text-shadow:0 2px 4px #062e27}
@@ -526,7 +528,7 @@ dialog.aceScene strong small{display:block;margin:.6em auto 0;padding:.12em 1.1e
 dialog.acePreview{width:min(94vw,740px,132svh);aspect-ratio:1.65;background:#081742;border:none;padding:0;overflow:hidden;border-radius:13px}
 .bigWin.major{background:radial-gradient(ellipse at 50% 12%,#246f91,#112c52 53%,#050e28 100%);gap:1.8%;border-color:#ffe295}
 .bigWin.golden{background:radial-gradient(ellipse at 50% 10%,#bb6822,#581849 54%,#1a102d 96%)}
-.bigWin .majorCup{height:21cqh;width:auto;filter:drop-shadow(0 0 2cqh #ffbf4680);animation:cupLift .65s cubic-bezier(.2,.8,.24,1.4)}
+.bigWin .majorCup{height:21cqh;width:auto;filter:drop-shadow(0 .5cqh 2cqh #ffbf4680);animation:cupLift .65s cubic-bezier(.16,1,.3,1)}
 .bigWin .majorBadge{color:#fff0b8;font:6cqh score;letter-spacing:.12em}
 .bigWin.major .winTitle{font-size:12cqh}
 .bigWin.major .winHint{font-size:5.6cqh}
@@ -567,7 +569,8 @@ dialog.acePreview{width:min(94vw,740px,132svh);aspect-ratio:1.65;background:#081
 
 
 /* Course controls and spin receipt */
-#learn{display:flex;align-items:center;gap:.5em;white-space:nowrap;letter-spacing:.065em;padding:.22em 1em;top:-1.25em;box-shadow:0 2px 5px #00282355}
+#learn{display:flex;align-items:center;gap:.5em;white-space:nowrap;letter-spacing:.065em;padding:calc(.34em + 5px) 1.12em;top:calc(-1.25em - 5px)}
+#learn:before{content:"";position:absolute;inset:5px 0;z-index:-1;background:#075542;border:.12em solid #ffdb69;border-radius:inherit;box-shadow:0 2px 5px #00282355}
 #learn span{color:#ffe386}
 #learn:active{transform:translate(-50%,2px)}
 #pot{font:1.77em score;white-space:nowrap}
@@ -578,12 +581,11 @@ dialog.acePreview{width:min(94vw,740px,132svh);aspect-ratio:1.65;background:#081
 #fast{min-width:5.3em}
 #finish{min-width:8em}
 nav button{display:flex;align-items:center;justify-content:center;min-height:2.35em;white-space:nowrap;padding-inline:.8em;box-shadow:0 2px 3px #00242454}
-#quip{font:1.52em/1.2 score;letter-spacing:.012em;border:1px solid #dbffd63d;padding:.28em 1.05em}
+#quip{font:1.52em/1.2 score;letter-spacing:.012em;border:1px solid #dbffd63d;padding:.28em 1.05em;flex-direction:column;gap:.1em;text-wrap:balance}
+#quip span{color:#ffe692}
 #wins button{font-size:1.55em;min-height:1.75em}
-#readout{min-height:6em}
+#readout{min-height:6em;max-width:100%}
 footer strong{font-variant-numeric:tabular-nums}
-.bet button{position:relative}
-.bet button:after{content:"";position:absolute;inset:-.32em}
 #fastCheck.playNext{display:block;width:100%;margin:12px auto;padding:12px;background:linear-gradient(#fff5a4,#ffc333);border-radius:28px;color:#102e29;font:22px/1.1 score;box-shadow:0 3px #ad7110}
 #fastCheck.playNext:hover{text-decoration:none}
 #stopAtClub{margin-bottom:12px}
@@ -594,7 +596,7 @@ footer strong{font-variant-numeric:tabular-nums}
  #wins button{font-size:2.13em;min-height:2em}
  #readout{min-height:9.2em}
  nav button{padding-inline:.59em;font-size:2.4em;min-height:2.8em}
- .bet button{width:1.62em;height:1.62em}
+ .bet button{width:2.26em;height:2.26em}
  footer>div{min-width:0}
  #spin svg{height:1em}
  #auto{padding-block:.92em}
@@ -688,13 +690,21 @@ footer strong{font-variant-numeric:tabular-nums}
 #bonus.fastCard #card b{font-size:17px}
 #bonus #card:empty{display:none}
 .guidePage table+h3{margin-top:16px}
-#learn:before,#pot:before{content:"";position:absolute;inset:-5px 0}
-#pot{position:relative;justify-self:end}
+#pot{position:relative;justify-self:end;padding-block:5px;margin-block:-5px}
 #hole{font-variant-numeric:tabular-nums}
 @media(max-aspect-ratio:1/1){
+ /* Leave room for the fixed-height toolbar even on short phones. */
+ body{--unit:min(1.47vw,calc((100svh - 56px) / 119),13px)}
  #courseName{font-size:2.92em}
  #course span,#pot{font-size:2.17em}
  #course{column-gap:.42em}
+}
+@media(min-aspect-ratio:3/5) and (max-aspect-ratio:1/1){
+ body{--unit:min(1.47vw,calc((100svh - 56px) / 108),13px)}
+ .marquee h1{font-size:6.8em}
+ .wings{width:48em;top:1.1em}
+ .cell{height:12em}
+ .reel{height:36em}
 }
 @media(max-height:740px){
  #bonus:not(.fastCard) #card div{padding:2px 0;font-size:14px}
@@ -703,7 +713,6 @@ footer strong{font-variant-numeric:tabular-nums}
  #bonus #shot{height:clamp(64px,13svh,94px)}
 }
 @media(max-height:615px) and (max-aspect-ratio:1/1){
- body{--unit:min(1.47vw,.77svh)}
  #bonus #shot{height:62px}
  #bonus #card{margin:4px 0}
  #bonus #done{margin-top:5px}
@@ -751,12 +760,76 @@ footer strong{font-variant-numeric:tabular-nums}
 <button id="spin"><svg viewBox="0 0 32 32" width="32"><path d="M27 14A11 11 0 1 0 26 21M27 5V14H18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>SPIN</button>
 <button id="auto">AUTO</button>
 </footer>
-<nav><button id="scores"></button><button id="duel">Duel</button><button id="fast" title="Fast Mode for manual and automatic spins" aria-label="Fast Mode" aria-pressed="false">⚡ Fast</button><button id="finish">Finish course</button></nav>
-<div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite">Spin to tee off · 3 bonus flags anywhere start the bonus</div></div>
+<nav><button id="scores"></button><button id="duel" aria-haspopup="dialog" title="Host or join a game with 2–8 golfers"><svg aria-hidden="true" viewBox="0 0 24 20" fill="currentColor"><circle cx="8" cy="6" r="4"/><circle cx="18" cy="7" r="3"/><path d="M1 19v-2a7 6 0 0 1 14 0v2zm16 0v-2q0-3-2-5 8-2 8 5v2z"/></svg>Duel</button><button id="fast" title="Fast Mode for manual and automatic spins" aria-label="Fast Mode" aria-pressed="false">⚡ Fast</button><button id="finish">Finish course</button></nav>
+<div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite" aria-atomic="true">Spin to tee off · 3 bonus flags anywhere start the bonus</div></div>
 </main>
 <dialog id="info" aria-label="Game guide"></dialog><dialog id="bonus" aria-label="Hole in One bonus"></dialog><dialog id="feature"></dialog>
 <script>// A single play balance per browser, in cents. Import old balances only once.
-// Shared play-money win cues. No game state, result generation or balance writes.
+const Bank=(()=>{
+ const key='slotHub.balance.2',start=100000
+ let previous,temporary,volatile=false
+ const valid=amount=>Number.isSafeInteger(amount)&&amount>=0
+ function temporaryOnly(){
+  if(volatile)return
+  volatile=true
+  if(typeof document==='undefined')return
+  const status=document.createElement('div')
+  status.setAttribute('role','status')
+  status.textContent='Storage unavailable. Play balance is temporary on this page.'
+  status.style.cssText='position:fixed;z-index:1000;bottom:0;left:0;right:0;text-align:center;color:#fff0c7;background:#182623;font:12px/1.4 system-ui;pointer-events:none'
+  document.body?.append(status)
+ }
+ function read(){
+  if(volatile)return temporary??start
+  try{
+   const value=localStorage.getItem(key)
+   if(value!==null)return valid(Number(value))&&value.trim()!==''?Number(value):write(start)
+   const old=JSON.parse(localStorage.getItem('slotHub.ledger.1')||'{}')
+   let total=old.wallet||0
+   for(const [id,save] of [['golf','fairwayV1'],['pirate','blackwake.1']]){
+    const game=JSON.parse(localStorage.getItem(save)||'{}')
+    total+=(game.cash??50000)+(old[id]||0)-(game.applied||0)
+   }
+   return write(valid(total)?total:start)
+  }catch{temporaryOnly();return temporary??start}
+ }
+ function write(amount){
+  if(!valid(amount))return temporary??start
+  temporary=amount
+  if(!volatile)try{localStorage.setItem(key,String(amount))}catch{temporaryOnly()}
+  return amount
+ }
+ function sync(id,state){previous=state.cash=read()}
+ // Serialize the check and write shared by different games. Legacy reel
+ // routines commit before their first await, so let playback run unlocked.
+ function begin(fn){
+  if(!navigator.locks)return fn()
+  let playback
+  return navigator.locks.request(key,()=>{playback=fn()}).then(()=>playback)
+ }
+ function commit(state){
+  const change=state.cash-previous
+  if(change)previous=state.cash=write(Math.max(0,read()+change))
+ }
+ function reset(state){
+  const cash=write(start)
+  if(state)previous=state.cash=cash
+  return cash
+ }
+ function connect(id,state,refresh){
+  sync(id,state)
+  try{
+   const audio=JSON.parse(localStorage.getItem('slotHub.sound')||'{}')
+   if(typeof audio?.muted==='boolean')state.muted=audio.muted
+   if(Number.isFinite(audio?.volume))state.volume=Math.max(0,Math.min(100,audio.volume))
+  }catch{}
+  addEventListener('storage',e=>{if(e.key===key)refresh()})
+  addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ }
+ function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
+ return {key,read,sync,begin,connect,sound,commit,reset}
+})()
+</script><script>// Shared play-money win cues. No game state, result generation or balance writes.
 window.Celebration=(()=>{
  'use strict'
  const tau=2*Math.PI
@@ -1115,47 +1188,6 @@ window.Celebration=(()=>{
   reduced.addEventListener('change',clear)
  }
  return {win,clear}
-})()
-const Bank=(()=>{
- const key='slotHub.balance.2',start=100000
- let previous,temporary
- function read(){
-  try{
-   const value=localStorage.getItem(key)
-   if(value!==null)return Number(value)
-   const old=JSON.parse(localStorage.getItem('slotHub.ledger.1')||'{}')
-   let total=old.wallet||0
-   for(const [id,save] of [['golf','fairwayV1'],['pirate','blackwake.1']]){
-    const game=JSON.parse(localStorage.getItem(save)||'{}')
-    total+=(game.cash??50000)+(old[id]||0)-(game.applied||0)
-   }
-   localStorage.setItem(key,String(total))
-   return total
-  }catch{return temporary??start}
- }
- function write(amount){
-  temporary=amount
-  try{localStorage.setItem(key,String(amount))}catch{}
-  return amount
- }
- function sync(id,state){previous=state.cash=read()}
- function commit(state){
-  const change=state.cash-previous
-  if(change)previous=state.cash=write(Math.max(0,read()+change))
- }
- function reset(state){
-  const cash=write(start)
-  if(state)previous=state.cash=cash
-  return cash
- }
- function connect(id,state,refresh){
-  sync(id,state)
-  try{Object.assign(state,JSON.parse(localStorage.getItem('slotHub.sound')||'{}'))}catch{}
-  addEventListener('storage',e=>{if(e.key===key)refresh()})
-  addEventListener('pageshow',e=>{if(e.persisted)refresh()})
- }
- function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
- return {key,read,sync,connect,sound,commit,reset}
 })()
 </script><script>// Each stop pairs a skyline, local foliage, terrain and a landmark.
 const worldTour=[
@@ -2254,12 +2286,20 @@ function scoreTable(card){
  return '<div class="clubName">'+courses[card.course]+' · '+card.played+' / 18 played</div><table class="standings"><tr><th>Foursome</th><th>Front</th><th>Back</th><th>Total</th></tr>'+rows+'</table>'
 }
 function signedMoney(value){return (value<0?'−':value>0?'+':'')+money(Math.abs(value))}
-function holeResult(){
+function holeResult(detail='',freeMiss=false){
  const n=state.played,entry=state.history[n-1]
  if(!entry)return
  const strokes=state.scores[0][n-1]
  const label=['','Ace','Eagle','Birdie','Par','Bogey'][strokes]
- $('quip').textContent='Hole '+n+' · '+label+' · '+strokes+(strokes===1?' stroke':' strokes')+' · Net '+signedMoney(entry.total-entry.bet)
+ const quip=$('quip')
+ const score='Hole '+n+' · '+label+' · '+strokes+(strokes===1?' stroke':' strokes')
+ const outcome=freeMiss?' · Free spin · No payout':entry.total===0?' · No payout':''
+ quip.textContent=score+outcome+' · Net '+signedMoney(entry.total-entry.bet)
+ if(detail){
+ const line=document.createElement('span')
+ line.textContent=detail
+ quip.append(line)
+ }
 }
 function holeHistory(card){
  const holes=card.scores[0]
@@ -2648,8 +2688,8 @@ async function cartVisit(){
  const entry=state.history[state.played-1]
  if(entry){entry.total+=award;entry.items.push([cartGames[game],award])}
  if(state.returned!=null)state.returned+=award
- save();render();$('quip').textContent=cartGames[game]+(award?' • +'+money(award):' • No prize')
- holeResult()
+ save();render()
+ holeResult(cartGames[game]+(award?' • +'+money(award):' • No prize'))
  if(award){coins($('grid'),$('balance'),7);countUp($('balance'),state.cash-award,state.cash,650)}
  scheduleAuto()
 }
@@ -2664,7 +2704,7 @@ try{
  if(state.played&&!('returned' in saved))state.returned=null
 }catch{}
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
-$('hub').onclick=()=>{if(!busy){save();location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=encore1':'index.html?v=encore1'}}
+$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=finale2':'index.html?v=finale2'}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -2673,13 +2713,13 @@ if(!state.strokes){
 state.volume??=50
 $('volume').value=state.volume
 $('level').textContent=state.volume+'%'
+// Bank.sound persists both controls without overwriting another tab's round.
 $('volume').oninput=e=>{
  state.volume=Number(e.target.value);Bank.sound(state)
  $('level').textContent=state.volume+'%'
  if(state.muted&&state.volume)$('sound').click()
  unlock()
  if(soundLevel?.context===ctx&&ctx)soundLevel.gain.setTargetAtTime(state.volume/100,ctx.currentTime,.013)
- save()
 }
 // Older saves only tracked the number of completed holes.
 while(state.scores[0].length<state.played)scoreHole(4)
@@ -2690,7 +2730,18 @@ if(state.charges){
  save()
 }
 landscape(state.course)
-function save(){Bank.commit(state);try{localStorage.fairwayV1=JSON.stringify(state)}catch{}}
+function courseChanged(){
+ try{return (JSON.parse(localStorage.fairwayV1||'{}').revision||0)!==(state.revision||0)}catch{return false}
+}
+function save(){
+ if(courseChanged())return
+ Bank.commit(state)
+ try{
+  const revision=(state.revision||0)+1
+  localStorage.fairwayV1=JSON.stringify({...state,revision})
+  state.revision=revision
+ }catch{}
+}
 const buffers={}
 if(window.OfflineAudioContext){
  const decoder=new OfflineAudioContext(1,1,44100)
@@ -2876,7 +2927,7 @@ $('sound').onclick=()=>{
  setTimeout(()=>old.close(),65)
  }
  }else{unlock();tune([523,784])}
- save();render()
+ render()
 }
 $('motion').onclick=()=>{
  const enable=reduced()
@@ -3425,7 +3476,23 @@ async function playBonus(holes,bet){
  })
 }
 async function spin(free=false,prizeBet=0){
+ if(busy||document.querySelector('dialog[open]'))return
+ unlock()
+ return Bank.begin(()=>playHole(free,prizeBet))
+}
+async function playHole(free,prizeBet){
  if(busy||document.querySelector('dialog[open]')||free&&!prizeBet&&!state.breakfastDue)return
+ if(courseChanged()){
+  stopAuto()
+  const latest=JSON.parse(localStorage.fairwayV1||'{}')
+  Object.assign(state,latest)
+  Bank.sync('golf',state)
+  landscape(state.course)
+  render()
+  $('quip').textContent='Scorecard updated from another tab. Check your bet before spinning.'
+  if(state.pending)openFeature()
+  return
+ }
  Bank.sync("golf",state)
  const bet=prizeBet||(free?average():bets[state.index])
  if(!free&&state.cash<bet){
@@ -3434,7 +3501,7 @@ async function spin(free=false,prizeBet=0){
  return
  }
  window.Celebration?.clear()
- busy=true;unlock()
+ busy=true
  // A Pro Shop transfer can still be counting when Fast Mode starts a spin.
  $('balance').getAnimations().forEach(a=>a.cancel())
  $('links').replaceChildren();$('wins').replaceChildren()
@@ -3482,7 +3549,9 @@ async function spin(free=false,prizeBet=0){
  if(extended)$('readout').style.visibility='hidden'
  if(rise)showLines(r.lines,cells,bet,rise)
  const net=state.win-(free?0:bet)
- $('quip').textContent=r.bonus?'Hole in One Bonus':base?r.ways+(r.ways===1?' way':' ways')+' • Net '+signedMoney(net):'“'+jokes[Math.floor(Math.random()*jokes.length)]+'”'
+ const joke=!r.bonus&&!base?'“'+jokes[Math.floor(Math.random()*jokes.length)]+'”':''
+ if(r.bonus)$('quip').textContent='Hole in One Bonus'
+ else if(base)$('quip').textContent=r.ways+(r.ways===1?' way':' ways')+' • Net '+signedMoney(net)
  if(!state.win&&!r.bonus&&!state.pending)miss(false)
  if(base){
  const k=r.rate<100?0:r.rate<200?1:r.rate<500?2:r.rate<1000?3:4
@@ -3545,9 +3614,14 @@ async function spin(free=false,prizeBet=0){
  $('quip').textContent='Found a ball • Net '+signedMoney(net)
  await sleep(1200);$('flash').textContent=''
  }
- if(net>0)window.Celebration?.win({amount:net/100,big:state.win>=8*bet,context:state.muted?null:ctx,output:ctx&&!state.muted?mixBus():null,balance:$('balance'),theme:'#29bc75',quietMotion:state.still})
+ if(net>0){
+ // Keep the full-screen effect, but let Fairway's own fanfare play alone.
+ const fanfare=base>=5*bet||state.win-base-extra>=5*bet||performance.now()<victoryUntil
+ const context=state.muted||fanfare?null:ctx
+ window.Celebration?.win({amount:net/100,big:state.win>=8*bet,context,output:context?mixBus():null,balance:$('balance'),theme:'#29bc75',quietMotion:state.still})
+ }
  $('grid').classList.remove('freeReels')
- holeResult()
+ holeResult(extra?'Found a ball +'+money(extra):joke,free&&!state.win)
  if(!free&&state.breakfastDue){
  render()
  $('balance').textContent=money(state.cash)
@@ -3608,7 +3682,8 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <h3>On the course</h3>
 <p><b>Breakfast Ball</b> • One surprise free spin per round, with a 50% chance of a second on a different hole. Each uses the average paid bet so far this round. Free spins leave your hole number and pot unchanged.</p>
 <p><b>Found a ball</b> • Each paid spin has a 9% chance to add 10%, 20%, 30% or 50% of your bet at random.</p>
-<p><b>Free Gimme</b> • After four straight paid misses, matching symbols drop onto reels two and three wherever needed to connect a win. Standard payouts apply.</p>
+<p><b>Free Gimme</b> • A paid spin counts as a miss if it has no reel match and no Hole in One Bonus. Finding a ball pays extra without breaking the streak. Free spins leave the count unchanged.</p>
+<p>On the fourth straight miss, matching symbols drop onto reels two and three as needed to connect a win. Standard payouts apply. Any match or bonus on a paid spin resets the count.</p>
 </div><div id="scoring" class="guidePage">
 <h3>Lowest score wins</h3>
 <p>Finish first or tie for first against three simulated golfers after 18 paid spins. Only the paid reel result sets your score. Free spins and extra prizes don’t change it.</p>

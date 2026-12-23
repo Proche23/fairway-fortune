@@ -8,6 +8,7 @@
  function info(head,line){
    $('result').querySelector('b').textContent=head
    $('result').querySelector('span').textContent=line
+   $('betFeedback').textContent=head==='Bets open'?line:head+' · '+line
  }
  function update(){
    const sum=total()
@@ -39,7 +40,7 @@
    layout.querySelector('.landed')?.classList.remove('landed')
    bets.push(...items)
    Table.click();update()
-   info('Bets open',items.length===1?items[0].el.description:'Previous bets restored')
+   info('Bets open',items.length===1?money(items[0].el.amount)+' on '+items[0].el.description:'Previous bets restored')
  }
  function remove(el){
    if(spinning)return
@@ -50,7 +51,7 @@
  }
  function preview(el){
    for(const n of numbers)n.classList.toggle('covered',!!el?.covers.includes(n))
-   $('hint').textContent=el?.description||'Bet on a line or crossing • Right-click or hold to remove a chip'
+   $('hint').textContent=el?.description||'Dots mark splits and crossings • Right-click or hold to remove a chip'
  }
  // A single grid transposes on phones. Boundary targets share the adjacent cell's grid area.
  function spot(label,style,x,y,values,w=1,h=1,name=label){
@@ -100,7 +101,10 @@
    spot(label,(i===2?'red':i===3?'black':'outside')+' side',2+2*i,6,all.filter(match),2)
  })
  preview()
- Table.chips([1,5,10,25,100],n=>value=n)
+ Table.chips([1,5,10,25,100],n=>{
+   value=n
+   $('betFeedback').textContent=money(n)+' chip selected · Tap the table to bet'
+ })
  $('undo').onclick=()=>remove(bets.at(-1)?.el)
  $('clear').onclick=()=>{bets=[];Table.click();update();info('Bets open','Choose a chip, then tap a bet')}
  $('repeat').onclick=()=>place(previous)
@@ -133,7 +137,10 @@
  }
  $('spin').onclick=async()=>{
    const stake=total()
-   if(spinning||!stake||!Table.pay(stake))return
+   if(spinning||!stake)return
+   if(!Table.pay(stake)){
+     update();info('Balance changed','Reduce your bets to spin');return
+   }
    spinning=true;Table.lock(true);update();info('No more bets','Wheel spinning…')
    const n=Math.floor(Math.random()*37)
    const payout=bets.reduce((s,b)=>s+(b.match(n)?b.value*b.multiplier:0),0)

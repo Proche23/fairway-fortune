@@ -6,6 +6,11 @@
 #feature:before{content:'☰'}
 #feature,#fast{min-height:min(4.4svh,35px)}
 #status{text-align:center;line-height:1.05}
+.message{line-height:1.05}
+.message small{display:none;color:#94ffed}
+.swarm .message small{display:block;margin-top:2px;font-size:.8em}
+#skipAwaken{position:absolute;top:3vh;left:3vw;z-index:4}
+@media(prefers-reduced-motion:reduce){.stare .throne:after{animation:none}}
 #boost,#bugs{flex-shrink:0;line-height:1.05}
 footer b,#ledger b,#lineList b{font-variant-numeric:tabular-nums}
 .spent.collected{display:block;width:80%;height:80%;background:url(jade.png) center/contain no-repeat;filter:grayscale(.55);opacity:.47}
@@ -55,6 +60,17 @@ summary:hover{color:white}
  footer{padding-block:8px}
  .controls{margin-top:8px}
 }
+/* Leave room for both rows of controls on shorter portrait screens. */
+@media(orientation:portrait) and (max-width:700px) and (min-aspect-ratio:4/7){
+ body{gap:1svh}
+ header{height:min(13.5svh,115px)}
+ h1{font-size:min(7.3vw,5.5svh)}
+ main{width:min(96vw,73svh)}
+ section{font-size:min(3.8vw,2.55svh)}
+ #board{width:100%;max-height:51svh}
+ footer{padding-block:8px;font-size:min(3.6vw,2.4svh)}
+ .controls{margin-top:8px}
+}
 @media(min-width:701px) and (orientation:portrait),(orientation:landscape){
  footer{font-size:min(.86em,2.15svh)}
  .bets{gap:min(.55vw,.65svh)}
@@ -70,6 +86,8 @@ summary:hover{color:white}
  .bets{gap:.55svh}
  footer b{font-size:1.26em}
 }
-#payout{position:absolute;z-index:5;top:50%;left:50%;translate:-50% -50%;width:max-content;min-width:49%;max-width:96%;pointer-events:none;padding:1.6% 5% 2.2%;border:3px double #ffe69b;border-radius:14px;background:radial-gradient(ellipse at top,#20554e,#071b24 74%);box-shadow:0 7px 24px #080416aa,inset 0 0 0 3px #372113;line-height:1}
+#wins:has(~ #payout){visibility:hidden}
+#payout{position:absolute;z-index:5;top:50%;left:50%;translate:-50% -50%;width:max-content;min-width:49%;max-width:96%;padding:1.6% 5% 2.2%;border:3px double #ffe69b;border-radius:14px;background:radial-gradient(ellipse at top,#20554e,#071b24 74%);box-shadow:0 7px 24px #080416aa,inset 0 0 0 3px #372113;line-height:1}
+#payout:after{content:'×';position:absolute;top:3px;right:7px;color:#ffe69b;font:1em Bold}
 #payout span{display:block;text-transform:uppercase;font:min(4vw,3.2svh) Bold;letter-spacing:.08em;color:#87ffec}
 #payout strong{display:block;font:min(11vw,10svh,104px)/1 Bold;color:#fff2b3;text-shadow:0 3px #8a4713,0 5px 8px #030917;white-space:nowrap}

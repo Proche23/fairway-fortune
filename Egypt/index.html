@@ -5,11 +5,11 @@
 <link rel="preload" as="image" href="royals.png">
 <link rel="stylesheet" href="style.css?v=center100">
 <link rel="stylesheet" href="dunes.css?v=center100">
-<link rel="stylesheet" href="eclipse.css?v=center100"><link rel="stylesheet" href="storm.css?v=center100"><link rel="stylesheet" href="play.css?v=center100"></head><body>
+<link rel="stylesheet" href="eclipse.css?v=center100"><link rel="stylesheet" href="storm.css?v=center100"><link rel="stylesheet" href="play.css?v=finale2"></head><body>
 <div id="horizon" aria-hidden="true"><div class="night"></div><div class="sunDisc"></div><div class="shafts"></div></div><canvas aria-hidden="true"></canvas>
-<header><a href="../index.html">‹ Hub</a><h1>Scarab Ascension</h1><div class="audio"><label><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="50"><output id="level" for="volume">50%</output></label><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
+<header><a href="../index.html?v=finale2#slots">‹ Hub</a><h1>Scarab Ascension</h1><div class="audio"><label><input aria-label="Volume" type="range" id="volume" min="0" max="100" value="50"><output id="level" for="volume">50%</output></label><button id="sound" aria-label="Toggle sound">♫</button> <button id="help" aria-label="How to play">?</button></div></header>
 <main>
-<section><span id="boost">20 lines</span><span id="status" role="status"></span><span id="bugs"></span></section>
+<section><span id="boost">20 lines</span><div class="message"><span id="status" role="status"></span><small>New beetle +1 spin · Locked beetles +0</small></div><span id="bugs"></span></section>
 <div id="frame"><div id="board"></div><div id="columns"></div><svg id="wins" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"></svg><aside hidden></aside></div>
 <div id="ribbon"><button id="fast" aria-label="Fast mode" aria-pressed="false">» Fast</button><button id="feature" aria-haspopup="dialog" title="Feature previews and round details"></button><button id="result" disabled></button></div>
 <footer>
@@ -19,7 +19,7 @@
 <div class="controls"><button id="spin">Spin</button><button id="auto" aria-pressed="false">↻ Auto</button></div>
 </footer>
 </main>
-<div id="awaken" hidden><button id="halt" hidden>■ Stop auto</button><div class="throne">
+<div id="awaken" hidden><button id="skipAwaken">Skip intro ›</button><button id="halt" hidden>■ Stop auto</button><div class="throne">
 <div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div><div class="pose"></div>
 <div class="decree">Anubis awakens<b id="grant"></b></div>
 </div></div>
@@ -44,7 +44,7 @@
 <div id="counts"></div>
 <p>Choose a count to start. Press Stop anytime.</p>
 </dialog>
-<script src="../wallet.js"></script><script src="engine.js?v=center100"></script><script src="sound.js?v=center100"></script><script src="drums.js?v=center100"></script><script src="bonus.js?v=center100"></script><script src="../celebrate.js?v=encore1"></script><script src="game.js?v=encore1"></script><script src="effects.js?v=center100"></script>
+<script src="../wallet.js?v=finale2"></script><script src="engine.js?v=center100"></script><script src="sound.js?v=center100"></script><script src="drums.js?v=center100"></script><script src="bonus.js?v=finale2"></script><script src="../celebrate.js?v=encore1"></script><script src="game.js?v=finale2"></script><script src="effects.js?v=finale2"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <form method="dialog"><button aria-label="Close">×</button></form>
 <h2 id="vaultTitle">Round details</h2><h3 id="ledgerTitle"></h3><div id="ledger"></div><details id="lineReview" hidden><summary>Last spin · Winning lines</summary><div id="lineList"></div></details><h3>Feature previews</h3>
@@ -62,7 +62,7 @@
 <div class="oracle"><span id="omen"></span><strong></strong></div>
 <button id="dismiss"></button>
 </dialog>
-<script src="eclipse.js?v=center100"></script>
+<script src="eclipse.js?v=finale2"></script>
 </body></html>
 
 

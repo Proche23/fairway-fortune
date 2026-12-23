@@ -39,16 +39,23 @@ $('feature').onclick=()=>{
    }
  }
  const ledger=$('ledger')
- ledger.textContent=a?'':'Play a spin to see your payout breakdown here.'
+ $('finalSpin')?.remove()
+ ledger.textContent=a?'':'Play at the $'+state.bet+' bet to see its payout breakdown here.'
  if(a){
-   for(const [label,value] of [['Bet',a.stake],['Earlier wins',a.carry],['Lines',a.lines],['Extra from 2× lines',a.twin],['Locked rows',a.locks],['Sun Gate top-up',a.gate],['Total payout',a.total],['Net after bet',a.total-a.stake]]){
-     if(!value&&!['Lines','Total payout','Net after bet'].includes(label))continue
+   for(const [label,value] of [['Bet',a.stake],['Earlier wins',a.carry],['Lines',a.lines],['Extra from 2× lines',a.twin],['Locked rows',a.locks],['Sun Gate top-up',a.gate],['Round total',a.total],['Net after bet',a.total-a.stake]]){
+     if(!value&&!['Lines','Round total','Net after bet'].includes(label))continue
      const row=document.createElement('div')
      row.textContent=label
      const amount=document.createElement('b')
      amount.textContent=money(value)
      row.append(amount)
      ledger.append(row)
+   }
+   if(a.free&&!a.pending){
+     const last=document.createElement('small')
+     last.textContent='The round total includes '+money(a.lastWin)+' from the final free spin.'
+     ledger.after(last)
+     last.id='finalSpin'
    }
  }
  $('vault').showModal()

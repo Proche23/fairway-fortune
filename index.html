@@ -5,7 +5,9 @@
 @font-face{font-family:Club;src:url(game/lobster-latin-400-normal.woff2)}
 @font-face{font-family:Bold;src:url(game/barlow-condensed-latin-800-normal.woff2)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 30%,#175454,#08282c 62%,#030f18);color:#fcf0cd;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+html{background:#08282c;scroll-padding-top:76px}
+body{margin:0;background:#08282c radial-gradient(ellipse at 50% 30%,#144949,#08282c 62%,#030f18);color:#fcf0cd;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+:focus-visible{outline:3px solid #fff6cc;outline-offset:2px}
 main{width:min(94vw,1160px);padding:24px 0 40px}
 header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
 header{border-block:3px double #c9a860;padding:13px 0}
@@ -37,7 +39,7 @@ article:has(a:is(:hover,:focus-visible)){border-color:#ffe1a0;box-shadow:0 0 0 2
 section{margin-top:12px}
 @media(max-width:680px){.prompt{margin-top:12px;font-size:20px}.cover{gap:5px}.cover small{font-size:16px}}
 
-.funds{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 0}
+.funds{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px -1vw 0;padding:8px 1vw;position:sticky;top:0;z-index:2;background:#092b2e;border-radius:10px}
 .funds p{margin:0}
 #refresh{color:#ffe4a4;border-color:#ab9869}
 footer small{max-width:55%}
@@ -61,10 +63,9 @@ article footer{padding:0 16px 14px}
 .arcade.western h2,.arcade.stone h2{font:clamp(32px,4vw,48px)/.95 Bold;text-transform:uppercase;letter-spacing:.01em}
 .arcade .cover small{color:#ecfff8}
 .arcade.featured{grid-column:1/-1;background:linear-gradient(90deg,#031515f5 0%,#092321cf 23%,transparent 68%),var(--art) 0 6% / 201% auto no-repeat}
-.arcade.featured .cover{background:none;padding:26px 3% 14px;height:auto;gap:12px}
+.arcade.featured .cover{background:none;padding:42px 3% 18px;height:auto;gap:12px}
 .arcade.featured h2{font-size:clamp(48px,6vw,84px);color:#ffe19f;text-shadow:0 3px #784712,0 5px #231309,0 7px 16px #000}
-.featured .cover:before{content:"Featured slot";font:18px Bold;text-transform:uppercase;letter-spacing:.16em;color:#82f4c5}
-.featured .cover small{font:21px Bold}
+.featured .cover small{font:21px Bold;color:#baffdd}
 .featured footer{justify-content:flex-end;flex-direction:row-reverse;padding:4px 3% 24px}
 .featured footer small{color:#f7f6ea;text-shadow:0 1px 4px #000}
 .featured footer a{min-width:135px}
@@ -81,7 +82,6 @@ section{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.cover,article fo
 article footer{padding:0 12px 10px}
 .arcade.featured{background:linear-gradient(90deg,#041a17ef,#07222299 38%,transparent 80%),var(--art) 0 0/201% auto no-repeat}
 .arcade.featured .cover{padding:17px 12px 8px;gap:7px}
-.featured .cover:before{font-size:14px}
 .arcade.featured h2{font-size:42px;line-height:.9;max-width:160px}
 .featured .cover small{font-size:16px}
 .featured footer{padding:4px 12px 14px}
@@ -103,39 +103,40 @@ section{grid-template-columns:1fr;gap:12px}
 <div class="shelf slots">Slots · 13</div>
 <section class="slots" aria-label="Slots">
 <article id="golf"><div class="cover" style="--art:url('game/pine.jpg')"><h2>Fairway Fortune</h2><small>25 courses • Solo or 2–8 player duels</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=encore1">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=finale2">Play</a></footer></article>
 <article id="pirate"><div class="cover" style="--art:url('Pirate Game/assets/0.jpg')"><h2>Blackwake Bounty</h2><small>Four islands • Naval battles</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=encore1">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=finale2">Play</a></footer></article>
 <article id="egypt"><div class="cover" style="--art:url('Egypt/gates.png');background-position:left center"><h2>Scarab Ascension</h2><small>Twin guardians • Sun Gate</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=encore1">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=finale2">Play</a></footer></article>
 </section>
 <div class="shelf tables">Table Games · 5</div>
 <section class="tables" aria-label="Table Games">
 <article><div class="cover" style="--art:url('tables/roulette.jpg')"><h2>Roulette</h2><small>European • Single zero</small></div>
-<footer><small>Straight up pays 35 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html?v=encore1">Play</a></footer></article>
+<footer><small>Straight up pays 35 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html?v=finale2">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/craps.jpg')"><h2>Craps</h2><small>Pass Line • Field • Place bets</small></div>
-<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html?v=encore1">Play</a></footer></article>
+<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html?v=finale2">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/blackjack.jpg')"><h2>Blackjack</h2><small>Six decks • Dealer stands on 17</small></div>
-<footer><small>Blackjack pays 3 to 2</small><a aria-label="Play Blackjack" href="tables/blackjack.html?v=encore1">Play</a></footer></article>
+<footer><small>Blackjack pays 3 to 2</small><a aria-label="Play Blackjack" href="tables/blackjack.html?v=finale2">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/baccarat-cover.svg')"><h2>Baccarat</h2><small>Player, Banker or Tie</small></div>
-<footer><small>Closest to 9 wins</small><a aria-label="Play Baccarat" href="tables/baccarat.html?v=encore1">Play</a></footer></article>
+<footer><small>Closest to 9 wins</small><a aria-label="Play Baccarat" href="tables/baccarat.html?v=finale2">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/draw-poker-cover.svg')"><h2>Draw Poker</h2><small>Jacks or Better • Best hold guide</small></div>
-<footer><small>Royal flush pays 800×</small><a aria-label="Play Draw Poker" href="tables/draw-poker.html?v=encore1">Play</a></footer></article>
+<footer><small>Royal flush pays 800×</small><a aria-label="Play Draw Poker" href="tables/draw-poker.html?v=finale2">Play</a></footer></article>
 </section>
 <p id="message" role="status">All games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
 </main>
-<script src="wallet.js?v=funds2"></script>
-<script src="arcade/games.js?v=encore1"></script>
+<script src="wallet.js?v=finale2"></script>
+<script src="arcade/games.js?v=finale2"></script>
 <script>
 const slots=document.querySelector('section.slots')
 for(const g of ArcadeGames){
  const item=document.createElement('article'),featured=g.id==='titan'
+ item.id=g.id
  item.className='arcade '+g.font+(featured?' featured':'')
  item.style.setProperty('--art','url(arcade/art/'+g.atlas+'.webp)')
  item.style.setProperty('--size',g.atlas==='depths'?'100% 201%':'201% 201%')
  item.style.setProperty('--offset',g.offset)
  item.innerHTML='<div class="cover"><h2>'+g.title+'</h2><small>'+g.tag+' • '+g.feature+'</small></div>'+
-   '<footer><small>Bet $1 to $100</small><a aria-label="Play '+g.title+'" href="arcade/index.html?game='+g.id+'&amp;v=encore1">'+(featured?'Play now':'Play')+'</a></footer>'
+   '<footer><small>Bet $1 to $100</small><a aria-label="Play '+g.title+'" href="arcade/index.html?game='+g.id+'&amp;v=finale2">'+(featured?'Play now':'Play')+'</a></footer>'
  if(featured)slots.prepend(item)
  else slots.append(item)
 }
@@ -149,7 +150,23 @@ function category(){
    group.hidden=selected!=='#all'&&!group.classList.contains(selected.slice(1))
  }
 }
-addEventListener('hashchange',category);category()
+addEventListener('hashchange',()=>{category();window.scrollTo(0,0)});category()
+// A Hub link should return to the game the player left, even on long phone lists.
+slots.addEventListener('click',event=>{
+ const item=event.target.closest('article')
+ if(item&&event.target.closest('a'))try{sessionStorage.setItem('slotHub.return',item.id)}catch{}
+})
+addEventListener('pageshow',event=>{
+ try{
+  const id=sessionStorage.getItem('slotHub.return')
+  sessionStorage.removeItem('slotHub.return')
+  const item=id&&document.getElementById(id)
+  if(!event.persisted&&item&&slots.contains(item)&&!slots.hidden&&item.getBoundingClientRect().bottom>innerHeight){
+   item.scrollIntoView({block:'center'})
+   item.querySelector('a').focus({preventScroll:true})
+  }
+ }catch{}
+})
 function render(){
  document.getElementById('wallet').textContent=(Bank.read()/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 }

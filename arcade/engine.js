@@ -51,8 +51,8 @@ const Reels=(()=>{
    frames.push(f)
    return f
   }
-  function hit(f,label,cells,amount,path=false){
-   f.hits.push({label,cells,amount,path})
+  function hit(f,label,cells,amount,path=false,detail={}){
+   f.hits.push({label,cells,amount,path,...detail})
   }
   const pay=(s,len)=>g.pays[s][len-3]
   function scoreLines(f){
@@ -68,8 +68,9 @@ const Reels=(()=>{
       cells.push(x*10+y)
      }
      if(cells.length<3||s<0||reverse&&cells.length===n)continue
-     const label='Line '+(l+1)+(reverse?' from right':'')+' · '+cells.length+' '+g.symbols[s]+(double?' · 2×':'')
-     hit(f,label,cells,pay(s,cells.length)*(double?2:1),true)
+     const side=id==='heist'&&cells.length<n?(reverse?' from right':' from left'):''
+     const label='Line '+(l+1)+side+' · '+cells.length+' '+g.symbols[s]+(double?' · 2×':'')
+     hit(f,label,cells,pay(s,cells.length)*(double?2:1),true,{line:l+1,reverse,double})
     }
    }
   }
@@ -88,7 +89,10 @@ const Reels=(()=>{
      if(!matches)break
      count*=matches;boost*=matches+extra;length++
     }
-    if(length>=3)hit(f,length+' '+g.symbols[s]+' · '+count+(count===1?' way':' ways')+(boost>count?' + wild boost':''),cells,pay(s,length)*boost)
+    if(length>=3){
+     const unit=pay(s,length)
+     hit(f,length+' '+g.symbols[s]+' · '+count+(count===1?' way':' ways'),cells,unit*boost,false,{ways:count,extra:unit*(boost-count)})
+    }
    }
   }
   function cascade(){
@@ -116,6 +120,7 @@ const Reels=(()=>{
     }
     if(!groups.length)break
     const mult=id==='storm'?rng()<.20?one([2,2,3,5]):1:Math.min(5,drop+1)
+    f.mult=mult
     if(mult>1){
      f.label=(id==='storm'?'Lightning strike':'Turbo drop')+' · '+mult+'×'
      f.effect=id==='storm'?'bolt':'turbo'
@@ -164,7 +169,7 @@ const Reels=(()=>{
     for(const k of fish)f.values[k]=token()
     if(crew.length&&fish.length){
      f.label='Captain’s catch'
-     hit(f,'Collected '+fish.length+' fish',[...crew,...fish],Object.values(f.values).reduce((a,v)=>a+v,0))
+     hit(f,'Collected '+fish.length+' fish',[...crew,...fish],Object.values(f.values).reduce((a,v)=>a+v,0),false,{fish})
     }
    }
    if(id==='ember'){
@@ -183,7 +188,7 @@ const Reels=(()=>{
        return COIN
       }))
       left=newCoins.length?3:left-1
-      f=add(b,'hold','Gold rush · '+left+' respins left',{values:{...values},targets:newCoins})
+      f=add(b,'hold',left+(left===1?' respin':' respins')+' left',{values:{...values},targets:newCoins,left})
      }
      f.label=coins.length===15?'Full train · 25× extra':'Gold collected'
      hit(f,coins.length+' locked coins',coins,Object.values(values).reduce((a,v)=>a+v,0)+(coins.length===15?2500:0))

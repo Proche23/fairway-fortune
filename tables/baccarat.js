@@ -67,7 +67,8 @@
   const card=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][r.player[2].rank]
   return 'Player draws '+card+' on '+p+'. Banker '+(r.banker[2]?'draws':'stands')+' on '+b+'.'
  }
- function report(title,detail){
+ function report(title,detail,state=''){
+  $('result').dataset.state=state
   $('outcome').textContent=title
   $('detail').textContent=detail
  }
@@ -101,19 +102,22 @@
  }
  function showResult(){
   const detail=round.net===0?(round.winner==='tie'?'Your bets were returned':'Broke even'):
-    'Net '+signed(round.net)+(round.paid?' · Returned '+money(round.paid):'')
-  report(headline(round),detail)
+    'Net '+signed(round.net)+' · Bet '+money(total(round.bets))+' · Returned '+money(round.paid)
+  report(headline(round),detail,round.net>0?'gain':round.net<0?'loss':'even')
   Table.say(drawNote(round))
  }
  function update(){
   controls()
   if(active)return
-  const wager=total(chips)
-  if(wager>Table.cash())return Table.say('Balance changed. Undo or clear chips before dealing.')
+  const wager=total(chips),available=Table.cash()
+  if(wager>available){
+   report('Bet exceeds balance',money(wager)+' bet · '+money(available)+' available','loss')
+   return Table.say('Balance changed. Undo or clear chips before dealing.')
+  }
   if(wager){
-   report('Ready to deal',money(wager)+' on the table')
+   report('Ready to deal',money(wager)+' bet · '+money(available-wager)+' left to bet')
    const id=chips.at(-1)[0]
-   if(id==='banker')Table.say('A Banker win earns '+money(at(chips,id)*95/100)+' after the 5% commission.')
+   if(id==='banker')Table.say('The Banker bet pays '+money(at(chips,id)*95/100)+' profit after 5% commission.')
    else if(id==='tie')Table.say('A tie pays 8 to 1 and returns any Player or Banker bets.')
    else Table.say('Player pays even money. A tie returns the Player bet.')
   }else if(round)showResult()
@@ -121,7 +125,7 @@
    report('Closest to 9 wins','Only the last digit counts')
    Table.say('Pick a chip and bet on Player, Banker or Tie.')
   }
-  if(!wager&&Table.cash()<1)Table.say('Minimum bet is $1. Use Refresh Funds in the Hub to refill your balance.')
+  if(!wager&&available<1)Table.say('Minimum bet is $1. Use Refresh Funds in the Hub to refill your balance.')
  }
  function edit(next){
   if(active)return
@@ -155,7 +159,7 @@
  $('clear').onclick=()=>edit([])
  $('repeat').onclick=()=>{if(!chips.length&&history.length)edit(history[0].bets.slice())}
  $('shoe').innerHTML=cardArt(null,true)
- $('tip').textContent=matchMedia('(pointer: coarse)').matches?'Hold a spot to remove one chip.':'Right-click a spot to remove one chip.'
+ $('tip').textContent='Hold or right-click a bet to remove one chip.'
 
  // Airy, high-frequency paper slide, then the low slap as the card lands.
  let noise
@@ -314,8 +318,8 @@
  function marker(parent,tag,r,i){
   const first=names[r.winner][0]
   const badge=append(parent,tag,first+Math.max(score(r.player),score(r.banker)),r.winner)
-  badge.setAttribute('aria-label',(i?'Earlier round '+i:'Latest round')+'. '+headline(r))
-  badge.title=headline(r)
+  badge.title=headline(r)+' · Net '+signed(r.net)
+  badge.setAttribute('aria-label',(i?'Earlier round '+i:'Latest round')+'. '+badge.title)
   return badge
  }
  function showHistory(){

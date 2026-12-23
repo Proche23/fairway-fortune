@@ -116,6 +116,16 @@ function spotlight(x,indexes,plan,bonus,reel){
  },plan.start)
 }
 async function roll(r,old,bonus){
+ if(!motion()){
+   // Keep the result and landing cues without moving a full screen of reels.
+   await wait(fast?90:200)
+   $('board').innerHTML=r.landed.map(cell).join('')
+   renderColumns(r.columns)
+   note(700,0,.064,.16,'triangle',90)
+   note(300,0,.14,.17,'triangle',105)
+   if(r.added.length){bell(5);bell(9,.095)}
+   return
+ }
  const cells=$('board').children
  const retained=r.columns.filter(c=>!r.arrivals.includes(c))
  // A guardian can outlast the bonus row underneath it.
@@ -264,8 +274,14 @@ function sparks(parent,n){
 }
 async function awaken(spins){
  const scene=$('awaken'),frames=scene.querySelectorAll('.pose')
+ const skip=$('skipAwaken')
+ let skipped=false
+ const shortcut=new Promise(resolve=>{
+   skip.onclick=()=>{skipped=true;resolve()}
+ })
  $('grant').textContent='+'+spins+' free spins'
  scene.hidden=false
+ skip.focus({preventScroll:true})
  gust=1
  note(45,0,2.9,.29,'triangle',110)
  for(const [i,frame] of frames.entries()){
@@ -281,9 +297,16 @@ async function awaken(spins){
      for(let k=0;k<6;k++)bell(k+3,k*.07)
      sparks(scene,100)
    }
-   await wait([540,290,260,500,400,1330][i])
+   await Promise.race([wait([540,290,260,500,400,1330][i]),shortcut])
+   if(skipped)break
  }
- if(motion())await scene.animate([{opacity:1},{opacity:0,transform:'scale(1.13)',transformOrigin:'center bottom'}],{duration:580,easing:'ease-in'}).finished
+ document.body.classList.add('eclipsed')
+ if(motion()&&!skipped){
+   const exit=scene.animate([{opacity:1},{opacity:0,transform:'scale(1.13)',transformOrigin:'center bottom'}],{duration:580,easing:'ease-in'})
+   await Promise.race([exit.finished,shortcut])
+   exit.cancel()
+ }
+ skip.onclick=null
  scene.hidden=true
  scene.classList.remove('stare')
  frames.forEach(frame=>{frame.style.opacity=0;frame.getAnimations().forEach(a=>a.cancel())})
@@ -377,7 +400,7 @@ function showLines(hits,bet){
    }
    if(cycle)lineTimer=setTimeout(next,1800)
  }
- result.onclick=()=>{clearTimeout(lineTimer);next(false)}
+ result.onclick=()=>{clearTimeout(lineTimer);$('payout')?.click();next(false)}
  if(hits.length>4)next(motion())
  else if(motion())lineTimer=setTimeout(next,1800)
 }

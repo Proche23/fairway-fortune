@@ -128,7 +128,7 @@ const BlackjackGuide=(()=>{
   }
   if(!current)return
   const more=tip&&(tip.play==='double'||tip.play==='split')?' for '+current.cost+' more':''
-  $('bjstatus').textContent=tip?tip.action+more+' · '+tip.label:current.prompt
+  $('bjstatus').textContent=(tip?tip.action+more:current.prompt)+' · '+current.tip.label
   Table.say(tip?tip.action+more+'. '+tip.reason:current.prompt)
  }
  function update(turn,busy){
@@ -141,7 +141,7 @@ const BlackjackGuide=(()=>{
   enabled=!enabled
   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
   displayHints()
-  if(!current)Table.say(enabled?'Hints on. I’ll explain the suggested move on your turn.':$('bjstatus').textContent)
+  if(!current)Table.say(enabled?'Hints on. I’ll explain the suggested move on your turn.':$('bjstatus').dataset.call)
  }
  function sample(type,row,up){
   const values=type==='pair'?[row,row]:type==='soft'?[1,row-11]:
@@ -156,13 +156,14 @@ const BlackjackGuide=(()=>{
   if(selected){
    selected.tabIndex=-1
    selected.setAttribute('aria-pressed','false')
-   selected.closest('tr').firstElementChild.classList.remove('axis')
   }
+  chart.querySelectorAll('.axis').forEach(cell=>cell.classList.remove('axis'))
   selected=button
+  const column=button.parentNode.cellIndex
   button.setAttribute('aria-pressed','true')
   button.tabIndex=0
   button.closest('tr').firstElementChild.classList.add('axis')
-  Array.from(chart.tHead.rows[0].cells).forEach((cell,i)=>cell.classList.toggle('axis',i===button.parentNode.cellIndex))
+  for(const row of chart.rows)row.cells[column].classList.add('axis')
   $('myHand').hidden=!current||live
   $('preview').innerHTML='<div>'+cards.map(c=>cardArt(c)).join('')+'</div><span>vs</span>'+cardArt(upcard)
   $('preview').style.setProperty('--count',cards.length)
@@ -178,6 +179,7 @@ const BlackjackGuide=(()=>{
   const first=live?current.tip.row:{hard:16,soft:18,pair:8}[type]
   const dealer=current?.tip.up||10
   body.replaceChildren()
+  let choice
   selected=null
   for(const row of rows[type]){
    const line=body.insertRow()
@@ -199,9 +201,10 @@ const BlackjackGuide=(()=>{
     button.setAttribute('aria-pressed','false')
     button.onclick=()=>showChoice(hand,button)
     line.insertCell().append(button)
-    if(isSelected)showChoice(hand,button)
+    if(isSelected)choice={hand,button}
    }
   }
+  showChoice(choice.hand,choice.button)
  }
  const heading=chart.tHead.insertRow()
  for(const name of ['You',...upcards]){

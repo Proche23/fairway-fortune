@@ -87,6 +87,7 @@ const DrawPoker=(()=>{
  const key='slotHub.drawPoker.1'
  const dealer=new DealerHands($('felt'))
  const chips=[1,5,10,25,100]
+ const lowBalance='Use Refresh Funds in the Hub to reset your play balance.'
  const spots=[],payRows=[]
  let phase='bet',hand=null,betChips=[],fallback=null
  const stake=()=>betChips.reduce((s,n)=>s+n,0)
@@ -151,7 +152,7 @@ const DrawPoker=(()=>{
   phase='bet'
   controls()
   renderDeal()
-  if(Table.cash()<1)return say('Low balance','Minimum bet $1','Use Refresh Funds in the Hub to reset your play balance.')
+  if(Table.cash()<1)return say('Low balance','Minimum bet $1',lowBalance)
   say(stake()?'Ready to deal':'Place a bet','Returns include your bet',stake()?'Deal five cards, then choose which ones to keep.':'Tap a chip, then Deal. A pair of jacks or higher gets your bet back.')
  }
  function changeBet(value,index){
@@ -181,8 +182,8 @@ const DrawPoker=(()=>{
   const title=r?handName(hand.cards,r):'Choose cards to keep'
   const summary=(5-left)+' held · '+left+' to replace'
   const prompt=!left?'All five held. Press Keep all to finish.':
-   source==='best'?(left===5?'Best hold replaces all five. You can still hold cards.':'Best hold selected. Change any cards or draw.'):
-   !hand.held?'Tap the cards to keep. Draw replaces the rest once.':'Tap a held card to release it, or draw the replacements.'
+   source==='best'?(left===5?'Best hold suggests drawing five. You can still hold cards.':'Best hold selected. Tap cards to adjust, then Draw '+left+'.'):
+   !hand.held?'Tap cards to hold them. Draw 5 replaces all five.':'Draw replaces only unheld cards. Tap a card to change your hold.'
   say(title,summary,prompt)
  }
  function hold(mask,source){
@@ -215,7 +216,8 @@ const DrawPoker=(()=>{
   controls()
   $('headline').classList.toggle('win',net>0)
   say(title+(net>0?' · +'+money(net):''),paid?'Returned '+money(paid):'Lost '+money(-net),
-   net>0?title+' pays '+mult+'× including your bet.':net===0?'A high pair returns your bet.':'You need at least a pair of jacks to get your bet back.')
+   net>0?title+' pays '+mult+'× including your bet.':net===0?'A high pair returns your bet.':
+   Table.cash()<1?lowBalance:!stake()?'Choose a smaller bet for the next hand.':'A single pair pays only for jacks, queens, kings or aces.')
   if(net>0)Table.win(net,mult>=6)
  }
  // Sliding paper and a soft corner tap for the deal, draw and hold actions.
@@ -362,7 +364,7 @@ const DrawPoker=(()=>{
   })
   if(!run)return
   payRow(0)
-  say('Drawing…',replace.length+' replacements','Held cards stay in place. Your draw is free.')
+  if(replace.length)say('Drawing…',replace.length===1?'1 replacement':replace.length+' replacements','Held cards stay in place. Your draw is free.')
   await animate(hand.final,replace)
   await exclusive(restore)
  }
@@ -394,6 +396,7 @@ const DrawPoker=(()=>{
  for(let i=0;i<5;i++){
   const spot=document.createElement('button')
   spot.type='button'
+  spot.setAttribute('aria-keyshortcuts',String(i+1))
   spot.onclick=()=>toggle(i)
   spots.push(spot)
   $('cards').append(spot)
