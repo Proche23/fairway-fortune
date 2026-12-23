@@ -16,6 +16,7 @@ const rng=Reels.random()
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const bank={volume:50,muted:false}
 const options=[1,2,5,10,25,50,100]
+let replaying=false
 let bet=1,busy=false,skipping=false,last,frame,delay,ctx,output,pending
 const runs=new Set(),voices=new Set()
 const report=ArcadeReport
@@ -41,9 +42,11 @@ function header(f){
  $('format').textContent=left
  $('mechanic').textContent=right
  const badge=$('emblem')
- const levels=game.id==='sugar'?5:game.id==='ember'?4:0
+ const levels=game.id==='sugar'?5:game.id==='ember'?f?.mode==='hold'?3:4:0
  if(!levels)return
- const n=game.id==='sugar'?f?.paid?report.factor(f):1:f?report.count(f,10):0
+ const n=game.id==='sugar'?f?.paid?report.factor(f):1:f?.mode==='hold'?f.left:f?report.count(f,10):0
+ badge.classList.toggle('lives',f?.mode==='hold'&&f.left>0)
+ if(f?.mode==='hold'&&!f.left){badge.replaceChildren();return}
  badge.innerHTML=Array.from({length:levels},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')
 }
 
@@ -103,9 +106,10 @@ function hud(){
  $('less').disabled=busy||bet===options[0]
  $('more').disabled=busy||bet===options.at(-1)
  $('receipt').disabled=busy||!last
- $('payLabel').textContent=busy?'Round payout':last?'Spin details':'Last payout'
+ $('payLabel').textContent=replaying?'Replay · No bet':busy?'Round payout':last?'Spin details':'Last payout'
  $('receipt').setAttribute('aria-label','Last payout '+$('paid').textContent+'. Review spin')
  $('rules').disabled=busy
+ if(manualCatch)manualCatch.disabled=busy
  $('spin').classList.toggle('busy',busy)
  $('spin').querySelector('span').textContent=busy?'Skip':'Spin'
  $('spin').setAttribute('aria-label',busy?'Skip animation':'Spin for '+cash(bet*100))
@@ -131,12 +135,19 @@ function sound(){
  if(!ctx){
   ctx=new AudioContext()
   output=ctx.createGain();output.connect(ctx.destination);levels()
+  const kit={disco:['kick','clack','flash'],tide:['fish','depth','pluck'],ember:['clack','chip','rush'],sugar:['clack','sugar'],storm:['clack','rush'],dragon:['fire','spark'],heist:['mirror','clack'],crown:['depth','clack','spark','chip'],frost:['ice','frost']}
+  window.PlayCues?.prime(ctx,kit[game.id]||[])
  }
  if(ctx.state==='suspended')ctx.resume()
 }
 function track(source){
  voices.add(source)
  source.addEventListener('ended',()=>voices.delete(source),{once:true})
+}
+function sample(name,gain=.4,rate=1,delay=0){
+ if(!ctx||skipping||bank.muted||!bank.volume)return
+ const src=window.PlayCues?.play(name,ctx,output,{gain,rate,delay})
+ if(src)track(src)
 }
 function silence(){
  for(const source of voices)source.stop()
@@ -166,15 +177,12 @@ function cue(kind,gear=1){
   note(144,.62,.55,'triangle',30);noise(390,66,.71,1.12)
   note(108,.68,.18,'sawtooth',47,.07)
  }else if(kind==='bolt'){noise(3600,98,.63,.73);note(77,.5,.38,'triangle',39)}
- else if(kind==='hold'){note(1250,.27,.105,'sine',960);note(2030,.28,.09,'sine',1980,.07)}
+ else if(kind==='hold'){sample('chip',.53,1.12);note(740,.23,.063,'sine',740,.065)}
  else if(kind==='turbo'){
   const pitch=330*2**((gear-1)*3/12)
   note(pitch,.16,.115,'triangle',pitch*1.5);note(pitch*1.5,.16,.08,'sine',pitch*2,.095)
  }
- else if(kind==='catch'){noise(1500,360,.4,.33);note(380,.19,.09,'sine',940);note(640,.22,.09,'sine',1320,.13)}
- else if(kind==='breath'){noise(380,1600,.45,.18);[660,990,1320].forEach((f,i)=>note(f,.33,.065,'sine',f,i*.07))}
- else if(kind==='mirror'){note(250,.41,.11,'sine',1300);note(1540,.43,.085,'sine',280,.08)}
- else if(kind==='free'){noise(5000,1600,.5,.25);note(1660,.48,.07);note(2210,.53,.05,'sine',2180,.09)}
+ else if(kind==='free'){sample('ice',.48);sample('frost',.25,1.17,.07)}
  else [0,4,7].forEach((n,i)=>note(root*2**(n/12),.3,.11,'triangle',root*2**(n/12),i*.045))
 }
 $('sound').onclick=()=>{bank.muted=!!bank.volume&&!bank.muted;bank.volume||=50;sound();levels();Bank.sound(bank);note(790,.1,.08)}
@@ -186,10 +194,10 @@ const animate=(el,keyframes,ms,easing='ease-out')=>{
  runs.add(a)
  return a.finished.catch(()=>{}).finally(()=>runs.delete(a))
 }
-function sleep(ms){
+function sleep(ms,interactive=false){
  if(skipping)return Promise.resolve()
  return new Promise(resolve=>{
-  const timer=setTimeout(done,motion.matches?Math.min(ms,ms>=500?490:220):ms)
+  const timer=setTimeout(done,!interactive&&motion.matches?Math.min(ms,ms>=500?490:220):ms)
   function done(){delay=null;clearTimeout(timer);resolve()}
   delay=done
  })
@@ -197,6 +205,7 @@ function sleep(ms){
 function skip(){
  if(pending)return
  skipping=true
+ stage.clear()
  silence()
  for(const a of runs)a.finish()
  delay?.()
@@ -222,6 +231,8 @@ function mark(f,pulse=true){
  if(pulse)for(const path of $('lines').children)animate(path,[{strokeDasharray:'0 1'},{strokeDasharray:'1 0'}],310)
 }
 const atCell=k=>reels[Math.floor(k/10)].firstElementChild.children[k%10]
+const stage=createStage({game,atCell,sample,note,motion,animate,skipping:()=>skipping})
+const PrizePaths=createPrizePaths({atCell,show,ticker,animate,cash,sample,motion,skipping:()=>skipping,bet:()=>bet})
 async function roll(f){
  const prev=frame
  show(f)
@@ -248,7 +259,7 @@ async function roll(f){
   const dist=(n+extra)*100/n
   const t=free?335+x*46:525+x*90
   await animate(strip,[{transform:'translateY(-'+dist+'%)'},{transform:'translateY(-'+dist*.86+'%)',filter:'blur(2px)',offset:.22},{transform:'translateY(-13%)',filter:'blur(1.2px)',offset:.83},{transform:'translateY(3%)',offset:.94},{transform:'translateY(0)'}],t,'cubic-bezier(.34,.07,.48,1)')
-  if(!skipping){note(184+x*10,.11,.19,'triangle',70);noise(2100,900,.065,.21)}
+  if(!skipping){stage.reel(x);note(184+x*10,.11,game.id==='disco'?.095:.19,'triangle',70);noise(2100,900,.065,.17)}
   while(strip.children.length>n)strip.lastElementChild.remove()
   for(const k of f.locks||[])if(Math.floor(k/10)===x)atCell(k).style.visibility=''
   r.querySelectorAll('.locked').forEach(el=>el.remove())
@@ -283,22 +294,91 @@ function impact(layer,x){
   animate(shard,[{scale:.25},{scale:1.4,opacity:1,offset:.25},{translate:dx+'px '+dy+'px',rotate:(i%2?-280:240)+'deg',opacity:0}],445+i%4*40,'cubic-bezier(.08,.58,.36,1)').then(()=>shard.remove())
  }
 }
-async function collectFish(f,layer){
+let manualCatch
+if(game.id==='tide'){
+ const badge=$('emblem')
+ badge.removeAttribute('aria-hidden')
+ manualCatch=document.createElement('button')
+ manualCatch.id='tapFish'
+ manualCatch.setAttribute('role','switch')
+ manualCatch.setAttribute('aria-label','Tap fish to reel them in')
+ manualCatch.innerHTML='<span>Tap fish</span><i></i>'
+ badge.append(manualCatch)
+ const pref='slotHub.tide.tap'
+ let enabled=false
+ try{enabled=sessionStorage.getItem(pref)==='on'}catch{}
+ manualCatch.setAttribute('aria-checked',String(enabled))
+ manualCatch.onclick=()=>{
+  if(busy)return
+  enabled=!enabled
+  manualCatch.setAttribute('aria-checked',String(enabled))
+  try{sessionStorage.setItem(pref,enabled?'on':'off')}catch{}
+  sound();note(enabled?590:410,.095,.063,'sine',enabled?860:320)
+  ticker(enabled?'Tap fish when the Captain appears. The rest reel in automatically.':'The Captain reels in every fish automatically.')
+ }
+}
+// Select the order of the catch, never the value. Every fish is already
+// included in this round. Unselected fish follow after a short timeout.
+async function collectFish(f,layer,profit){
  const captain=f.hits.at(-1).cells[0],fish=Object.keys(f.values).map(Number)
- const x=k=>(Math.floor(k/10)+.5)*layer.clientWidth/5
- const y=k=>(k%10+.5)*layer.clientHeight/3
- cue('catch')
- await Promise.all(fish.map(async(k,i)=>{
+ const lines=f.hits.reduce((n,h)=>n+(h.path?h.amount:0),0)
+ const hero=atCell(captain)
+ hero.classList.add('trigger')
+ let caught=0,haul=0
+ $('mechanic').textContent=fish.length+' on the line'
+ function tally(k){
+  haul+=f.values[k]*bet
+  caught++
+  $('mechanic').textContent=caught+' caught'
+  ticker(caught+' of '+fish.length+' caught · '+cash(haul))
+  $('paid').textContent=cash(lines*bet+haul)
+ }
+ async function reel(k,lag=0){
+  if(skipping)return
   const value=document.createElement('b')
-  value.className='catch'
+  value.className='catch reeling'
   value.textContent=cash(f.values[k]*bet)
   layer.append(value)
-  const at=(a,b)=>'translate(-50%,-50%) translate('+a+'px,'+b+'px)'
-  await animate(value,[{transform:at(x(k),y(k)),scale:.65},{transform:at((x(k)+x(captain))/2,(y(k)+y(captain))*.42),offset:.48},{transform:at(x(captain),y(captain)),opacity:0}],500+i*72,'ease-in-out')
+  const frames=stage.cast(k,captain,lag,590)
+  if(frames)await animate(value,frames,590+lag,'linear')
   value.remove()
-  if(!skipping)ticker((i+1)+' of '+fish.length+' fish · '+cash(bet*fish.slice(0,i+1).reduce((sum,k)=>sum+f.values[k],0)))
-  note(620*2**(i/12),.19,.09,'sine',920*2**(i/12))
- }))
+  if(skipping)return
+  tally(k)
+  stage.burst([captain],'tide',fish.length>3?9:19)
+  if(profit&&caught<=6)sample('pluck',.31,2**([0,2,4,7,9,12][caught-1]/12))
+  if(frames)animate(hero.firstElementChild,[{scale:1},{scale:1.12,offset:.26},{scale:1}],240)
+ }
+ const manual=!replaying&&manualCatch?.getAttribute('aria-checked')==='true'
+ const left=new Set(fish),flying=[]
+ sample('fish',.4,1.09)
+ if(manual){
+  ticker('Tap the fish · Auto catch in 4 seconds')
+  const targets=document.createElement('div')
+  targets.className='fishTargets'
+  $('field').append(targets)
+  for(const k of fish){
+   const b=document.createElement('button')
+   b.style.left=Math.floor(k/10)*20+'%'
+   b.style.top=(k%10)*100/3+'%'
+   b.setAttribute('aria-label','Reel in '+cash(f.values[k]*bet)+' fish')
+   b.onclick=()=>{
+    if(!left.delete(k)||skipping)return
+    b.remove()
+    sample('depth',.22,1.52)
+    flying.push(reel(k))
+    if(!left.size)delay?.()
+   }
+   targets.append(b)
+  }
+  await sleep(4000,true)
+  targets.remove()
+ }else ticker('Captain’s catch · '+fish.length+' fish')
+ if(skipping)return
+ const stride=Math.min(185,950/Math.max(1,left.size-1))
+ await Promise.all([...flying,...Array.from(left,(k,i)=>reel(k,i*stride))])
+ if(skipping)return
+ sample('depth',.25,1.34)
+ await sleep(350)
 }
 // The ball and click track use the same easing curve. Solve for the crossing
 // time of each wedge so ticks slow down with the pointer.
@@ -326,32 +406,15 @@ function highlight(f,symbol){
  }))
  return Promise.all(cells)
 }
-async function mirror(f,layer){
- cue('mirror')
- const w=layer.clientWidth,h=layer.clientHeight
- await Promise.all(f.targets.map(async k=>{
-  const right=k>=30,beam=document.createElement('div')
-  beam.className='mirrorRay'
-  beam.style.top=((k%10+.5)*h/3)+'px'
-  beam.style.transformOrigin=right?'left':'right'
-  layer.append(beam)
-  await animate(beam,[{scale:'0 1'},{scale:'1 1'},{scale:'1 1',opacity:0}],405)
-  beam.remove()
- }))
- show(f)
- await Promise.all(f.targets.map(k=>animate(atCell(k),[{transform:'rotateY(100deg) scale(.45)'},{transform:'rotateY(0deg) scale(1.07)',offset:.75},{transform:'none'}],255)))
-}
-async function effect(f){
+async function effect(f,profit){
  const layer=$('effects')
  if(game.id==='tide'&&f.label){
-  await collectFish(f,layer)
+  await collectFish(f,layer,profit)
  }else if(game.id==='dragon'&&f.paid){
   const wilds=[...new Set(f.hits.flatMap(h=>h.cells))].filter(k=>f.b[Math.floor(k/10)][k%10]===9)
   if(wilds.length){
-   cue('breath')
    const boost=f.hits.reduce((sum,h)=>sum+(h.extra||0),0)
-   ticker('Golden wilds add '+cash(boost*bet))
-   await Promise.all(wilds.map(k=>animate(atCell(k).firstElementChild,[{scale:1},{scale:1.16,rotate:'20deg',filter:'brightness(1.65)',offset:.45},{scale:1}],480)))
+   await PrizePaths.breath(f,wilds,boost)
   }
  }else if(f.mode==='wheel'){
   $('mechanic').textContent='Disco wheel'
@@ -363,7 +426,8 @@ async function effect(f){
   header(f)
   wheel.children[f.wedge].classList.add('picked')
   ticker('Wheel · '+times(f.paid)+' pays '+cash(f.paid*bet))
-  note(980,.45,.1);await sleep(840);layer.replaceChildren()
+  if(!skipping)stage.beat(f,profit)
+  await sleep(800);layer.replaceChildren()
  }else if(f.mode==='smash'){
   cue('smash')
   ticker(f.label)
@@ -383,16 +447,18 @@ async function effect(f){
   await Promise.all(flashes);await sleep(360);show(f)
  }else if(f.mode==='hold'){
   const open=[...$('reels').querySelectorAll('.cell:empty')]
+  if(!f.targets.length)sample('clack',.24,.79)
   await Promise.all(open.map(el=>animate(el,[{backgroundColor:'#ffc05e00'},{backgroundColor:'#ffc05e38',offset:.42},{backgroundColor:'#ffc05e00'}],270)))
   show(f)
   header(f)
-  ticker((f.targets.length?'New coin · ':'')+cash(report.totalCoins(f)*bet)+' locked')
+  ticker((f.targets.length?'+'+cash(f.targets.reduce((n,k)=>n+f.values[k],0)*bet)+' · ':'')+cash(report.totalCoins(f)*bet)+' locked')
+  if(f.targets.length)stage.burst(f.targets,'ember',16)
   if(f.targets.length)cue('hold')
   else note(180,.21,.15,'triangle',78)
   await Promise.all(f.targets.map(k=>animate(atCell(k),[{transform:'rotateY(180deg) scale(.45)',opacity:0},{transform:'rotateY(0deg) scale(1.05)',offset:.8},{transform:'none'}],310)))
-  await sleep(320)
+  await sleep(f.targets.length?270:185)
  }else if(f.mode==='mirror'){
-  await mirror(f,layer)
+  await PrizePaths.mirror(f,layer)
  }else if(f.mode==='free'){
   const arrived=[]
   f.b.forEach((c,x)=>c.forEach((s,y)=>{if(s===9&&!f.locks.includes(x*10+y))arrived.push(atCell(x*10+y))}))
@@ -402,22 +468,27 @@ async function effect(f){
    await Promise.all(arrived.map(el=>animate(el,[{filter:'brightness(2)'},{filter:'brightness(1)'}],370)))
   }
  }else if(f.effect){
-  cue(f.effect,f.mult)
+  if(profit)cue(f.effect,f.mult)
   if(f.effect==='bolt'){
    layer.innerHTML='<svg class="bolt" viewBox="0 0 600 500" preserveAspectRatio="none"><path d="M412 0 270 145 330 131 199 276 302 244 156 454 398 196 319 223 433 90 369 105Z" fill="#f4ffff"/><path d="M241 250 104 124 111 166 12 71 M288 302 511 130 489 185 590 110" stroke="#bff5ff" stroke-width="6" fill="none"/></svg>'
   }
   layer.insertAdjacentHTML('beforeend','<div class="burst">'+f.label+'</div>')
-  await animate(layer,[{opacity:0,scale:1.4},{opacity:1,scale:1,offset:.25},{opacity:1,offset:.76},{opacity:0}],f.effect==='bolt'?555:385)
+  // Put the multiplier on the quieter edge so the winning shape stays visible.
+  const positions=f.hits.flatMap(hit=>hit.cells.map(k=>k%10))
+  const top=positions.filter(y=>y<2).length,bottom=positions.filter(y=>y>=game.rows-2).length
+  layer.lastElementChild.classList.add(top<=bottom?'upperEdge':'lowerEdge')
+  await animate(layer,[{opacity:0,scale:1.12},{opacity:1,scale:1,offset:.25},{opacity:1,offset:.76},{opacity:0}],f.effect==='bolt'?555:385)
   layer.replaceChildren()
  }
 }
 async function present(r){
  let subtotal=0
+ const profit=r.units>100
  header()
  for(const [index,f] of r.frames.entries()){
   if(skipping)break
   const next=r.frames[index+1]
-  if(index)ticker(f.mode==='drop'?'Drop '+(index+1):f.mode==='hold'?'Respin '+index:f.label)
+  if(index)ticker(f.mode==='drop'?(f.paid?'Drop '+(index+1):'Refilling reels…'):f.mode==='hold'?'Respin '+index:f.label)
   if(f.mode==='spin'||f.mode==='free')await roll(f)
   else if(f.mode==='drop')await drop(f)
   else if(f.mode==='hold'){
@@ -426,27 +497,31 @@ async function present(r){
   }else if(f.mode!=='smash'&&f.mode!=='mirror')show(f)
   if(skipping)break
   const tumble=game.type==='cluster'||game.type==='any'
+  if(f.mode!=='hold'&&f.mode!=='wheel'&&(!tumble||f.paid||!index))header(f)
   if(tumble&&f.paid){
    mark(f)
    const groups=game.id==='sugar'&&f.hits.length>1?f.hits.length+' clusters':f.hits.map(h=>h.label.split(' · ')[0]).join(' + ')
    ticker(groups+' · '+cash(f.paid*r.bet/f.mult)+(f.mult>1?' × '+f.mult:''))
-   await sleep(355)
+   await sleep(250)
+   if(!skipping)stage.cascade(f,profit)
   }
-  if(f.mode!=='hold'&&f.mode!=='wheel')header(f)
-  await effect(f)
+  if(skipping)break
+  await effect(f,profit)
   if(skipping)break
   subtotal+=f.paid
   $('paid').textContent=cash(r.bet*subtotal)
   if(!tumble)mark(f)
   if(f.paid&&next){
    ticker((f.mode==='free'?f.label:tumble?'Drop '+(index+1):'Line payout')+' · '+cash(f.paid*r.bet))
-   if(!f.effect)cue('match')
-   await sleep(tumble?385:515)
+   if(!f.effect&&profit&&!tumble)cue('match')
+   await sleep(tumble?250:475)
   }else if(f.mode==='free')await sleep(270)
   if(next&&index===0){
    if(next.mode==='free'||next.mode==='hold'||next.mode==='wheel'){
     const [message,symbol]=next.mode==='free'?['5 free spins unlocked',11]:next.mode==='hold'?['Gold rush · 3 respins',10]:['Disco wheel unlocked',0]
     ticker(message)
+    if(next.mode==='hold')sample('rush',.38,1.28)
+    if(next.mode==='wheel')sample('flash',.4)
     await highlight(f,symbol)
     await sleep(280)
    }else if(!f.paid)await sleep(225)
@@ -490,9 +565,23 @@ function settle(r,celebrate=true){
  skipping=false
  busy=false
  const end=r.frames.at(-1)
- show(end,r.bet);mark(end,pulse);header(end)
+ show(end,r.bet);mark(end,pulse)
+ const cascade=game.type==='cluster'||game.type==='any'
+ const best=cascade?r.frames.filter(f=>f.paid).sort((a,b)=>b.mult-a.mult)[0]:null
+ header(best||end)
  summary(r)
+ PrizePaths.result(r,pulse)
+ if(replaying){
+  replaying=false
+  ticker('Replay finished · '+$('ticker').textContent,r.units>100)
+ }
  hud()
+ if(pulse&&r.units>100){
+  if(game.id==='disco'&&end.mode!=='wheel')stage.beat(end)
+  const edge=$('field').parentElement
+  animate(edge,[{boxShadow:'0 0 0 1px '+game.color},{boxShadow:'0 0 38px 3px '+game.color+'aa',offset:.26},{boxShadow:getComputedStyle(edge).boxShadow}],730)
+  animate($('paid'),[{scale:.86},{scale:1.14,offset:.32},{scale:1}],475)
+ }
  if(celebrate&&r.units>100){
   Celebration.win({amount:(r.units-100)*r.bet/100,big:r.units>=800,context:ctx,output,balance:$('balance'),theme:game.color})
  }
@@ -503,11 +592,13 @@ function openPick(r){
  skipping=false;busy=true;pending=r;hud()
  const dialog=$('treasure'),chests=$('chests')
  $('pickTitle').textContent='Treasure dive'
+ ticker('Treasure dive · Choose a chest')
+ sample('depth',.46)
  chests.replaceChildren()
  dialog.querySelector('p').textContent='Choose one chest to add its prize to this spin.'
  r.choice.forEach((prize,index)=>{
   const b=document.createElement('button')
-  b.innerHTML='<span class="sample">'+icons[2]+'</span><span class="chestLabel">Chest '+(index+1)+'</span>'
+  b.innerHTML=Diving.chest(index)+'<span class="chestLabel">Chest '+(index+1)+'</span>'
   b.onclick=()=>exclusive(()=>{
    if(pending!==r||b.disabled)return
    const saved=read()
@@ -523,7 +614,7 @@ function openPick(r){
    Bank.commit(bank);save(r)
    $('pickTitle').textContent='Chest '+(index+1)+' pays '+cash(prize*r.bet)
    dialog.querySelector('p').textContent='Your prize is in your balance.'
-   sound();cue('match')
+   sound();sample('clack',.55,.82);sample('chip',.41,1.14,.24);sample('spark',.46,1.08,.32)
    reveal(b)
   })
   chests.append(b)
@@ -547,7 +638,7 @@ function exclusive(fn){
 function start(){
  if(busy)return skip()
  sound()
- Celebration.clear()
+ stage.clear();silence();Celebration.clear()
  busy=true;hud()
  exclusive(()=>{
   const previous=read()
@@ -624,6 +715,7 @@ function rules(){
  if(types[game.type]){
   html+='<p>'+types[game.type]+'</p><div class="samples">'+col('Wilds replace regular symbols',9)+'</div>'
  }
+ if(game.id==='tide')html+='<p>Turn on Tap fish above the reels to choose the order of a catch. Tap any fish when the Captain lands. After four seconds, the remaining fish reel in automatically. The order and timing never change the amount.</p>'
  if(game.id==='ember')html+='<div class="samples">'+col('Four numbered coins start Gold rush',10)+'</div>'
  if(['frost','crown'].includes(game.id))html+='<div class="samples">'+col(crown?'Three DIVE symbols unlock the chests':'Three FREE symbols start five spins',11)+'</div>'
  html+='<h3>Payouts by match size</h3><p>Each value multiplies the total bet. All winning matches add together.</p><table><thead><tr><th>Symbol</th>'+heads.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'
@@ -639,6 +731,17 @@ function rules(){
  html+='<p>Open Spin details to review the reels and payouts. The net result is the payout minus the bet. These are shared play dollars with no cash value.</p>'
  modal(game.title,html)
 }
+function replay(r){
+ if(busy||pending||r.choice)return
+ $('info').close();sound();stage.clear();silence();Celebration.clear()
+ // All overlays and coin labels must use the original bet during a replay.
+ const selected=bet
+ bet=r.bet
+ replaying=true;busy=true;hud()
+ ticker('Replay · No bet')
+ $('paid').textContent='$0'
+ present(r).catch(err=>console.error('Replay display',err)).finally(()=>{bet=selected;settle(r,false)})
+}
 function details(){
  if(!last||busy)return
  const r=last,frames=r.frames
@@ -647,6 +750,10 @@ function details(){
  const nav=frames.length>1?'<div class="stepper"><button id="prevFrame" aria-label="Previous step">Back</button><strong id="step"></strong><button id="nextFrame" aria-label="Next step">Next</button></div>':''
  modal('Spin details','<div class="figures"><div><small>Bet</small>'+cash(r.bet*100)+'</div><div><small>Payout</small>'+cash(total)+'</div><div><small>Net result</small>'+signed+'</div></div>'+nav+
   '<section class="review" aria-label="Recorded spin"><h3 id="stepTitle" aria-live="polite"></h3><div id="reviewBoard"></div><div id="breakdown"></div></section>')
+ const watch=document.createElement('button')
+ watch.id='replay';watch.textContent='Replay reels · No bet'
+ watch.onclick=()=>replay(r)
+ $('content').querySelector('.figures').after(watch)
  let index=0
  for(const [i,f] of frames.entries())if(f.paid||f.mode==='smash'||f.mode==='mirror')index=i
  if(nav){

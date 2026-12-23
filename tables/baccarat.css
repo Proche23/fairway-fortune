@@ -115,6 +115,85 @@
 #rules h3,#rounds h3{margin:18px 0 8px;font:24px/1.15 Bold;color:var(--gold)}
 #selection{margin:18px 0;justify-content:space-between}
 #selection button{height:auto;flex:0 1 44px;min-width:0;padding:0;font:19px Bold}
+
+/* The two original hands stay readable throughout the tie award. */
+body[data-game="Baccarat"] [data-celebration]{
+ top:var(--bac-award-y,0px)!important;
+ height:calc(100% - var(--bac-award-y,0px))!important;
+ mask-image:linear-gradient(to bottom,transparent,#000 16%)!important
+}
+#trail{display:flex;justify-content:center;gap:clamp(12px,3vw,28px);flex-wrap:wrap;row-gap:0}
+.turnOption{display:inline-flex;align-items:center;gap:7px;min-height:38px;color:#ffe4ad;cursor:pointer;font:18px/1.15 Bold}
+.turnOption input{width:18px;height:18px;margin:0;accent-color:var(--gold);cursor:inherit}
+@media(forced-colors:none){
+ .turnOption input{
+  appearance:none;width:33px;height:19px;padding:2px;border:1px solid #7c9893;border-radius:13px;
+  background:#193436;box-shadow:inset 0 2px 4px #06101290
+ }
+ .turnOption input:before{
+  content:'';display:block;width:13px;height:13px;border-radius:50%;background:#d6eee9;box-shadow:0 1px 3px #061012cd
+ }
+ .turnOption input:checked{background:#9a672a;border-color:#fad585}
+ .turnOption input:checked:before{transform:translateX(14px);background:linear-gradient(#fff9d6,#f4be61)}
+}
+.turnOption:has(:disabled){opacity:.65;cursor:default}
+.turnNow{cursor:pointer;outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 20px #ffcd4bb3}
+.turnNow:focus-visible{outline-color:#fff}
+.turnNow>.back:after{
+ content:'';position:absolute;inset:auto 0 0 auto;width:30%;aspect-ratio:1;
+ background:linear-gradient(to bottom right,#fdf9f2,#ffe7b2 55%,#a56428 75%);
+ clip-path:polygon(100% 0,100% 100%,0 100%)
+}
+:is(#felt,.baccaratBurst)[data-paid=player]{--flare:92 196 255;--chalk:#ccf4ff}
+:is(#felt,.baccaratBurst)[data-paid=banker]{--flare:255 96 124;--chalk:#ffded6}
+:is(#felt,.baccaratBurst)[data-paid=tie]{--flare:54 255 206;--chalk:#c0fff0}
+#felt[data-paid] .won .cards{position:relative;isolation:isolate}
+#felt[data-paid] .won .cards:before{
+ content:'';position:absolute;inset:-40% -6%;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse,rgb(var(--flare)/.51),rgb(var(--flare)/.22) 36%,transparent 70%)
+}
+#felt[data-paid] .won .bjcard{
+ box-shadow:0 0 0 1px var(--chalk),0 0 14px rgb(var(--flare)/.89),0 6px 9px #00192188
+}
+#felt[data-paid] .won h2 span{
+ background:radial-gradient(circle at 34% 25%,white,var(--chalk) 46%,rgb(var(--flare)));
+ border-color:var(--chalk);box-shadow:0 0 16px rgb(var(--flare)/.8)
+}
+#felt[data-paid] #spots button.won{border-color:var(--chalk);box-shadow:inset 0 0 0 2px var(--chalk),inset 0 0 27px rgb(var(--flare)/.32),0 0 18px rgb(var(--flare)/.4)}
+#result[data-state=gain] #detail b{color:#fff2bd;font-weight:800}
+#felt[data-paid] #outcome{color:#fff0c2;text-shadow:0 2px 2px #001c1f,0 0 13px rgb(var(--flare)/.58)}
+.baccaratBurst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:120;contain:strict}
+.baccaratBurst i{position:absolute;display:block;translate:-50% -50%}
+.baccaratBurst .shard{
+ width:4px;height:9px;border-radius:70% 20%;background:var(--chalk);
+ box-shadow:0 0 7px rgb(var(--flare))
+}
+.baccaratBurst .star{
+ width:clamp(10px,1.3vw,20px);aspect-ratio:1;background:linear-gradient(120deg,var(--chalk),#fff0b5);
+ clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)
+}
+.baccaratBurst i:nth-child(4n){background:#ffd978;box-shadow:0 0 5px #ffcb4a}
+.baccaratBurst i.bronze{
+ display:grid;place-items:center;width:clamp(19px,2.3vw,33px);aspect-ratio:1;border:2px dashed #fff2bc;
+ border-radius:50%;background:linear-gradient(135deg,#ffedbb,#bb5f1d 43%,#924113 60%,#ffcd6d);
+ box-shadow:0 2px #542508,0 4px 6px #361b0470,inset 0 0 0 2px #ce8832;
+ font:normal clamp(12px,1.5vw,21px) Georgia,serif;color:#fff4c9
+}
+@media(prefers-reduced-motion:no-preference){
+ #felt[data-burst] .won .bjcard{animation:bacLift 490ms ease-out}
+ #felt[data-burst] .won .bjcard:nth-child(2){animation-delay:45ms}
+ #felt[data-burst] .won .bjcard:nth-child(3){animation-delay:90ms}
+ #felt[data-burst] .won .cards:before{animation:bacGlow 930ms ease-out}
+ #felt[data-burst] #outcome{animation:bacTitle 410ms ease-out}
+ @keyframes bacLift{36%{transform:translateY(-4%) scale(1.045)}}
+ @keyframes bacGlow{from{opacity:.3;transform:scale(.65)}38%{opacity:1;transform:scale(1.14)}}
+ @keyframes bacTitle{from{opacity:.3;transform:translateY(4px) scale(.94)}60%{transform:scale(1.035)}}
+}
+@media(max-width:680px){
+ #trail{column-gap:10px}
+ .turnOption{font-size:16px;min-height:34px}
+ #tip{font-size:12px}
+}
 dialog table{width:100%;text-align:left;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 dialog th{font-size:13px;color:#bdd8d4}
 dialog :is(td,th){padding:8px 0;border-bottom:1px solid #476660}

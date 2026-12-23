@@ -1,0 +1,20 @@
+.dragonStream,.mirrorFlight{
+ position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;overflow:hidden;pointer-events:none
+}
+.dragonStream{
+ position:fixed;z-index:7;filter:drop-shadow(0 1px 5px #ff7b1eee);mix-blend-mode:screen
+}
+.dragonCore{opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 12px #ff9226)}
+.mirrorFlight{filter:drop-shadow(0 1px 5px #f83476)}
+.mirrorCopy{position:absolute;aspect-ratio:1;translate:-50% -50%;container-type:size;display:grid;place-items:center;filter:drop-shadow(0 0 9px #ff557b)}
+.prizeFleck{
+ position:absolute;display:block;translate:-50% -50%;width:clamp(6px,1vw,13px);aspect-ratio:1;
+ background:#ffed8d;clip-path:polygon(50% 0,61% 35%,100% 50%,60% 63%,50% 100%,39% 63%,0 50%,38% 38%)
+}
+.prizeFleck.ruby{background:linear-gradient(125deg,#fff6d6 35%,#ff92b0 37% 58%,#ff3e75 59%);clip-path:polygon(50% 0,88% 38%,50% 100%,12% 38%)}
+.prizeFleck.petal{background:linear-gradient(135deg,#ffe2c0,#ff6383);clip-path:none;border-radius:85% 13% 75% 0;aspect-ratio:.72}
+#lines polyline.vaultTrace{stroke:#ffffeb;stroke-width:6;stroke-dasharray:.12 1.15;filter:drop-shadow(0 0 6px #ffaf2d)}
+#lines polyline.vaultTrace.reverse{stroke:#e7ffff;filter:drop-shadow(0 0 5px #18edf9)}
+@media(prefers-reduced-motion:reduce){
+ .dragonStream,.mirrorFlight,.mirrorCopy,.prizeFleck,#lines .vaultTrace{display:none}
+}

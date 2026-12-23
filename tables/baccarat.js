@@ -13,6 +13,19 @@
  const values=[1,5,10,25,100]
  const key='slotHub.baccarat.history.1'
  let history=[],chips=[],chip=1,round=null,active=null,skip=false
+ let reveal=null,flipAnimation=null
+ const turnKey='slotHub.baccarat.turn'
+ const turnOption=append($('trail'),'label','','turnOption')
+ const manual=document.createElement('input')
+ manual.type='checkbox'
+ turnOption.append(manual,'Turn last card')
+ turnOption.title='Tap the last card to turn it over. It also turns automatically after four seconds.'
+ $('rules').querySelectorAll('p')[1].append(' Turn last card lets you reveal the final card yourself. Tap it or press Reveal. It turns automatically after four seconds. This only changes the presentation.')
+ try{manual.checked=sessionStorage.getItem(turnKey)==='on'}catch{}
+ manual.onchange=()=>{
+  try{sessionStorage.setItem(turnKey,manual.checked?'on':'off')}catch{}
+  Table.say(manual.checked?turnOption.title:'The dealer turns every card automatically.')
+ }
  try{
   const records=JSON.parse(sessionStorage.getItem(key))
   if(Array.isArray(records))history=records.slice(0,8)
@@ -84,9 +97,10 @@
  }
  function controls(){
   const busy=!!active,available=Table.cash(),wager=total(chips)
+  manual.disabled=busy
   $('stake').querySelector('strong').textContent=money(wager)
   $('deal').disabled=!busy&&(!wager||wager>available)
-  $('deal').textContent=busy?'Skip':'Deal'
+  $('deal').textContent=reveal?'Reveal':busy?'Skip':'Deal'
   $('undo').disabled=$('clear').disabled=busy||!wager
   $('repeat').disabled=busy||!!wager||!history.length||total(history[0].bets)>available
   $('history').disabled=busy
@@ -105,6 +119,11 @@
   const detail=round.net===0?(round.winner==='tie'?'Your bets were returned':'Broke even'):
     'Net '+signed(round.net)+' · Bet '+money(total(round.bets))+' · Returned '+money(round.paid)
   report(headline(round),detail,round.net>0?'gain':round.net<0?'loss':'even')
+  if(round.net>0){
+   const amount=document.createElement('b')
+   amount.textContent='Net '+signed(round.net)
+   $('detail').replaceChildren(amount,detail.slice(amount.textContent.length))
+  }
   Table.say(drawNote(round))
  }
  function update(){
@@ -129,7 +148,7 @@
  }
  function edit(next){
   if(active)return
-  if(round&&next.length){round=null;showCards(null)}
+  if(round&&next.length){clearPrize();round=null;showCards(null)}
   chips=next
   Table.click()
   update()
@@ -161,11 +180,68 @@
  $('shoe').innerHTML=cardArt(null,true)
  $('tip').textContent='Hold or right-click a bet to remove one chip.'
 
+ // Short, local sounds follow the table's mute setting and master gain.
+ const sources=new Set()
+ function cue(name,gain,rate=1,delay=0){
+  const src=window.PlayCues?.play(name,Table.audio(),Table.output,{gain,rate,delay})
+  if(src){
+   sources.add(src)
+   src.addEventListener('ended',()=>sources.delete(src),{once:true})
+  }
+  return src
+ }
+ function silence(){
+  for(const src of sources)src.stop()
+  sources.clear()
+ }
+
+ // Turning a card only controls its presentation. The shoe and bets are
+ // already resolved. Skip, timeout and pagehide all unblock the same wait.
+ async function turnLast(face,back,id){
+  const label=face.getAttribute('aria-label')
+  $(id+'Total').textContent='?'
+  face.removeAttribute('aria-hidden')
+  face.setAttribute('role','button')
+  face.setAttribute('aria-label','Turn last '+names[id]+' card')
+  face.tabIndex=0
+  face.classList.add('turnNow')
+  report('Turn the last card','Tap the card or press Reveal')
+  Table.say('The '+names[id]+' card turns automatically in four seconds.')
+  await new Promise(resolve=>{
+   const timer=setTimeout(()=>reveal?.(),4000)
+   reveal=()=>{clearTimeout(timer);reveal=null;resolve()}
+   face.onclick=reveal
+   face.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal?.()}
+   }
+   $('deal').textContent='Reveal'
+  })
+  if(document.activeElement===face)$('deal').focus({preventScroll:true})
+  face.onclick=face.onkeydown=null
+  face.removeAttribute('tabindex')
+  face.setAttribute('role','img')
+  face.setAttribute('aria-label',label)
+  face.classList.remove('turnNow')
+  if(skip)return
+  $('deal').textContent='Skip'
+  if(!Table.animate)return
+  cue('card',.38,1.13)
+  for(const [from,to] of [[0,-90],[90,0]]){
+   flipAnimation=face.animate([from,to].map(a=>({transform:'perspective(550px) rotateY('+a+'deg)'})),
+    {duration:135,easing:from?'ease-out':'ease-in'})
+   await flipAnimation.finished
+   flipAnimation=null
+   back.style.display='none'
+   if(skip)return
+  }
+ }
+
  // Airy, high-frequency paper slide, then the low slap as the card lands.
  let noise
  function cardSound(landing){
   const ctx=Table.audio()
   if(!ctx)return
+  if(cue('card',.37,.97+Math.random()*.09))return
   if(!noise){
    noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.22),ctx.sampleRate)
    const samples=noise.getChannelData(0)
@@ -189,11 +265,28 @@
  async function slide(r,id,index,first,last){
   const zone=$(id+'Cards')
   const card=r[id][index]
-  const visible=()=>$(id+'Total').textContent=score(r[id].slice(0,index+1))
+  const turn=last&&manual.checked
+  let revealed=false
+  function visible(){
+   if(revealed||active!==r)return
+   revealed=true
+   const badge=$(id+'Total')
+   badge.textContent=score(r[id].slice(0,index+1))
+   if(!skip&&Table.animate){
+    badge.animate([{transform:'scale(.87)'},{transform:'scale(1.15)',offset:.42},{transform:'none'}],{duration:216})
+    if(index>0)cue('pluck',.16,index===2?1.5:id==='player'?1:1.25)
+   }
+  }
   const neighbors=!skip&&Table.animate?Array.from(zone.children,el=>({el,left:el.getBoundingClientRect().left})):[]
   zone.insertAdjacentHTML('beforeend',cardArt(card))
   const face=zone.lastElementChild
   if(skip||!Table.animate){
+   if(turn&&!skip){
+    const back=$('shoe').firstElementChild.cloneNode(true)
+    face.append(back)
+    await turnLast(face,back,id)
+    back.remove()
+   }
    visible()
    if(!skip&&last)cardSound(.04)
    return
@@ -213,14 +306,15 @@
   const homeY=src.y-(.22*matrix.b+.44*matrix.d)*baseWidth
   const size=Math.min(end.width*1.12,hands.width*.20)
   const side=id==='player'?-1:1
-  const lead=first?75:0,duration=lead+365
+  const lead=first?75:0,duration=lead+(last&&!turn?410:365)
   let sounded=false
   await hands.play(duration,t=>{
    const ms=t*duration-lead
    const reach=first?sweep(ms,-lead,0):1
    const move=sweep(ms,29,265),release=sweep(ms,190,365)
    for(const {el,dx} of neighbors)el.style.transform='translateX('+dx*(1-sweep(ms,0,230))+'px)'
-   const flip=ease(ms,36,179),turn=(flip<.5?-flip:1-flip)*Math.PI
+   const flip=turn?0:last?ease(ms,114,291):ease(ms,36,179)
+   const rotation=(flip<.5?-flip:1-flip)*Math.PI
    const angle=yaw*(1-move)+side*.12*Math.sin(move*Math.PI)
    const x=(src.x-end.x)*(1-move)+side*size*.15*Math.sin(move*Math.PI)
    const y=(src.y-end.y)*(1-move)+.21*size*Math.sin(move*Math.PI)
@@ -232,7 +326,7 @@
     back.style.display='none'
     visible()
    }
-   face.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'rad) rotateY('+turn+'rad) scale('+factor+')'
+   face.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'rad) rotateY('+rotation+'rad) scale('+factor+')'
    // Grip the same corner through the turn and release before returning.
    const dx=-.22*width*Math.cos(flip*Math.PI),dy=-.44*width
    const cx=end.x+x,cy=end.y+y
@@ -248,11 +342,87 @@
    })
   })
   for(const {el} of neighbors)el.style.transform=''
-  back.remove()
   face.style.zIndex=face.style.transform=''
+  if(turn&&!skip&&active===r)await turnLast(face,back,id)
+  back.remove()
   face.removeAttribute('aria-hidden')
   visible()
  }
+ // Constellations start at actual card edges. The bronze chips travel from
+ // the paid spot to the play balance, independently of settlement.
+ let particles,cleanup
+ function clearPrize(){
+  silence()
+  clearTimeout(cleanup)
+  particles?.remove()
+  delete $('felt').dataset.paid
+  delete $('felt').dataset.burst
+  document.body.style.removeProperty('--bac-award-y')
+ }
+ function glints(zone){
+  const box=zone.firstElementChild.getBoundingClientRect(),end=zone.lastElementChild.getBoundingClientRect()
+  const cx=(box.left+end.right)/2,cy=box.top+box.height/2
+  const rx=(end.right-box.left)/2,ry=box.height/2
+  for(let i=0;i<24;i++){
+   const angle=(i+Math.random()*.75)*Math.PI/12,dx=Math.cos(angle),dy=Math.sin(angle)
+   const length=1/Math.max(Math.abs(dx/rx),Math.abs(dy/ry))
+   const dist=ry*(.48+Math.random()*1.1)
+   const el=append(particles,'i','',i%3===0?'star':'shard')
+   el.style.left=(cx+dx*length)+'px'
+   el.style.top=(cy+dy*length)+'px'
+   el.animate([
+    {opacity:0,transform:'scale(.2)'},
+    {opacity:1,offset:.22},
+    {transform:'translate('+dx*dist*.76+'px,'+(dy*dist*.76-10)+'px) rotate(130deg) scale(1.1)',offset:.52},
+    {opacity:0,transform:'translate('+dx*dist+'px,'+(dy*dist+12)+'px) rotate(260deg) scale(.15)'}
+   ],{duration:580+Math.random()*365,delay:i%5*43,easing:'ease-out',fill:'both'})
+  }
+ }
+ function collect(id){
+  const bet=spots.find(s=>s.dataset.id===id).getBoundingClientRect()
+  const purse=document.querySelector('.table-header .purse b').getBoundingClientRect()
+  const x=bet.left+bet.width*.78,y=bet.top+bet.height*.32
+  const dx=purse.left+purse.width/2-x,dy=purse.top+purse.height/2-y
+  for(let i=0;i<3;i++){
+   const token=append(particles,'i','♠','bronze')
+   token.style.left=x+'px'
+   token.style.top=y+'px'
+   const mx=dx*.58+(i-1)*17
+   token.animate([
+    {transform:'scale(.35)',opacity:0},
+    {transform:'translateY(-9px) scale(1.06)',opacity:1,offset:.16},
+    {transform:'translate('+mx+'px,'+dy*.61+'px) rotateY(245deg)',opacity:.94,offset:.61},
+    {transform:'translate('+dx+'px,'+dy+'px) rotateY(540deg) scale(.33)',opacity:0}
+   ],{duration:685,delay:120+i*85,easing:'cubic-bezier(.22,.05,.29,1)',fill:'both'})
+  }
+ }
+ function award(r){
+  const big=r.net>=total(r.bets)*4
+  const felt=$('felt')
+  felt.dataset.paid=r.winner
+  if(big){
+   // Leave the two hands, the score badges and the actual tie result in view.
+   anchorPrize()
+  }
+  Table.win(r.net,big)
+  if(skip||!Table.animate||document.hidden)return
+  felt.dataset.burst='on'
+  particles=append(document.body,'div','','baccaratBurst')
+  particles.setAttribute('aria-hidden','true')
+  particles.dataset.paid=r.winner
+  for(const id of ['player','banker'])if(r.winner===id||r.winner==='tie')glints($(id+'Cards'))
+  collect(r.winner)
+  cue(big?'spark':'flash',big?.34:.24,r.winner==='player'?1.12:.97)
+  cue('chip',.32,1.04,.57)
+  cleanup=setTimeout(()=>{particles.remove();particles=null;delete felt.dataset.burst},1350)
+ }
+ function anchorPrize(){
+  const y=Math.min(innerHeight*.7,$('result').getBoundingClientRect().bottom)
+  document.body.style.setProperty('--bac-award-y',Math.max(0,y)+'px')
+ }
+ addEventListener('resize',()=>{
+  if(document.body.style.getPropertyValue('--bac-award-y'))anchorPrize()
+ })
  function finish(r,silent=false){
   if(active!==r)return
   active=null
@@ -265,22 +435,27 @@
   showHistory()
   Table.skip(null)
   update()
-  if(!silent&&r.net>0)Table.win(r.net,r.net>=total(r.bets)*4)
+  if(!silent&&r.net>0)award(r)
  }
  function fastForward(){
   skip=true
+  silence()
+  reveal?.()
+  flipAnimation?.finish()
   hands.finish?.()
  }
  async function deal(){
+  if(reveal){reveal();return}
   if(active){fastForward();return}
   const wager=total(chips)
   if(!wager||!Table.pay(wager)){update();return}
   const r=active=dealRound(shoe(),chips)
+  window.PlayCues?.prime(Table.audio(),['card','chip','flash','pluck','spark'])
   skip=false
   round=null
   controls()
   Table.click()
-  if(Table.animate)Table.skip(fastForward)
+  if(Table.animate||manual.checked)Table.skip(fastForward)
   report('Cards out','Bets locked')
   Table.say('Two cards for each hand.')
   for(const id of ['player','banker']){
@@ -306,6 +481,7 @@
  addEventListener('balancechange',update)
  addEventListener('pagehide',()=>{
   if(active){fastForward();finish(active,true)}
+  clearPrize()
  })
 
  function append(parent,tag,content,style=''){

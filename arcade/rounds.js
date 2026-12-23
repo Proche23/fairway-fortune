@@ -36,6 +36,8 @@ const ArcadeReport=(()=>{
  function reason(g,r,money){
   const last=r.frames.at(-1),paid=r.frames.filter(f=>f.paid)
   const hits=lines(last).length
+  const regular=r.frames[0].hits.reduce((v,h)=>v+(h.path?h.amount:0),0)
+  const linePart=regular?'Lines '+money(regular*r.bet)+' + ':''
   switch(g.id){
    case 'titan':return [last.mode==='smash'?last.label:'',last.paid?plural(matchingWays(last),'way'):''].filter(Boolean).join(' · ')
    case 'storm':
@@ -44,7 +46,7 @@ const ArcadeReport=(()=>{
     const high=Math.max(...paid.map(factor))
     return plural(paid.length,'drop')+(high>1?' · '+(g.id==='sugar'?'Turbo ':'Lightning ')+high+'×':'')
    }
-   case 'tide':if(last.label)return collected(last)+' fish · '+money(totalCoins(last)*r.bet);break
+   case 'tide':if(last.label)return linePart+(regular?'catch ':collected(last)+' fish · ')+money(totalCoins(last)*r.bet);break
    case 'ember':if(last.mode==='hold'||collected(last)===15)return collected(last)===15?'Full train · 25× extra':collected(last)+' coins collected';break
    case 'heist':{
     const doubled=last.hits.some(h=>h.double||h.label.includes('2×'))
@@ -55,7 +57,7 @@ const ArcadeReport=(()=>{
    case 'dragon':if(last.paid)return plural(matchingWays(last),'way')+(last.hits.some(h=>h.extra)?' · Wild boost':'');break
    case 'frost':if(last.mode==='free')return '5 free spins · '+count(last,9)+' frozen';break
    case 'disco':if(last.mode==='wheel')return 'Wheel '+last.paid/100+'× · '+money(last.paid*r.bet);break
-   case 'crown':if(r.treasure)return 'Chest '+(r.treasure.index+1)+' · '+money(r.treasure.prize*r.bet)
+   case 'crown':if(r.treasure)return linePart+(regular?'chest ':'Chest '+(r.treasure.index+1)+' · ')+money(r.treasure.prize*r.bet)
   }
   return hits===1?last.hits.find(h=>h.path).label.split(' · ')[0]:hits?plural(hits,'line'):''
  }

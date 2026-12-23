@@ -1,0 +1,104 @@
+/* Scoped to the three treasure buttons. The existing dialog owns the
+   selection, payout label and lifetime. */
+#treasure:has(.dive-box){
+ background:radial-gradient(ellipse at 50% -20%,#27798780,transparent 64%),
+ linear-gradient(160deg,#0a2842,#03182d 60%,#071128)
+}
+#chests button:has(.dive-box){
+ background:radial-gradient(ellipse at 50% 60%,#0f649399,transparent 78%),
+ linear-gradient(145deg,#209fad35,#04354e40 44%,#00142a80);
+ border-color:#78dee178;
+ box-shadow:inset 0 1px 0 #bdfcf441,0 5px 10px #01061b44;
+}
+#chests .dive-box{
+ display:block;
+ position:relative;
+ width:min(100%,143px);
+ aspect-ratio:180/154;
+ flex:none;
+ isolation:isolate;
+}
+#chests .dive-box svg{
+ display:block;
+ width:100%;height:100%;
+ stroke:none;fill:none;stroke-width:0;
+ overflow:visible;
+}
+#chests .dive-box + .chestLabel{
+ position:relative;
+ font-size:clamp(16px,3.5vw,21px);
+ text-shadow:0 2px 2px #031325;
+ padding-bottom:3px;
+}
+#chests .dive-box:before{
+ content:"";
+ position:absolute;
+ inset:5% 0;
+ background:radial-gradient(ellipse,var(--gem),transparent 71%);
+ opacity:.29;
+ z-index:-1;
+}
+#chests button:enabled:is(:hover,:focus-visible):has(.dive-box){
+ border-color:var(--gold);
+ box-shadow:inset 0 0 28px #b4f6ff38,0 0 16px #70f6ff36;
+}
+#chests .chosen:has(.dive-box){
+ z-index:1;
+ border-color:#ffed8f;
+ background:radial-gradient(ellipse at center,#ffd5596b,#0d4857 85%);
+ box-shadow:inset 0 0 22px #fabb4785,0 0 18px #ffdd7154;
+ color:#fff5ba;
+}
+.dive-box .dive-back,.dive-box .dive-hoard,.dive-box .dive-spark,.dive-box .dive-flare,.dive-box .dive-bubble,.dive-box .dive-glint{opacity:0}
+.chosen .dive-box .dive-back,.chosen .dive-box .dive-hoard{opacity:1}
+.chosen .dive-box .dive-lid{opacity:0}
+.chosen .dive-box .dive-flare{opacity:.3}
+@media(prefers-reduced-motion:no-preference){
+ .dive-box{transition:transform .19s ease-out}
+ #chests button:enabled:is(:focus-visible,:hover) .dive-box{transform:translateY(-3px) scale(1.04)}
+ #chests button:enabled .dive-glint{animation:dive-glint 3.6s calc(-1.2s * var(--slot)) infinite}
+ #chests button:enabled .dive-bubble{animation:dive-rise 3.8s calc(-.44s * var(--i) - var(--slot) * .9s) infinite}
+ #chests .chosen .dive-bubble{animation:dive-rise .74s calc(.033s * var(--i)) both}
+ .chosen .dive-lid{transform-origin:77px 65px;animation:dive-unlock .29s ease-in both}
+ .chosen .dive-back{transform-origin:77px 65px;animation:dive-lift .36s .225s ease-out both}
+ .chosen .dive-hoard{transform-origin:90px 76px;animation:dive-spill .33s .19s ease-out both}
+ .chosen .dive-flare{transform-origin:90px 67px;animation:dive-shine .72s .25s ease-out both}
+ .chosen .dive-spark{animation:dive-scatter .63s calc(.26s + .016s * var(--i)) cubic-bezier(.16,.71,.35,1) both}
+}
+@keyframes dive-unlock{
+ 0%,20%{opacity:1;transform:none}
+ 40%{opacity:1;transform:translate(-1px,-5px) rotate(-3deg)}
+ 79%{opacity:1}
+ 100%{opacity:0;transform:translate(-15px,-7px) scaleY(.03)}
+}
+@keyframes dive-lift{
+ 0%{opacity:0;transform:scaleY(.03)}
+ 26%{opacity:1}
+ 69%{transform:scaleY(1.07)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes dive-spill{
+ 0%{opacity:0;transform:scaleY(.05)}
+ 60%{opacity:1;transform:scaleY(1.2)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes dive-shine{
+ 0%{opacity:0;transform:scale(.42)}
+ 30%{opacity:1;transform:scale(1.07)}
+ 100%{opacity:.32;transform:none}
+}
+@keyframes dive-glint{
+ 0%,35%,100%{opacity:0;transform:scale(.1) rotate(0)}
+ 14%{opacity:1;transform:scale(.96) rotate(54deg)}
+}
+@keyframes dive-rise{
+ 0%{opacity:0;transform:translateY(18px) scale(.56)}
+ 36%{opacity:.8;transform:translate(-4px,-6px)}
+ 100%{opacity:0;transform:translate(2px,-42px) scale(1.14)}
+}
+@keyframes dive-scatter{
+ 0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1) rotate(-40deg)}
+ 36%{opacity:1}
+ 64%{opacity:1;transform:translateY(0) scale(1.03) rotate(0)}
+ 100%{opacity:0;transform:translateY(-9px) scale(.15) rotate(50deg)}
+}
