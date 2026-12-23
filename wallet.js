@@ -6,8 +6,8 @@ const Bank=(()=>{
  const starters=['titan','golf','blackjack']
  const games=[...starters,'pirate','egypt','storm','sugar','tide','ember','heist','dragon','frost','disco','crown','roulette','craps','baccarat','draw-poker','sports']
  const prices=[1000,1500,2200,3000,4000,5250,6750,8500,10500,13000,16000,19500,24000,30000,38000,50000]
- const refills=[100,200,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,8250,10000]
- const limits=[5,10,15,20,25,30,40,50,65,80,100,125,150,200,250,350,500]
+ const refills=[200,250,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,8250,10000]
+ const limits=[10,12,15,20,25,30,40,50,65,80,100,125,150,200,250,350,500]
  const valid=v=>Number.isSafeInteger(v)&&v>=0
  let previous,volatile=false,temporary
  function temporaryOnly(){
@@ -20,7 +20,7 @@ const Bank=(()=>{
   status.style.cssText='position:fixed;z-index:1000;bottom:0;left:0;right:0;text-align:center;color:#fff0c7;background:#182623;font:14px/1.5 system-ui;pointer-events:none'
   document.body?.append(status)
  }
- function fresh(){return {cash:10000,unlocked:[],tickets:[]}}
+ function fresh(){return {cash:refills[0]*100,unlocked:[],tickets:[]}}
  function write(state){
   if(!valid(state.cash))throw Error('Invalid play balance')
   temporary=state
@@ -42,7 +42,7 @@ const Bank=(()=>{
  function read(){return load().cash}
  function maxBet(){return limits[load().unlocked.length]}
  function resetAmount(){return refills[load().unlocked.length]*100}
- function betSteps(max=maxBet()){return [1,2,...limits].filter(v=>v<=max)}
+ function betSteps(max=maxBet()){return [1,2,5,...limits].filter(v=>v<=max)}
  function has(id,state=load()){return starters.includes(id)||state.unlocked.includes(id)}
  function reserved(s){return s.tickets.reduce((n,t)=>n+(t.status==='open'?t.stake:0),0)}
  function levelAt(i){
@@ -163,7 +163,7 @@ const Bank=(()=>{
   document.documentElement.style.visibility='hidden'
   document.documentElement.inert=true
   const folder=location.pathname.includes('/tables/')?'tables':'slots'
-  location.replace('../index.html?v=ladder1&locked='+encodeURIComponent(id)+'#'+folder)
+  location.replace('../index.html?v=reels1&locked='+encodeURIComponent(id)+'#'+folder)
  }
  guard()
  if(typeof window!=='undefined'){

@@ -10,11 +10,13 @@
 <link rel="stylesheet" href="paths.css?v=show1">
 <link rel="stylesheet" href="diving.css?v=show1">
 <link rel="stylesheet" href="inspect.css?v=spotlight1">
+<link rel="stylesheet" href="../slot-play.css?v=reels1">
+<link rel="stylesheet" href="reels.css?v=reels1">
 </head>
 <body>
 <div class="world" aria-hidden="true"><div class="scene"></div></div>
 <header>
- <a href="../index.html?v=ladder1#slots" aria-label="Back to the Game Hub"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Hub</a>
+ <a href="../index.html?v=reels1#slots" aria-label="Back to the Game Hub"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Hub</a>
  <div class="wallet"><small>Play balance</small><strong id="balance"></strong></div>
  <button id="sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4Z"/><path id="wave" d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
  <input id="volume" aria-label="Volume" type="range" min="0" max="100" value="50">
@@ -47,6 +49,12 @@
   <button id="receipt" aria-haspopup="dialog"><span><small id="payLabel">Last payout</small><strong id="paid">$0</strong></span>
    <svg viewBox="0 0 24 24"><path d="M4 5v5h5M4 9a9 9 0 1 1 1 8M12 7v5l3 2"/></svg>
   </button>
+  <button id="fast" aria-pressed="false" aria-label="Fast mode" title="Fast mode for manual and automatic spins">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-13h-8z"/></svg><span>Fast</span>
+  </button>
+  <button id="auto" aria-pressed="false" aria-haspopup="dialog">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 1 8m0-13v6h-6M10 9l5 3-5 3z"/></svg><span>Auto Spin</span>
+  </button>
   <button id="spin"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5l-2 3m0-6v6h6M4 13a8 8 0 0 0 14 5l2-3m0 6v-6h-6"/></svg><span>Spin</span></button>
  </section>
  <p id="storageNote" role="status" hidden></p>
@@ -60,7 +68,7 @@
  <p>Choose one chest to add its prize to your spin.</p>
  <div id="chests"></div>
 </dialog>
-<script src="../wallet.js?v=ladder1"></script>
+<script src="../wallet.js?v=reels1"></script>
 <script src="../celebrate.js?v=encore1"></script>
 <script src="games.js?v=par100"></script>
 <script src="engine.js?v=par100"></script>
@@ -71,6 +79,8 @@
 <script src="diving.js?v=show1"></script>
 <script src="wins.js?v=spotlight1"></script>
 <script src="reveal.js?v=spotlight1"></script>
-<script src="arcade.js?v=ladder1"></script>
+<script src="../slot-play.js?v=reels1"></script>
+<script src="../reel-fx.js?v=reels1"></script>
+<script src="arcade.js?v=reels1"></script>
 </body>
 </html>

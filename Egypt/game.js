@@ -5,8 +5,9 @@ const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=document.querySelector('dialog'),banner=document.querySelector('aside')
 let busy=false,automatic=false,autoTimer,remaining=0,fast=false
-const picker=$('picker')
+const reelFX=ReelFX.create('egypt',$('board'),5,()=>!motion())
 try{fast=localStorage.getItem('scarab.fast')==='1'}catch{}
+fast=SlotPlay.speed(fast)
 state.columns=[]
 const starter=state.board.slice()
 state.savedReels={}
@@ -159,11 +160,15 @@ async function play(){
  busy=true
  $('payout')?.remove()
  hud()
- return Bank.begin(startSpin)
+ const scheduled=automatic
+ return Bank.begin(()=>{
+  if(scheduled&&(!automatic||document.hidden)){busy=false;return stopAuto()}
+  return startSpin()
+ })
 }
 async function startSpin(){
  busy=false
- if(document.querySelector('dialog[open]'))return hud()
+ if(document.querySelector('dialog[open]'))return stopAuto()
  restore()
  const {bet,free,board}=state,bonus=free>0
  if(!bonus&&state.cash<bet*100)return hud()
@@ -232,6 +237,7 @@ async function startSpin(){
      await countWin(prize,bet,r.capped,summary)
    }
    hud()
+   if(!r.free&&prize>bet*100)reelFX.prize([...$('board').querySelectorAll('.hit')],prize>=bet*500,$('cash'))
    if(!r.free&&prize>bet*100)window.Celebration?.win({amount:(prize-bet*100)/100,big:prize>=bet*500,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
    const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
    heading(r.capped?'Sun Gate · 1,000×':summary?'Final free spin · '+money(r.win):r.free&&n?gained:
@@ -253,7 +259,7 @@ async function startSpin(){
    busy=false
    Bank.sync('egypt',state)
    music(!!state.free)
-   if(!remaining&&!state.free)automatic=false
+   if(!state.free&&(!remaining||SlotPlay.stopAt(state.total/(bet*100))))automatic=false
    const total=state.total
    if(limitBet()){
      refresh()
@@ -271,7 +277,7 @@ function stopAuto(){
 function scheduleAuto(delay){
  clearTimeout(autoTimer)
  autoTimer=setTimeout(()=>{
-   if(!automatic||document.hidden||panel.open)return stopAuto()
+   if(!automatic||document.hidden||document.querySelector('dialog[open]'))return stopAuto()
    if(!busy)play().catch(err=>{stopAuto();console.error(err)})
  },delay)
 }
@@ -279,29 +285,22 @@ $('auto').onclick=()=>{
  if(automatic)return stopAuto()
  unlock()
  bell(4)
- $('stake').textContent=money(Math.min(state.bet,Bank.maxBet())*100)+' per paid spin. Free spins don’t use up your count.'
- picker.showModal()
-}
-for(const count of [5,10,25,50,100]){
- const option=document.createElement('button')
- option.textContent=count
- option.onclick=()=>{
-   picker.close()
+ SlotPlay.choose({bet:Math.min(state.bet,Bank.maxBet()),fast,toggle:toggleSpeed,start(count){
    unlock()
    remaining=count
    automatic=true
    hud()
    scheduleAuto(0)
- }
- $('counts').append(option)
+ }})
 }
-$('fast').onclick=()=>{
+function toggleSpeed(){
  unlock()
- fast=!fast
- try{localStorage.setItem('scarab.fast',fast?'1':'0')}catch{}
+ fast=SlotPlay.setSpeed(!fast)
  $('fast').setAttribute('aria-pressed',String(fast))
  bell(fast?9:3)
+ return fast
 }
+$('fast').onclick=toggleSpeed
 $('halt').onclick=stopAuto
 addEventListener('pagehide',stopAuto)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()})

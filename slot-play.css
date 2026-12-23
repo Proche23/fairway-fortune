@@ -1,0 +1,25 @@
+/* One compact play sheet, including games that ship as standalone HTML. */
+#spinPlan{--trim:var(--accent,#ffdb87);box-sizing:border-box;margin:auto;position:fixed;inset:0;width:min(94vw,508px);max-width:none;max-height:92svh;overflow:auto;padding:clamp(13px,4vw,24px);background:radial-gradient(ellipse at 16% 0,color-mix(in srgb,var(--trim) 14%,transparent),transparent 65%),#0c1520;border:1px solid #dfba77;border-radius:20px;color:#fdf4df;font:500 15px/1.4 system-ui,sans-serif;text-shadow:none;text-align:left;box-shadow:inset 0 0 0 4px #ffffff08,0 18px 68px #000b;overscroll-behavior:contain}
+#spinPlan::backdrop{background:#020710ab;backdrop-filter:blur(4px)}
+#spinPlan *{box-sizing:border-box}
+#spinPlan .planHead,#spinPlan .planSwitches{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#spinPlan h2{margin:0;padding:0;color:#fff3cf;font:800 28px/1 system-ui,sans-serif;letter-spacing:-.9px;text-shadow:none;text-transform:none;-webkit-text-fill-color:currentColor}
+#spinPlan button{margin:0;padding:0;width:auto;min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;position:relative;background:#ffffff09;color:#fff6da;font:650 14px/1.1 system-ui,sans-serif;border:1px solid #ffeecc42;border-radius:11px;text-decoration:none;letter-spacing:normal;text-shadow:none;box-shadow:none;text-transform:none;cursor:pointer;touch-action:manipulation}
+#spinPlan button:focus-visible{outline:2px solid white;outline-offset:2px}
+#spinPlan .planHead button{width:38px;border-radius:50%;font:26px/1 system-ui}
+#spinPlan p{margin:6px 0 20px;color:#e3e6ea;font:500 14px/1.45 system-ui,sans-serif;text-align:left}
+#spinPlan strong{display:inline;color:var(--trim);font:750 16px/1 system-ui}
+#spinPlan .planLabel{color:#ffda90;font:bold 11px/1.25 system-ui;letter-spacing:.12em;text-transform:uppercase}
+#spinPlan #counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,8px);margin:9px 0 16px}
+#spinPlan #counts button{flex-direction:column;gap:2px;background:linear-gradient(#fae7ae17,#eeaa5014);border-color:#ffc8647d;padding:12px 0 9px}
+#spinPlan #counts b{font:800 clamp(20px,5.6vw,26px)/1 system-ui;color:#ffdc88}
+#spinPlan #counts span,#spinPlan #counts small{display:block;font:600 12px/1.2 system-ui;text-transform:none;letter-spacing:0;color:#fff6d9}
+#spinPlan #counts small{color:#c3cfdf;margin:6px 0 0;font-size:clamp(9px,2.6vw,12px);font-weight:550}
+@media(max-width:420px){#spinPlan #counts small{max-width:4.4em;text-align:center;white-space:normal;text-wrap:balance}#spinPlan .planBet{font-size:13px}}
+#spinPlan .planSwitches button{flex:1 1 auto;gap:7px;padding:5px;min-height:44px;font-size:clamp(11px,3.2vw,14px)}
+#spinPlan .planSwitches button:before{content:'';display:block;flex:none;background:#697789 radial-gradient(circle at 8px 50%,white 5px,transparent 6px);width:28px;height:16px;border-radius:15px}
+#spinPlan .planSwitches button[aria-pressed=true]{border-color:var(--trim);color:var(--trim)}
+#spinPlan .planSwitches button[aria-pressed=true]:before{background:var(--trim) radial-gradient(circle at 20px 50%,#0c1520 5px,transparent 6px)}
+#spinPlan .planHelp{margin:15px 0 0;color:#bbcad9;font-size:13px}
+@media(hover:hover){#spinPlan button:hover,#spinPlan #counts button:hover{background-color:#ffffff21;border-color:var(--trim)}}
+@media(max-height:450px){#spinPlan{padding:12px 17px}#spinPlan h2{font-size:23px}#spinPlan p{margin:0 0 7px}#spinPlan .planHelp{margin:7px 0 0;font-size:12px}#spinPlan #counts{margin:5px 0 8px}#spinPlan #counts button{padding:6px 0}}

@@ -33,7 +33,7 @@ function card(g,open){
  artwork(el,g)
  const action=document.createElement(open?'a':'button')
  if(open){
-  action.href=g.path+(g.path.includes('?')?'&':'?')+(g.id==='golf'?'v=friends1':'v=ladder1')
+  action.href=g.path+(g.path.includes('?')?'&':'?')+'v=reels1'
   action.textContent='Play'
   action.className='gold'
   action.setAttribute('aria-label','Play '+g.title)

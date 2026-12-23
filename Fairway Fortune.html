@@ -784,6 +784,32 @@ footer.wideAmounts .bet{padding-inline:.26em}
  footer.wideAmounts :is(#balance,#win){font-size:1.33em}
  footer.wideAmounts #stake{font-size:1.5em}
 }
+
+/* One compact play sheet, including games that ship as standalone HTML. */
+#spinPlan{--trim:var(--accent,#ffdb87);box-sizing:border-box;margin:auto;position:fixed;inset:0;width:min(94vw,508px);max-width:none;max-height:92svh;overflow:auto;padding:clamp(13px,4vw,24px);background:radial-gradient(ellipse at 16% 0,color-mix(in srgb,var(--trim) 14%,transparent),transparent 65%),#0c1520;border:1px solid #dfba77;border-radius:20px;color:#fdf4df;font:500 15px/1.4 system-ui,sans-serif;text-shadow:none;text-align:left;box-shadow:inset 0 0 0 4px #ffffff08,0 18px 68px #000b;overscroll-behavior:contain}
+#spinPlan::backdrop{background:#020710ab;backdrop-filter:blur(4px)}
+#spinPlan *{box-sizing:border-box}
+#spinPlan .planHead,#spinPlan .planSwitches{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#spinPlan h2{margin:0;padding:0;color:#fff3cf;font:800 28px/1 system-ui,sans-serif;letter-spacing:-.9px;text-shadow:none;text-transform:none;-webkit-text-fill-color:currentColor}
+#spinPlan button{margin:0;padding:0;width:auto;min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;position:relative;background:#ffffff09;color:#fff6da;font:650 14px/1.1 system-ui,sans-serif;border:1px solid #ffeecc42;border-radius:11px;text-decoration:none;letter-spacing:normal;text-shadow:none;box-shadow:none;text-transform:none;cursor:pointer;touch-action:manipulation}
+#spinPlan button:focus-visible{outline:2px solid white;outline-offset:2px}
+#spinPlan .planHead button{width:38px;border-radius:50%;font:26px/1 system-ui}
+#spinPlan p{margin:6px 0 20px;color:#e3e6ea;font:500 14px/1.45 system-ui,sans-serif;text-align:left}
+#spinPlan strong{display:inline;color:var(--trim);font:750 16px/1 system-ui}
+#spinPlan .planLabel{color:#ffda90;font:bold 11px/1.25 system-ui;letter-spacing:.12em;text-transform:uppercase}
+#spinPlan #counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,8px);margin:9px 0 16px}
+#spinPlan #counts button{flex-direction:column;gap:2px;background:linear-gradient(#fae7ae17,#eeaa5014);border-color:#ffc8647d;padding:12px 0 9px}
+#spinPlan #counts b{font:800 clamp(20px,5.6vw,26px)/1 system-ui;color:#ffdc88}
+#spinPlan #counts span,#spinPlan #counts small{display:block;font:600 12px/1.2 system-ui;text-transform:none;letter-spacing:0;color:#fff6d9}
+#spinPlan #counts small{color:#c3cfdf;margin:6px 0 0;font-size:clamp(9px,2.6vw,12px);font-weight:550}
+@media(max-width:420px){#spinPlan #counts small{max-width:4.4em;text-align:center;white-space:normal;text-wrap:balance}#spinPlan .planBet{font-size:13px}}
+#spinPlan .planSwitches button{flex:1 1 auto;gap:7px;padding:5px;min-height:44px;font-size:clamp(11px,3.2vw,14px)}
+#spinPlan .planSwitches button:before{content:'';display:block;flex:none;background:#697789 radial-gradient(circle at 8px 50%,white 5px,transparent 6px);width:28px;height:16px;border-radius:15px}
+#spinPlan .planSwitches button[aria-pressed=true]{border-color:var(--trim);color:var(--trim)}
+#spinPlan .planSwitches button[aria-pressed=true]:before{background:var(--trim) radial-gradient(circle at 20px 50%,#0c1520 5px,transparent 6px)}
+#spinPlan .planHelp{margin:15px 0 0;color:#bbcad9;font-size:13px}
+@media(hover:hover){#spinPlan button:hover,#spinPlan #counts button:hover{background-color:#ffffff21;border-color:var(--trim)}}
+@media(max-height:450px){#spinPlan{padding:12px 17px}#spinPlan h2{font-size:23px}#spinPlan p{margin:0 0 7px}#spinPlan .planHelp{margin:7px 0 0;font-size:12px}#spinPlan #counts{margin:5px 0 8px}#spinPlan #counts button{padding:6px 0}}
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -867,8 +893,8 @@ const Bank=(()=>{
  const starters=['titan','golf','blackjack']
  const games=[...starters,'pirate','egypt','storm','sugar','tide','ember','heist','dragon','frost','disco','crown','roulette','craps','baccarat','draw-poker','sports']
  const prices=[1000,1500,2200,3000,4000,5250,6750,8500,10500,13000,16000,19500,24000,30000,38000,50000]
- const refills=[100,200,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,8250,10000]
- const limits=[5,10,15,20,25,30,40,50,65,80,100,125,150,200,250,350,500]
+ const refills=[200,250,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,8250,10000]
+ const limits=[10,12,15,20,25,30,40,50,65,80,100,125,150,200,250,350,500]
  const valid=v=>Number.isSafeInteger(v)&&v>=0
  let previous,volatile=false,temporary
  function temporaryOnly(){
@@ -881,7 +907,7 @@ const Bank=(()=>{
   status.style.cssText='position:fixed;z-index:1000;bottom:0;left:0;right:0;text-align:center;color:#fff0c7;background:#182623;font:14px/1.5 system-ui;pointer-events:none'
   document.body?.append(status)
  }
- function fresh(){return {cash:10000,unlocked:[],tickets:[]}}
+ function fresh(){return {cash:refills[0]*100,unlocked:[],tickets:[]}}
  function write(state){
   if(!valid(state.cash))throw Error('Invalid play balance')
   temporary=state
@@ -903,7 +929,7 @@ const Bank=(()=>{
  function read(){return load().cash}
  function maxBet(){return limits[load().unlocked.length]}
  function resetAmount(){return refills[load().unlocked.length]*100}
- function betSteps(max=maxBet()){return [1,2,...limits].filter(v=>v<=max)}
+ function betSteps(max=maxBet()){return [1,2,5,...limits].filter(v=>v<=max)}
  function has(id,state=load()){return starters.includes(id)||state.unlocked.includes(id)}
  function reserved(s){return s.tickets.reduce((n,t)=>n+(t.status==='open'?t.stake:0),0)}
  function levelAt(i){
@@ -1024,7 +1050,7 @@ const Bank=(()=>{
   document.documentElement.style.visibility='hidden'
   document.documentElement.inert=true
   const folder=location.pathname.includes('/tables/')?'tables':'slots'
-  location.replace('../index.html?v=ladder1&locked='+encodeURIComponent(id)+'#'+folder)
+  location.replace('../index.html?v=reels1&locked='+encodeURIComponent(id)+'#'+folder)
  }
  guard()
  if(typeof window!=='undefined'){
@@ -1392,6 +1418,257 @@ window.Celebration=(()=>{
   reduced.addEventListener('change',clear)
  }
  return {win,clear}
+})()
+</script><script>// Shared slot controls. Only the speed preference survives navigation.
+// Each game counts its own paid rounds so free spins and bonus picks stay local.
+const SlotPlay=(()=>{
+ 'use strict'
+ const speedKey='slotHub.fast.1'
+ function speed(fallback=false){
+  try{
+   const saved=localStorage.getItem(speedKey)
+   if(saved!==null)return saved==='1'
+  }catch{}
+  return !!fallback
+ }
+ function setSpeed(on){
+  try{localStorage.setItem(speedKey,on?'1':'0')}catch{}
+  return on
+ }
+ const price=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+ const presets=[5,10,25,50,100]
+ let stopAtFive=false
+ function choose({bet,fast,toggle,start,note=''}) {
+  if(document.hidden||document.querySelector('dialog[open]'))return
+  const box=document.createElement('dialog')
+  box.id='spinPlan'
+  box.setAttribute('aria-labelledby','planTitle')
+  box.innerHTML='<div class="planHead"><h2 id="planTitle">Auto Spin</h2><button type="button" aria-label="Cancel" autofocus>×</button></div>'+
+   '<p class="planBet"><strong>'+price.format(bet)+'</strong> per paid spin · Free spins don’t count</p>'+
+   '<div class="planLabel">Choose a count to start</div>'+
+   '<div id="counts">'+presets.map((n,i)=>'<button type="button" data-n="'+n+'" data-choice="'+i+'"><b>'+n+'</b><span>spins</span><small>'+price.format(n*bet)+' max</small></button>').join('')+'</div>'+
+   '<div class="planSwitches"><button type="button" id="autoFast">Fast mode</button><button type="button" id="planLimit" aria-pressed="false">Stop on 5× or more</button></div>'+
+   '<p class="planHelp">Stop or Esc ends the run after the current spin. Leaving the tab or running low on funds also stops Auto Spin.'+(note?' '+note:'')+'</p>'
+  document.body.append(box)
+  const fastBtn=box.querySelector('#autoFast'),limit=box.querySelector('#planLimit')
+  fastBtn.setAttribute('aria-pressed',String(fast))
+  fastBtn.onclick=()=>fastBtn.setAttribute('aria-pressed',String(toggle()))
+  limit.onclick=()=>limit.setAttribute('aria-pressed',String(limit.getAttribute('aria-pressed')!=='true'))
+  box.querySelector('[aria-label="Cancel"]').onclick=()=>box.close()
+  box.onclose=()=>box.remove()
+  for(const button of box.querySelectorAll('[data-n]')){
+   button.onclick=()=>{
+    if(!box.open||document.hidden)return
+    stopAtFive=limit.getAttribute('aria-pressed')==='true'
+    box.close()
+    start(+button.dataset.n)
+   }
+  }
+  box.showModal()
+ }
+ return {speed,setSpeed,choose,stopAt:payoutMultiple=>stopAtFive&&payoutMultiple>=5}
+})()
+</script><script>// A single transient particle layer per cabinet. Positions follow the real
+// board, including portrait layouts. No game random stream is sampled here.
+const ReelFX=(()=>{
+ 'use strict'
+ const themes={
+  titan: ['leaf','#6ff090','#ffd25e','#bcff60'],
+  storm: ['bolt','#99edff','#c4a1ff','#fff7b3'],
+  sugar: ['sweet','#ff76ae','#64ffef','#fff17f'],
+  tide:  ['bubble','#82ebff','#cdfaff','#56f3de'],
+  ember: ['fire','#ff753f','#ffdc56','#ffab44'],
+  heist: ['gem','#63fbff','#bfa1ff','#ecfcff'],
+  dragon:['petal','#ff849d','#ffd678','#ffcfda'],
+  frost: ['snow','#8af8ff','#e2fdff','#93acff'],
+  disco: ['tile','#ff5be2','#56fff2','#ffef5e'],
+  crown: ['pearl','#c5faff','#ffce4a','#90f5cf'],
+  pirate:['coin','#ffcb53','#ffea93','#fba34d'],
+  golf:  ['grass','#baff60','#fff7bd','#69dd88'],
+  egypt: ['ankh','#ffd15d','#6af9dc','#fff0ad']
+ }
+ const tau=2*Math.PI
+ function sprite(shape,color){
+  const node=document.createElement('canvas')
+  node.width=node.height=72
+  const g=node.getContext('2d')
+  g.translate(36,36)
+  const gradient=g.createLinearGradient(-13,-20,11,22)
+  gradient.addColorStop(0,'white');gradient.addColorStop(.34,color)
+  gradient.addColorStop(.77,color);gradient.addColorStop(1,'#252038')
+  g.fillStyle=gradient;g.lineJoin=g.lineCap='round';g.strokeStyle='white';g.lineWidth=2
+  g.shadowColor=color;g.shadowBlur=8
+  function path(d,stroke=false){
+   const p=new Path2D(d)
+   if(stroke)g.stroke(p)
+   else g.fill(p)
+  }
+  if(shape==='star'){
+   path('M0 -31 Q2 -3 23 0 Q2 3 0 31 Q-2 3 -23 0 Q-2 -3 0 -31')
+   g.fillStyle='#fff';g.beginPath();g.arc(0,0,5,0,tau);g.fill()
+  }else if(shape==='bolt')path('M9 -28L-19 3H-3L-13 28L19 -6H3Z')
+  else if(shape==='fire')path('M0 -29Q5 -11 14 -3Q24 15 0 23Q-20 18 -12 -5Q-6 6 0 -29')
+  else if(shape==='grass')path('M0 22Q-2 -7 -22 -19Q-5 -14 0 0Q-2 -20 11 -28Q4 -10 7 0L17 -9Z')
+  else if(shape==='leaf'||shape==='petal'){
+   path(shape==='leaf'?'M-17 19Q-21 -10 16 -23Q23 15 -17 19':'M-12 17Q-29 -18 -1 -22L4 -13L9 -21Q30 -7 -12 17')
+   path('M-12 14Q-3 7 9 -11',true)
+  }else if(shape==='gem'){
+   path('M-24 -5L-14 -16H14L24 -5L0 23Z')
+   path('M-23 -5H23M-13 -16L0 22L13 -16',true)
+  }else if(shape==='tile'){
+   g.fillRect(-17,-16,34,32);path('M-15 0H15M0 -15V15',true)
+  }else if(shape==='sweet'){
+   path('M-27 -11L0 0L-27 11ZM27 -11L0 0L27 11Z')
+   g.beginPath();g.arc(0,0,15,0,tau);g.fill();g.stroke()
+   g.lineWidth=5;path('M-7 10L3 -12M2 11L10 -7',true)
+  }else if(shape==='snow'||shape==='ankh'){
+   g.strokeStyle=color;g.lineWidth=5
+   if(shape==='ankh')path('M0 -1C-27 -23 27 -23 0 -1V24M-13 1H13',true)
+   else for(let i=0;i<6;i++){g.rotate(tau/6);path('M0 0V-25M-7 -18L0 -12L7 -18',true)}
+  }else{
+   g.beginPath();g.arc(0,0,21,0,tau)
+   if(shape!=='bubble')g.fill()
+   g.strokeStyle=color;g.lineWidth=3;g.stroke()
+   if(shape==='coin'){
+    g.lineWidth=2;g.strokeStyle='#b06523';g.beginPath();g.arc(0,0,16,0,tau);g.stroke()
+    path('M0 -12L8 0L0 12L-8 0Z',true)
+   }
+   g.strokeStyle='white';g.lineWidth=4;path('M-14 -5Q-12 -12 -6 -14',true)
+  }
+  return node
+ }
+ function create(id,board,columns,quiet){
+  const [shape,...colors]=themes[id]
+  const canvas=document.createElement('canvas')
+  canvas.dataset.reelFx=id;canvas.setAttribute('aria-hidden','true')
+  canvas.style.cssText='all:initial;display:block;position:fixed;inset:0;width:100%;height:100%;z-index:16;pointer-events:none;user-select:none'
+  const g=canvas.getContext('2d')
+  let seed=performance.now()*1000|0,icons,frame,scale,particles=[],quick=false,seal
+  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  // Decorative background motes use the theme's sprites at a low density.
+  // Only transform and opacity animate while the reels are idle.
+  function atmosphere(scene){
+   scene.querySelector('.motes')?.remove()
+   if(quiet())return
+   const layer=document.createElement('div')
+   layer.className='motes'
+   const drift=['leaf','snow','petal'].includes(shape)?'fall':
+    ['bubble','fire','pearl'].includes(shape)?'lift':'glint'
+   const count=drift==='glint'?13:19
+   for(let i=0;i<count;i++){
+    const dot=sprite(i%4===0||drift==='glint'?'star':shape,colors[i%3])
+    const span=drift==='glint'?3+rand()*5:7+rand()*6
+    const size=(drift==='glint'?8:6)+rand()*(shape==='fire'?11:21)
+    dot.style.cssText='left:'+rand()*100+'%;top:'+rand()*100+'%;width:'+size+'px;height:'+size+'px;--drift:'+(rand()-.5)*16+'vw;animation:slot-'+drift+' '+span+'s linear '+(-rand()*span)+'s infinite'
+    layer.append(dot)
+   }
+   scene.append(layer)
+  }
+  function clear(){
+   cancelAnimationFrame(frame);frame=0;canvas.remove();particles=[];seal=null
+  }
+  function disabled(){return !g||document.hidden||quiet()}
+  function draw(time){
+   frame=0
+   if(disabled()||!particles.length)return clear()
+   g.clearRect(0,0,canvas.width/scale,canvas.height/scale)
+   particles=particles.filter(p=>{
+    const t=(time-p.at)/p.life
+    if(t<0)return true
+    if(t>=1)return false
+    const d=1-(1-t)**2
+    const progress=p.bank?t*t:d
+    const x=p.x+p.vx*progress,y=p.y+p.vy*progress+p.gravity*(p.bank?t*(1-t):t*t)
+    const r=p.r*Math.min(1,t*10)*(1-t**3)
+    g.save()
+    g.globalAlpha=Math.min(1,4*(1-t))
+    if(seal&&time<seal.until&&Math.abs(x-seal.x)<seal.w&&Math.abs(y-seal.y)<seal.h)g.globalAlpha*=.12
+    g.translate(x,y)
+    if(p.wave){
+     g.scale(1,p.wave)
+     g.lineWidth=3*(1-t)+.5;g.strokeStyle=colors[0];g.shadowBlur=7;g.shadowColor=colors[0]
+     g.beginPath();g.arc(0,0,p.r*(.25+d*.85),0,tau);g.stroke()
+    }else{
+     g.rotate(p.angle+p.turn*t)
+     if(shape==='coin'||shape==='tile'||shape==='petal')g.scale(.25+.75*Math.abs(Math.cos(p.turn*t)),1)
+     g.drawImage(p.icon,-r,-r,r*2,r*2)
+    }
+    g.restore()
+    return true
+   })
+   frame=requestAnimationFrame(draw)
+  }
+  function surface(){
+   if(disabled())return
+   if(!icons)icons=[...colors.map(c=>sprite(shape,c)),sprite('star',colors[1])]
+   if(!canvas.isConnected)(document.fullscreenElement||document.body).append(canvas)
+   scale=Math.max(.5,Math.min(devicePixelRatio,1.5,1650/innerWidth))
+   const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale)
+   if(canvas.width!==w||canvas.height!==h){
+    canvas.width=w;canvas.height=h;g.setTransform(scale,0,0,scale,0,0)
+   }
+   if(!frame)frame=requestAnimationFrame(draw)
+   return board.getBoundingClientRect()
+  }
+  function spray(x,y,size,count,kind,delay=0){
+   const at=performance.now()+delay,pace=quick?.73:1
+   const prize=kind==='prize',start=kind==='start'
+   const float=shape==='bubble'||shape==='fire'||shape==='pearl'
+   if(!start)particles.push({at,x,y,vx:0,vy:0,gravity:0,wave:prize?1:.19,r:size*.54,life:pace*(prize?420:300)})
+   for(let i=0;i<count;i++){
+    const angle=prize?tau*(i+rand())/count:Math.PI*(1.04+rand()*.92)
+    const speed=size*(.34+rand()*.72)*(prize?1.36:start?1:.74)
+    const skew=start?(.5-rand())*size*.75:0
+    particles.push({x:x+skew,y,at:at+rand()*52,life:pace*(prize?700+rand()*410:415+rand()*250),
+     vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(float?.3:.08)*size,
+     gravity:size*(float?-.5:prize?.73:start?1.25:.35),r:Math.min(23,Math.max(9,size*.14))*(.55+rand()*.69),
+     icon:icons[i%3?Math.floor(rand()*3):3],angle:rand()*2-1,turn:(rand()-.5)*(shape==='ankh'?3:10)})
+   }
+   if(particles.length>175)particles.splice(0,particles.length-175)
+  }
+  function launch(fast){
+   clear();quick=fast
+   const box=surface()
+   if(!box)return
+   const w=box.width/columns
+   for(let i=0;i<columns;i++)spray(box.left+w*(i+.5),box.top+4,Math.min(130,w),quick?4:7,'start',i*(quick?16:39))
+  }
+  function brake(i,special=false){
+   const box=surface()
+   if(!box)return
+   const w=box.width/columns
+   spray(box.left+w*(i+.5),box.bottom-4,Math.min(w,154),special?16:8,'brake')
+  }
+  function prize(cells=[],big=false,target){
+   const box=surface()
+   if(!box)return
+   const dest=target?.getBoundingClientRect()
+   const n=Math.min(6,cells.length),w=Math.min(box.width/columns,146)
+   const at=performance.now()
+   if(target?.id==='paid'){
+    // Keep the rolling amount readable under the sparks on narrow phones.
+    seal={until:at+(quick?545:1150),x:box.left+box.width*.5,y:box.top+box.height*.82,
+     w:Math.min(box.width*.45,box.height*.4),h:box.height*.14}
+   }
+   for(let i=0;i<(n||3);i++){
+    const spot=n?cells[Math.floor(i*cells.length/n)].getBoundingClientRect():null
+    const x=spot?spot.left+spot.width/2:box.left+box.width*[.12,.5,.88][i]
+    const y=spot?spot.top+spot.height/2:box.top+box.height*.52
+    spray(x,y,spot?Math.min(w,spot.height*1.25):w,big?22:12,'prize',i*45)
+    if(!dest||!dest.width||dest.bottom<0||dest.top>innerHeight)continue
+    for(let j=0;j<4;j++){
+     particles.push({bank:true,x,y,vx:dest.left+dest.width/2-x,vy:dest.top+dest.height/2-y,
+      gravity:-Math.min(450,box.height),r:(j?9:18),icon:icons[j?3:i%3],
+      at:at+(quick?30:110)+i*(quick?22:49)+j*23,life:quick?355:570,angle:0,turn:4.7})
+    }
+   }
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()})
+  addEventListener('pagehide',clear)
+  addEventListener('resize',clear)
+  return {launch,brake,prize,clear,atmosphere}
+ }
+ return {create}
 })()
 </script><script>// Each stop pairs a skyline, local foliage, terrain and a landmark.
 const worldTour=[
@@ -2408,6 +2685,7 @@ function showCourse(){
  $('auto').textContent=autoLeft?'STOP · '+autoLeft:'AUTO'
  $('auto').setAttribute('aria-label',autoLeft?'Stop Auto Spin, '+autoLeft+' remaining':'Auto Spin')
  $('auto').classList.toggle('stop',!!autoLeft)
+ $('auto').setAttribute('aria-pressed',String(!!autoLeft))
  $('auto').disabled=busy&&!autoLeft
  if(autoLeft)for(const id of ['spin','minus','plus','rules'])$(id).disabled=true
 }
@@ -2422,24 +2700,21 @@ function scheduleAuto(){
  return stopAuto()
  }
  if(document.hidden||state.played>=18)return stopAuto()
- autoLeft--
- spin()
+ spin(false,0,true)
  },state.fast?160:650)
 }
 function showSpeed(){
  $('fast').setAttribute('aria-pressed',String(!!state.fast))
  $('fast').textContent='⚡ Fast '+(state.fast?'on':'off')
- if($('autoFast')){
- $('autoFast').setAttribute('aria-pressed',String(!!state.fast))
- $('autoFast').textContent='⚡ Fast Mode · '+(state.fast?'On':'Off')
- }
+
 }
 function toggleSpeed(){
- state.fast=!state.fast
+ state.fast=SlotPlay.setSpeed(!state.fast)
  showSpeed()
- save()
+ return state.fast
 }
 document.getElementById('fast').onclick=toggleSpeed
+window.addEventListener('pagehide',()=>{if(autoLeft||finishing)stopAuto()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(autoLeft||finishing))stopAuto()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&autoLeft)stopAuto()})
 function panel(content){
@@ -2451,19 +2726,15 @@ function panel(content){
 }
 document.getElementById('auto').onclick=()=>{
  if(autoLeft)return stopAuto()
- const dlg=panel('<h2>Auto Spin</h2><p>'+money(bets[state.index])+' per paid spin. Free spins don’t count.</p><div class="choices presets">'+[5,10,25,50,100].map(n=>'<button data-n="'+n+'">'+n+' spins <small>'+money(bets[state.index]*n)+' max</small></button>').join('')+'</div><button id="autoFast" aria-label="Fast Mode"></button><p>Resume after a Hole in One or press Play at the clubhouse. Stop with Stop or Escape. Leaving the tab or running low on funds ends Auto Spin.</p><button class="action" id="cancel">Cancel</button>')
- $('autoFast').onclick=toggleSpeed
- showSpeed()
- dlg.oncancel=null
- $('cancel').onclick=()=>dlg.close()
- dlg.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{
- dlg.close();autoLeft=Number(btn.dataset.n)-1;spin()
- })
+ if(busy)return
+ SlotPlay.choose({bet:bets[state.index]/100,fast:state.fast,toggle:toggleSpeed,
+  note:'Resume at the clubhouse or after a Hole in One.',
+  start(count){autoLeft=count;render();spin(false,0,true)}})
 }
 document.getElementById('finish').onclick=()=>{
  if(finishing)return stopAuto()
  if(busy||autoLeft||state.played>=18)return
- finishing=true;autoLeft=17-state.played;spin()
+ finishing=true;autoLeft=18-state.played;render();spin(false,0,true)
 }
 function points(arr){return arr.reduce((a,b)=>a+b,0)}
 function scoreHole(player){
@@ -2929,9 +3200,11 @@ try{
  // Old saves have no payout history. Start the summary at the next full course.
  if(state.played&&!('returned' in saved))state.returned=null
 }catch{}
+state.fast=SlotPlay.speed(state.fast)
+const reelFX=ReelFX.create('golf',$('grid'),5,()=>reduced())
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
 limitStake()
-$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=friends1':'index.html?v=friends1'}
+$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=reels1':'index.html?v=reels1'}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -3297,6 +3570,7 @@ async function rollReels(cols){
  trigger:flags===2&&trigger<4?trigger:5,landed:0,pulse:0,nextBeat:0}
  run.signal=new Promise(resolve=>run.finish=resolve)
  reelRun=run
+ reelFX.launch(state.fast)
  $('spin').innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 5v22l12-9v9l14-11L15 5v9z"/></svg>SKIP'
  $('spin').disabled=false
  $('window').classList.add('spinning')
@@ -3407,6 +3681,7 @@ async function rotateReel(el,arr,i,run){
  }
  el.innerHTML=reel(arr,i);el.classList.remove('rolling','spotlight','jet')
  flagStop(run,el,i)
+ if(!run.skip)reelFX.brake(i,arr.includes(8))
  if(!run.skip||i===4)reelSound(i,arr.includes(8))
  if(i===4&&!run.skip&&$('window').classList.contains('lastChance')&&!reduced()){
  $('window').classList.remove('lastChance')
@@ -3763,10 +4038,16 @@ async function playBonus(holes,bet){
  $('done').onclick=()=>dlg.close()
  })
 }
-async function spin(free=false,prizeBet=0){
+async function spin(free=false,prizeBet=0,scheduled=false){
  if(busy||document.querySelector('dialog[open]'))return
  unlock()
- return Bank.begin(()=>playHole(free,prizeBet))
+ return Bank.begin(()=>{
+  if(scheduled){
+   if(!autoLeft||document.hidden||busy||document.querySelector('dialog[open]'))return stopAuto()
+   autoLeft--
+  }
+  return playHole(free,prizeBet)
+ })
 }
 async function playHole(free,prizeBet){
  if(busy||document.querySelector('dialog[open]')||free&&!prizeBet&&!state.breakfastDue)return
@@ -3911,7 +4192,9 @@ async function playHole(free,prizeBet){
  $('quip').textContent='Found a ball • Net '+signedMoney(net)
  await sleep(1200);$('flash').textContent=''
  }
+ if(autoLeft&&!finishing&&log&&SlotPlay.stopAt(log.total/log.bet))stopAuto()
  if(net>0){
+ reelFX.prize([...$('grid').querySelectorAll('.cell.hit')],state.win>=5*bet,$('balance'))
  // Keep the full-screen effect, but let Fairway's own fanfare play alone.
  const fanfare=base>=5*bet||state.win-base-extra>=5*bet||performance.now()<victoryUntil
  const context=state.muted||fanfare?null:ctx
@@ -4168,7 +4451,7 @@ $('leaveRoom').onclick=()=>{
 }
 addEventListener('pagehide',leave)
 function inviteURL(){
- const published='https://proche23.github.io/fairway-fortune/Fairway%20Fortune.html?v=friends1'
+ const published='https://proche23.github.io/fairway-fortune/Fairway%20Fortune.html?v=reels1'
  const url=location.protocol==='file:'?new URL(published):new URL(location.href)
  url.hash='join='+session.code
  return url.href

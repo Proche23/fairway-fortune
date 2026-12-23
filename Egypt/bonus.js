@@ -155,6 +155,7 @@ async function rollTravel(r,old,bonus,delay,stopped){
    if(r.added.length){bell(5);bell(9,.095)}
    return
  }
+ reelFX.launch(fast)
  const cells=$('board').children
  const retained=r.columns.filter(c=>!r.arrivals.includes(c))
  // A guardian can outlast the bonus row underneath it.
@@ -230,6 +231,7 @@ async function rollTravel(r,old,bonus,delay,stopped){
    reel.remove()
    for(const i of indexes)cells[i].outerHTML=cell(r.landed[i])
    if(stopped())return
+   reelFX.brake(x,indexes.some(i=>r.landed[i]===8))
    note(300+x*50,0,.14,.17,'triangle',105+x*22)
    if(indexes.some(i=>r.landed[i]===8)){
      gust=.85
