@@ -114,7 +114,7 @@
   $('playGuide').hidden=!fastButton.hidden
   $('undobet').disabled=$('clearbet').disabled=!bet
   $('deal').textContent=bet?'Deal '+money(bet):'Deal'
-  $('deal').disabled=!bet||bet>cash
+  $('deal').disabled=!bet||bet>Math.min(cash,Table.maxBet)
   $('hit').disabled=$('stand').disabled=phase!=='play'
   $('double').disabled=phase!=='play'||h.cards.length!==2||h.stake>cash
   $('split').disabled=phase!=='play'||!canSplit()||h.stake>cash
@@ -297,7 +297,7 @@
   lastResult='Last hand · '+hands.map(h=>score(h.cards)).join(' / ')+' vs '+d+' · '+change(net)
   tell(resultCall(d,net,natural),net>0?(natural?'Blackjack!  +':'You win  +')+money(net):net<0?(d===21&&dealer.length===2?'Dealer blackjack':'Round lost')+'  −'+money(-net):hands.every(h=>h.result==='Push')?'Push · Bet returned':'Break even')
   phase='bet'
-  if(bet>Table.cash()){bet=0;chips.length=0}
+  if(bet>Math.min(Table.cash(),Table.maxBet)){bet=0;chips.length=0}
   render()
   if(net>0){
    $('bjprize').textContent=(natural?'Blackjack! ':'Win ')+'+'+money(net)
@@ -340,12 +340,12 @@
  }
  $('double').onclick=async()=>{
   const h=hands[turn]
-  if(phase!=='play'||h.cards.length!==2||!Table.pay(h.stake))return
+  if(phase!=='play'||h.cards.length!==2||!Table.matchStake(h.stake))return
   lock();Table.click();h.doubled=true;h.stake*=2
   tell('Double down');await draw(h.cards);await advance()
  }
  $('split').onclick=async()=>{
-  if(phase!=='play'||!canSplit()||!Table.pay(bet))return
+  if(phase!=='play'||!canSplit()||!Table.matchStake(bet))return
   lock();Table.click();hands.push(hand(bet,[hands[0].cards.pop()]))
   tell('Split pair');render();await pause(180);await next()
  }
@@ -374,11 +374,16 @@
  Table.onUndo($('wager'),()=>undo(chips.length-1))
  Table.onUndo($('players'),()=>undo(chips.length-1))
  Table.chips(values,v=>{
-  if(phase==='bet'&&bet+v<=Table.cash())chips.push(v)
+  if(phase!=='bet'||!Table.canAdd(bet,v))return
+  if(bet+v<=Table.cash())chips.push(v)
   changeBet(bet+v)
  })
  Array.from($('chips').children).forEach((el,i)=>Table.onUndo(el,()=>undo(chips.lastIndexOf(values[i]))))
- addEventListener('balancechange',()=>phase==='bet'&&bet>Table.cash()?changeBet(0):buttons())
+ addEventListener('balancechange',()=>{
+  if(phase==='bet'&&bet>Table.maxBet){changeBet(0);Table.cleared()}
+  else if(phase==='bet'&&bet>Table.cash())changeBet(0)
+  else buttons()
+ })
  addEventListener('resize',fit)
  changeBet(0)
 })()

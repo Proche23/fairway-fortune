@@ -15,7 +15,8 @@ const times=n=>Number((n/100).toFixed(2))+'×'
 const rng=Reels.random()
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const bank={volume:50,muted:false}
-const options=[1,2,5,10,25,50,100]
+// Old spins retain their recorded stake, even above the new campaign limit.
+const options=Bank.betSteps(Infinity)
 let replaying=false
 let bet=1,busy=false,skipping=false,last,frame,delay,ctx,output,pending
 const runs=new Set(),voices=new Set()
@@ -104,9 +105,13 @@ function ticker(message,won=false){
 }
 function hud(){
  endInspect()
+ const max=Bank.maxBet()
+ if(!busy)bet=Math.min(bet,max)
+ $('betLabel').textContent=bet===max?'Max bet':'Bet'
+ $('more').title='Maximum bet $'+max
  $('stake').textContent=cash(bet*100)
  $('less').disabled=busy||bet===options[0]
- $('more').disabled=busy||bet===options.at(-1)
+ $('more').disabled=busy||bet>=max
  $('receipt').disabled=busy||!last
  $('payLabel').textContent=replaying?'Replay · No bet':busy?'Round payout':last?'Spin details':'Last payout'
  $('receipt').setAttribute('aria-label','Last payout '+$('paid').textContent+'. Review spin')
@@ -123,7 +128,7 @@ function hud(){
 }
 function changeBet(d){
  if(busy)return
- bet=options[options.indexOf(bet)+d]||bet
+ bet=Bank.betSteps()[options.indexOf(bet)+d]||bet
  if(game.id==='tide'&&!last)show(frame)
  sound();note(d>0?815:630,.08,.06)
  hud()
@@ -809,6 +814,10 @@ function start(){
   const previous=read()
   if(previous?.choice){bet=previous.bet;return openPick(previous)}
   Bank.sync('slots',bank)
+  if(bet>Bank.maxBet()||!Bank.has(game.id)){
+   busy=false;hud();ticker('Check your new level limit before spinning.')
+   return
+  }
   if(bank.cash<bet*100){
    busy=false;hud()
    ticker(bank.cash<100?'Refresh funds in the Hub to play.':'Lower the bet to match your balance.')
@@ -876,7 +885,7 @@ function rules(){
  }
  const heads=matchSizes
  const col=(name,i)=>'<div class="sample">'+tile(i)+'</div>'+name
- let html='<p>Choose your bet and press Spin. Space also spins or skips. Skipping shows the same result. Tap any spinning reel to stop it early, or tap a symbol between spins to see its paytable.</p><h3>'+game.feature+'</h3><p>'+game.rule+'</p>'
+ let html='<p>Your maximum bet is $'+Bank.maxBet()+'. It increases with each new game you unlock in the Hub.</p><p>Choose your bet and press Spin. Space also spins or skips. Skipping shows the same result. Tap any spinning reel to stop it early, or tap a symbol between spins to see its paytable.</p><h3>'+game.feature+'</h3><p>'+game.rule+'</p>'
  html+=reveal.explanation
  if(types[game.type]){
   html+='<p>'+types[game.type]+'</p><div class="samples">'+col('Wilds replace regular symbols',9)+'</div>'
@@ -1031,7 +1040,7 @@ addEventListener('keydown',e=>{
  e.preventDefault()
  if(!e.repeat&&!$('spin').disabled)start()
 })
-Bank.connect('slots',bank,()=>{if(!busy)$('balance').textContent=cash(Bank.read())})
+Bank.connect('slots',bank,()=>{if(!busy){$('balance').textContent=cash(Bank.read());hud()}})
 addEventListener('storage',e=>{
  if(e.key===key&&pending&&read()?.choice==null){$('treasure').close();restore()}
 })

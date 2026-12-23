@@ -1,7 +1,7 @@
 ;(()=>{
  const $=id=>document.getElementById(id)
  const layout=$('layout'),wheel=RouletteWheel
- let value=1,bets=[],previous=[],spinning=false
+ let bets=[],previous=[],spinning=false
  const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2})
  const total=()=>bets.reduce((a,b)=>a+b.value,0)
  const numbers=[],spots=[]
@@ -11,12 +11,23 @@
    $('betFeedback').textContent=head==='Bets open'?line:head+' · '+line
  }
  function update(){
+   const max=Table.maxBet
+   const reset=!spinning&&total()>max
+   if(reset){
+     bets=[];map.dialog.close()
+     info('Max bet '+money(max),'Unplayed bets cleared')
+     Table.cleared()
+   }
    const sum=total()
+   if(!reset&&!spinning)Table.say(sum===max?'Maximum reached. Spin or undo a chip.':
+    sum?money(sum)+' on the table. The maximum is '+money(max)+'.':'Place your bets. Lines and crossings are in play.')
    $('total').textContent=money(sum)
    $('coverage').disabled=spinning
-   $('spin').disabled=spinning||!sum||sum>Table.cash()
+   $('spin').disabled=spinning||!sum||sum>Math.min(max,Table.cash())
    $('clear').disabled=$('undo').disabled=spinning||!sum
-   $('repeat').disabled=spinning||sum>0||!previous.length
+   const last=previous.reduce((s,b)=>s+b.value,0)
+   $('repeat').disabled=spinning||sum>0||!last||last>Math.min(max,Table.cash())
+   $('repeat').title=last>max?'Last bet exceeds your '+money(max)+' maximum':'Put back the last round’s chips'
    const amounts=new Map()
    for(const b of bets)amounts.set(b.el,(amounts.get(b.el)||0)+b.value)
    for(const el of spots){
@@ -35,7 +46,12 @@
  }
  function place(items){
    if(spinning)return
-   if(total()+items.reduce((s,b)=>s+b.value,0)>Table.cash()){
+   const extra=items.reduce((s,b)=>s+b.value,0)
+   if(!Table.canAdd(total(),extra)){
+     info('Max bet '+money(Table.maxBet),total()>=Table.maxBet?'Undo a chip or spin':'Choose a smaller chip')
+     return
+   }
+   if(total()+extra>Table.cash()){
      info('Balance too low','Choose a smaller bet');return
    }
    layout.querySelector('.landed')?.classList.remove('landed')
@@ -68,7 +84,7 @@
    el.onfocus=()=>preview(el)
    el.onblur=()=>preview()
    Table.onUndo(el,()=>remove(el))
-   el.onclick=()=>place([{el,value,match:n=>values.includes(n),multiplier}])
+   el.onclick=()=>place([{el,value:Table.chip,match:n=>values.includes(n),multiplier}])
    layout.append(el);spots.push(el)
    return el
  }
@@ -103,7 +119,6 @@
  })
  preview()
  Table.chips([1,5,10,25,100],n=>{
-   value=n
    $('betFeedback').textContent=money(n)+' chip selected · Tap the table to bet'
  })
  $('undo').onclick=()=>remove(bets.at(-1)?.el)
@@ -182,6 +197,7 @@
  $('spin').onclick=async()=>{
    const stake=total()
    if(spinning||!stake)return
+   if(stake>Table.maxBet){update();return}
    if(!Table.pay(stake)){
      update();info('Balance changed','Reduce your bets to spin');return
    }

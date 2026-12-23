@@ -242,7 +242,7 @@ function result(id,n,p){
  if(id==='pass')return pass>0?251/244:-1
  return pass<0?976/949:-1
 }
-let state={point:0,bets:{},history:[]},pending=[],chip=1,busy=false
+let state={point:0,bets:{},history:[]},pending=[],busy=false
 const names={pass:'Pass Line',dont:'Don’t Pass',field:'Field',craps:'Any Craps',seven:'Any 7',yo:'Eleven'}
 const nameOf=id=>places[id]?'Place '+id:names[id]
 const isLine=id=>id==='pass'||id==='dont'
@@ -256,7 +256,7 @@ function bets(){
  for(const [id,v] of pending)all[id]=(all[id]||0)+v
  return all
 }
-function instructions(id,stake=chip){
+function instructions(id,stake=Table.chip){
  const p=state.point
  if(places[id])return 'Roll '+id+' before 7 to win '+fmt(money(stake*result(id,+id,p)))+' on '+fmt(stake)+'.'
  if(id==='field')return 'Win on 2, 3, 4, 9, 10, 11 or 12. A 2 or 12 pays triple.'
@@ -313,7 +313,7 @@ function ready(){
   const lastRoll=state.receipts?.[0]
   const title=lastRoll?state.history[0]+' · '+rollName(lastRoll.pair,lastRoll.point):state.title
   say(title||'Last roll · '+state.history[0],state.text||'',guide(),lastRoll?.net)
- }else say('Place a bet',fmt(chip)+' chip selected. Tap a space on the felt.')
+ }else say('Place a bet',fmt(Table.chip)+' chip selected. Tap a space on the felt.')
 }
 function showHistory(){
  const history=state.history
@@ -327,6 +327,8 @@ function showHistory(){
  }))
 }
 function draw(){
+ const reset=!busy&&pending.length&&sum(bets())>Table.maxBet
+ if(reset){pending=[];explorer.dialog.close()}
  const all=bets(),p=state.point,cost=newTotal(),active=sum(state.bets)
  $('#puck b').classList.toggle('on',!!p)
  $('#puck b').textContent=p?'ON':'OFF'
@@ -363,11 +365,12 @@ function draw(){
    if(v>committed)label+=', '+fmt(v-committed)+' new'
   }else delete b.dataset.bet
   b.setAttribute('aria-label',label)
-  b.setAttribute('aria-description',locked?b.querySelector('small').textContent:instructions(id,v||chip))
+  b.setAttribute('aria-description',locked?b.querySelector('small').textContent:instructions(id,v||Table.chip))
  }
  Table.lock(busy)
  if(busy)say('Dice out','Bets locked','Skip roll shows the same result immediately.')
  else ready()
+ if(reset)Table.cleared()
 }
 function clearMarks(){
  for(const b of buttons){
@@ -462,7 +465,9 @@ function roll(){
  if(busy||(!state.point&&!sum(bets())))return
  if(read().id!==state.id){load();return}
  const cost=newTotal()
- if(cost&&!Table.pay(cost)){draw();shortFunds();return}
+ // A roll with no new stake can always resolve chips paid at a previous level.
+ if(cost&&sum(bets())>Table.maxBet){draw();return}
+ if(cost&&!Table.pay(cost,sum(state.bets))){draw();shortFunds();return}
  state.cost=cost
  state.bets=bets();pending=[];busy=true
  state.pair=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]
@@ -542,8 +547,7 @@ $('#history').onclick=event=>{
  $('#breakdown').showModal()
 }
 const values=[1,5,10,25,100]
-Table.chips(values,v=>{
- chip=v
+Table.chips(values,chip=>{
  draw()
  if(Table.cash()-newTotal()<chip)shortFunds()
  else Table.say(fmt(chip)+' chip selected. Tap a bet to add it.')
@@ -554,12 +558,14 @@ for(const b of buttons){
  const token=add(b,'span','','token')
  token.setAttribute('aria-hidden','true')
  const preview=()=>{
-  if(!b.disabled)Table.say(nameOf(id)+' · '+instructions(id,bets()[id]||chip))
+  if(!b.disabled)Table.say(nameOf(id)+' · '+instructions(id,bets()[id]||Table.chip))
  }
  b.onpointerenter=e=>{if(e.pointerType==='mouse')preview()}
  b.onfocus=()=>{if(b.matches(':focus-visible'))preview()}
  b.onpointerleave=b.onblur=()=>{if(!busy)Table.say(guide())}
  b.onclick=()=>{
+  const chip=Table.chip
+  if(busy||b.disabled||!Table.canAdd(sum(bets()),chip))return
   if(newTotal()+chip>Table.cash()){shortFunds();return}
   pending.push([id,chip])
   editBet()

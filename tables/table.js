@@ -2,8 +2,8 @@ const Table=(()=>{
  const state={muted:false,volume:50}
  const head=document.createElement('header')
  head.className='table-header'
- head.innerHTML=`<a href="../index.html?v=spotlight1#tables" aria-label="Back to Game Hub">‹ Hub</a>
- <div class="brand">${document.body.dataset.game}</div>
+ head.innerHTML=`<a href="../index.html?v=ladder1#tables" aria-label="Back to Game Hub">‹ Hub</a>
+ <div class="table-title"><div class="brand">${document.body.dataset.game}</div><span id="tableMax" role="status"></span></div>
  <div class="purse"><small>Play balance</small><b></b></div>
  <button class="speaker"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path/></svg></button>
  <input type="range" aria-label="Volume" min="0" max="100">
@@ -11,13 +11,58 @@ const Table=(()=>{
  document.body.prepend(head)
  const balance=head.querySelector('b'),speaker=head.querySelector('button'),slider=head.querySelector('input')
  const rules=document.querySelector('#rules')
+ const limitNote=document.createElement('p')
+ rules.querySelector('h2').after(limitNote)
+ const maxLabel=head.querySelector('#tableMax')
+ const tray=document.querySelector('#chips')
+ const additive=tray.hasAttribute('data-additive')
+ let maxShown,locked=false,selected=1
+ function lock(disabled){
+   locked=disabled
+   for(const button of tray.children){
+     const value=Number(button.dataset.value)
+     const over=value>maxShown
+     button.disabled=locked||over
+     button.classList.toggle('above-limit',over)
+     button.title=over?'Over the current $'+maxShown+' maximum':''
+     if(!additive)button.setAttribute('aria-pressed',value===selected)
+   }
+ }
+ function syncLimit(){
+   const max=Bank.maxBet()
+   if(maxShown===max)return false
+   maxShown=max
+   if(selected>max)selected=1
+   maxLabel.textContent='Max bet $'+max
+   limitNote.textContent='Your current maximum is $'+max+
+    (document.body.dataset.game==='Blackjack'?' on the opening bet. Doubles and splits can take the total higher.':
+     document.body.dataset.game==='Craps'?' across new bets and chips already in play. You can always roll to settle existing bets.':
+     ' in total for each round.')
+   lock(locked)
+   return true
+ }
+ function checkLevel(){
+   if(syncLimit())dispatchEvent(new Event('balancechange'))
+ }
+ syncLimit()
+ function canAdd(current,amount){
+   const max=Bank.maxBet()
+   if(current+amount<=max)return true
+   say('Max bet $'+max+'. '+(current<max?'Choose a chip of $'+(max-current)+' or less.':'No room for another chip.'))
+   return false
+ }
+ function cleared(){
+   say('Max bet $'+Bank.maxBet()+'. Unplayed bets above the limit were cleared.')
+ }
  rules.insertAdjacentHTML('afterbegin','<button class="dismiss">Close</button>')
  rules.querySelector('.dismiss').onclick=()=>rules.close()
  head.lastElementChild.onclick=()=>rules.showModal()
  const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
- function render(){balance.textContent=currency.format(state.cash/100)}
+ function render(){balance.textContent=currency.format(state.cash/100);syncLimit()}
  function refresh(){Bank.sync('tables',state);render();dispatchEvent(new Event('balancechange'))}
  Bank.connect('tables',state,refresh)
+ addEventListener('pageshow',checkLevel)
+ addEventListener('balancechange',syncLimit)
  render()
  function change(amount,sign){
    const cents=Math.round(amount*100)
@@ -131,21 +176,24 @@ const Table=(()=>{
    src.connect(level).connect(output);src.start()
  }
  function chips(values,callback){
-   const tray=document.querySelector('#chips')
    tray.replaceChildren()
    values.forEach((v,i)=>{
      const b=document.createElement('button')
      b.type='button';b.style.setProperty('--ink',['#42607a','#b5213c','#1859ac','#087452','#271e36'][i%5])
      b.innerHTML='<span>$'+v+'</span>'
-     const additive=tray.hasAttribute('data-additive')
-     if(!additive)b.setAttribute('aria-pressed',i===0)
-     else b.setAttribute('aria-label','Add $'+v)
+     b.dataset.value=v
+     if(additive)b.setAttribute('aria-label','Add $'+v)
      b.onclick=()=>{
-       if(!additive)for(const item of tray.children)item.setAttribute('aria-pressed',item===b)
+       if(locked||!canAdd(0,v))return
+       if(!additive){
+         selected=v
+         for(const item of tray.children)item.setAttribute('aria-pressed',item===b)
+       }
        click();callback(v)
      }
      tray.append(b)
    })
+   lock(locked)
  }
  function win(profit,big=false){
    if(!Number.isFinite(profit)||profit<=0)return
@@ -158,8 +206,10 @@ const Table=(()=>{
    }
  }
  return {say,skip,onUndo,get dealer(){return bar.querySelector('b').textContent},get animate(){return motion.checked},
- cash:()=>Bank.read()/100,pay:v=>change(v,-1),credit:v=>change(v,1),audio,get output(){return output},click,chips,win,
- lock:disabled=>document.querySelectorAll('#chips button').forEach(b=>b.disabled=disabled)}
+ cash:()=>Bank.read()/100,credit:v=>change(v,1),audio,get output(){return output},click,chips,win,lock,
+ get chip(){return selected},get maxBet(){return Bank.maxBet()},canAdd,cleared,
+ // Cap the opening stake only. Blackjack may match a paid bet on a double or split.
+ pay:(v,carried=0)=>canAdd(carried,v)&&change(v,-1),matchStake:v=>change(v,-1)}
 })()
 
 

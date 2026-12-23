@@ -753,6 +753,14 @@ footer strong{font-variant-numeric:tabular-nums}
  #bonus:not(.fastCard) #done{grid-column:2}
  #bonus:not(.fastCard) #shot{height:20svh}
 }
+/* Keep the three readouts together for six-figure awards. */
+footer.wideAmounts :is(#balance,#win){font-size:1.4em;line-height:1.69}
+footer.wideAmounts #stake{font-size:1.64em}
+footer.wideAmounts .bet{padding-inline:.26em}
+@media(max-width:420px) and (orientation:portrait){
+ footer.wideAmounts :is(#balance,#win){font-size:1.33em}
+ footer.wideAmounts #stake{font-size:1.5em}
+}
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -780,7 +788,7 @@ footer strong{font-variant-numeric:tabular-nums}
 </section>
 <footer>
 <div>Balance<strong id="balance"></strong></div>
-<div class="bet">Bet<div><button id="minus" aria-label="Decrease bet">−</button><strong id="stake"></strong><button id="plus" aria-label="Increase bet">+</button></div></div>
+<div class="bet"><span id="betLimit">Bet</span><div><button id="minus" aria-label="Decrease bet">−</button><strong id="stake"></strong><button id="plus" aria-label="Increase bet">+</button></div></div>
 <div>Hole return<strong id="win"></strong></div>
 <button id="spin"><svg viewBox="0 0 32 32" width="32"><path d="M27 14A11 11 0 1 0 26 21M27 5V14H18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>SPIN</button>
 <button id="auto">AUTO</button>
@@ -794,57 +802,93 @@ footer strong{font-variant-numeric:tabular-nums}
 <button type="button" id="allRates">Full paytable</button>
 </dialog>
 <dialog id="info" aria-label="Game guide"></dialog><dialog id="bonus" aria-label="Hole in One bonus"></dialog><dialog id="feature"></dialog>
-<script>// A single play balance per browser, in cents. Import old balances only once.
+<script>// The campaign uses play dollars in integer cents. Keeping cash, unlocks
+// and sports tickets in one record makes each purchase a single write.
+// The old sandbox balance is left untouched, outside the new campaign.
 const Bank=(()=>{
- const key='slotHub.balance.2',start=100000
- let previous,temporary,volatile=false
- const valid=amount=>Number.isSafeInteger(amount)&&amount>=0
+ const key='slotHub.run.1'
+ const starters=['titan','golf','blackjack']
+ const games=[...starters,'pirate','egypt','storm','sugar','tide','ember','heist','dragon','frost','disco','crown','roulette','craps','baccarat','draw-poker','sports']
+ const prices=[1000,1500,2200,3000,4000,5250,6750,8500,10500,13000,16000,19500,24000,30000,38000,50000]
+ const refills=[100,200,325,475,650,850,1100,1400,1800,2300,2900,3600,4500,5500,6750,8250,10000]
+ const limits=[5,10,15,20,25,30,40,50,65,80,100,125,150,200,250,350,500]
+ const valid=v=>Number.isSafeInteger(v)&&v>=0
+ let previous,volatile=false,temporary
  function temporaryOnly(){
   if(volatile)return
   volatile=true
   if(typeof document==='undefined')return
   const status=document.createElement('div')
   status.setAttribute('role','status')
-  status.textContent='Storage unavailable. Play balance is temporary on this page.'
-  status.style.cssText='position:fixed;z-index:1000;bottom:0;left:0;right:0;text-align:center;color:#fff0c7;background:#182623;font:12px/1.4 system-ui;pointer-events:none'
+  status.textContent='Storage unavailable. Progress is temporary on this page.'
+  status.style.cssText='position:fixed;z-index:1000;bottom:0;left:0;right:0;text-align:center;color:#fff0c7;background:#182623;font:14px/1.5 system-ui;pointer-events:none'
   document.body?.append(status)
  }
- function read(){
-  if(volatile)return temporary??start
-  try{
-   const value=localStorage.getItem(key)
-   if(value!==null)return valid(Number(value))&&value.trim()!==''?Number(value):write(start)
-   const old=JSON.parse(localStorage.getItem('slotHub.ledger.1')||'{}')
-   let total=old.wallet||0
-   for(const [id,save] of [['golf','fairwayV1'],['pirate','blackwake.1']]){
-    const game=JSON.parse(localStorage.getItem(save)||'{}')
-    total+=(game.cash??50000)+(old[id]||0)-(game.applied||0)
-   }
-   return write(valid(total)?total:start)
-  }catch{temporaryOnly();return temporary??start}
+ function fresh(){return {cash:10000,unlocked:[],tickets:[]}}
+ function write(state){
+  if(!valid(state.cash))throw Error('Invalid play balance')
+  temporary=state
+  if(!volatile)try{localStorage.setItem(key,JSON.stringify(state))}catch{temporaryOnly()}
+  return state
  }
- function write(amount){
-  if(!valid(amount))return temporary??start
-  temporary=amount
-  if(!volatile)try{localStorage.setItem(key,String(amount))}catch{temporaryOnly()}
-  return amount
+ function load(){
+  if(volatile)return temporary??fresh()
+  let text
+  try{text=localStorage.getItem(key)}catch{temporaryOnly();return temporary??fresh()}
+  if(!text)return write(fresh())
+  let s
+  try{s=JSON.parse(text)}catch{}
+  if(!s||!valid(s.cash))return write(fresh())
+  const unlocked=[...new Set(Array.isArray(s.unlocked)?s.unlocked:[])].filter(id=>games.includes(id)&&!starters.includes(id))
+  const tickets=Array.isArray(s.tickets)?s.tickets.filter(t=>t&&typeof t.id==='string'&&valid(t.stake)&&['open','won','lost','push','void'].includes(t.status)):[]
+  return {cash:s.cash,unlocked,tickets}
  }
- function sync(id,state){previous=state.cash=read()}
- // Serialize the check and write shared by different games. Legacy reel
- // routines commit before their first await, so let playback run unlocked.
+ function read(){return load().cash}
+ function maxBet(){return limits[load().unlocked.length]}
+ function resetAmount(){return refills[load().unlocked.length]*100}
+ function betSteps(max=maxBet()){return [1,2,...limits].filter(v=>v<=max)}
+ function has(id,state=load()){return starters.includes(id)||state.unlocked.includes(id)}
+ function reserved(s){return s.tickets.reduce((n,t)=>n+(t.status==='open'?t.stake:0),0)}
+ function levelAt(i){
+  if(i<0||i>=limits.length)return null
+  return {level:i+1,max:limits[i],refill:refills[i]*100,price:prices[i]?prices[i]*100:0}
+ }
+ function progress(state=load()){
+  const i=state.unlocked.length
+  return {...levelAt(i),cash:state.cash,games:[...starters,...state.unlocked],next:levelAt(i+1),
+   reserved:reserved(state),levels:limits.map((_,n)=>levelAt(n))}
+ }
+ // One lock name across tabs, including the existing reels and tables.
  function begin(fn){
-  if(!navigator.locks)return fn()
+  if(typeof navigator==='undefined'||!navigator.locks)return fn()
   let playback
   return navigator.locks.request(key,()=>{playback=fn()}).then(()=>playback)
  }
- function commit(state){
-  const change=state.cash-previous
-  if(change)previous=state.cash=write(Math.max(0,read()+change))
+ function purchase(id,quotedPrice){
+  return begin(()=>{
+   const s=load(),p=progress(s)
+   if(!games.includes(id)||has(id,s)||!p.next)return {error:'That game is already available.'}
+   if(p.price!==quotedPrice)return {error:'The price changed. Review the new level first.'}
+   if(s.cash<p.price)return {error:'Your play balance is below the unlock price.'}
+   s.unlocked.push(id)
+   s.cash=Math.max(s.cash-p.price,p.next.refill-p.reserved)
+   return progress(write(s))
+  })
  }
  function reset(state){
-  const cash=write(start)
-  if(state)previous=state.cash=cash
-  return cash
+  const s=load(),p=progress(s)
+  s.cash=Math.max(s.cash,p.refill-p.reserved)
+  write(s)
+  if(state)previous=state.cash=s.cash
+  return s.cash
+ }
+ function sync(id,state){previous=state.cash=read()}
+ function commit(state){
+  const change=state.cash-previous
+  if(!change||!Number.isSafeInteger(change))return
+  const s=load()
+  if(!blocked){s.cash=Math.max(0,s.cash+change);write(s)}
+  previous=state.cash=s.cash
  }
  function connect(id,state,refresh){
   sync(id,state)
@@ -853,11 +897,84 @@ const Bank=(()=>{
    if(typeof audio?.muted==='boolean')state.muted=audio.muted
    if(Number.isFinite(audio?.volume))state.volume=Math.max(0,Math.min(100,audio.volume))
   }catch{}
-  addEventListener('storage',e=>{if(e.key===key)refresh()})
+  addEventListener('storage',e=>{if(e.key===key||!e.key)refresh()})
   addEventListener('pageshow',e=>{if(e.persisted)refresh()})
  }
  function sound(s){try{localStorage.setItem('slotHub.sound',JSON.stringify({muted:s.muted,volume:s.volume}))}catch{}}
- return {key,read,sync,begin,connect,sound,commit,reset}
+
+ function placeTicket(ticket){
+  return begin(()=>{
+   const s=load()
+   if(!has('sports',s))return {error:'Unlock Sports in the Hub first.'}
+   if(!ticket||!['id','league','home','away','date'].every(k=>typeof ticket[k]==='string'&&ticket[k].trim())||ticket.home===ticket.away)return {error:'Invalid game. Refresh the board.'}
+   if(!valid(ticket.stake)||ticket.stake<100||ticket.stake>limits[s.unlocked.length]*100||ticket.stake>s.cash)return {error:'Choose an amount within your balance and bet limit.'}
+   if(s.tickets.some(t=>t.id===ticket.id))return {error:'You already have a ticket for this game.'}
+   if(!['home','away'].includes(ticket.side)||!['scheduled','live'].includes(ticket.state)||
+    !Number.isFinite(ticket.start)||!/^\d{8}$/.test(ticket.date)||
+    (ticket.state==='scheduled'&&Date.now()>=ticket.start)||
+    (ticket.state==='live'&&(!valid(ticket.homeScore)||!valid(ticket.awayScore))))return {error:'This market is closed. Refresh the board.'}
+   const row={...ticket,placed:Date.now(),status:'open',payout:0}
+   s.tickets.unshift(row)
+   s.cash-=ticket.stake
+   write(s)
+   return row
+  })
+ }
+ // A live ticket compares only points added after the confirmed snapshot.
+ // The stake is returned on an equal score, void event or long data outage.
+ function settleTicket(id,event){
+  return begin(()=>{
+   const s=load(),t=s.tickets.find(t=>t.id===id&&t.status==='open')
+   if(!t)return
+   const final=event?.id===id&&event.state==='final'&&valid(event.homeScore)&&valid(event.awayScore)
+   const expired=Date.now()>Math.max(t.placed,t.start)+72*3600000
+   if(!final&&!(event?.id===id&&event.state==='void')&&!expired)return
+   const home=final?event.homeScore-(t.state==='live'?t.homeScore:0):0
+   const away=final?event.awayScore-(t.state==='live'?t.awayScore:0):0
+   if(!final||home<0||away<0||event.home!==t.home||event.away!==t.away)t.status='void'
+   else{
+    t.finalHome=event.homeScore;t.finalAway=event.awayScore
+    t.status=home===away?'push':(home>away?'home':'away')===t.side?'won':'lost'
+   }
+   t.payout=t.stake*(t.status==='won'?2:t.status==='lost'?0:1)
+   t.closed=Date.now()
+   s.cash+=t.payout
+   s.tickets=s.tickets.filter(x=>x.status==='open'||x.closed>Date.now()-86400000*30)
+   write(s)
+   return t
+  })
+ }
+ // Guard game URLs as well as the Hub cards. The scoreboard is viewable
+ // by everyone. Ticket placement checks the Sports unlock separately.
+ function page(){
+  if(typeof location==='undefined')return
+  let path=location.pathname.toLowerCase()
+  try{path=decodeURIComponent(path).toLowerCase()}catch{}
+  if(/\/arcade\/(index\.html)?$/.test(path)){
+   const id=new URLSearchParams(location.search).get('game')
+   return ['titan','storm','sugar','tide','ember','heist','dragon','frost','disco','crown'].includes(id)?id:'titan'
+  }
+  if(/\/tables\/[\w-]+\.html$/.test(path))return path.split('/').pop().split('.')[0]
+  if(/\/egypt\/(index\.html)?$/.test(path))return 'egypt'
+  if(/\/pirate game\/(index\.html)?$/.test(path))return 'pirate'
+  if(path.endsWith('/fairway fortune.html')||path.endsWith('/game/index.html'))return 'golf'
+ }
+ let blocked=false
+ function guard(){
+  const id=page()
+  if(!id||!games.includes(id)||has(id))return
+  blocked=true
+  document.documentElement.style.visibility='hidden'
+  document.documentElement.inert=true
+  const folder=location.pathname.includes('/tables/')?'tables':'slots'
+  location.replace('../index.html?v=ladder1&locked='+encodeURIComponent(id)+'#'+folder)
+ }
+ guard()
+ if(typeof window!=='undefined'){
+  window.addEventListener('pageshow',e=>{if(e.persisted)guard()})
+  window.addEventListener('storage',e=>{if(e.key===key||!e.key)guard()})
+ }
+ return {key,read,sync,begin,connect,sound,commit,reset,maxBet,resetAmount,betSteps,has,progress,purchase,placeTicket,settleTicket,tickets:()=>load().tickets}
 })()
 </script><script>// Shared play-money win cues. No game state, result generation or balance writes.
 window.Celebration=(()=>{
@@ -2706,16 +2823,32 @@ async function cartVisit(){
 }
 </script><script>const $=id=>document.getElementById(id), money=n=>'$'+(n/100).toFixed(2)
 const pays=[[10,22,48],[13,27,57],[16,31,70],[20,40,84],[23,44,101],[26,53,128],[30,66,200]]
-const bets=[100,200,500,1000,2000,5000,10000]
+const bets=Bank.betSteps(Infinity).map(dollars=>dollars*100)
+// The first release saved only the position in a seven-value array. Keep
+// the amount in future saves so adding intermediate bets cannot raise it.
+const legacyBets=[100,200,500,1000,2000,5000,10000]
+function loadStake(saved){
+ const cents=saved.stakeCents??legacyBets[saved.index]??500
+ state.index=Math.max(0,bets.findLastIndex(n=>n<=cents))
+}
+function limitStake(){
+ const last=Bank.betSteps().length-1
+ if(!Number.isInteger(state.index)||state.index<0)state.index=0
+ state.index=Math.min(state.index,last)
+ state.stakeCents=bets[state.index]
+ return last
+}
 let state={cash:50000,index:2,muted:false,win:0,...newCourse(),pot:0,dry:0,course:0},busy=false,ctx
 try{
  const saved=JSON.parse(localStorage.fairwayV1||'{}')
  Object.assign(state,saved)
+ loadStake(saved)
  // Old saves have no payout history. Start the summary at the next full course.
  if(state.played&&!('returned' in saved))state.returned=null
 }catch{}
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
-$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=spotlight1':'index.html?v=spotlight1'}
+limitStake()
+$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=ladder1':'index.html?v=ladder1'}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -2749,7 +2882,7 @@ function save(){
  Bank.commit(state)
  try{
   const revision=(state.revision||0)+1
-  localStorage.fairwayV1=JSON.stringify({...state,revision})
+  localStorage.fairwayV1=JSON.stringify({...state,stakeCents:bets[state.index],revision})
   state.revision=revision
  }catch{}
 }
@@ -2947,16 +3080,20 @@ $('motion').onclick=()=>{
  refreshMotion();save();render()
 }
 function render(){
+ const last=limitStake()
  document.body.classList.toggle('motionOff',reduced())
  $('motion').textContent='Game motion '+(reduced()?'off':'on')
  $('motion').setAttribute('aria-pressed',!reduced())
  $('motion').title=reduced()?'Enable course and game animation':'Pause course and game animation'
  const {index,cash,muted,win}=state
+ document.querySelector('footer').classList.toggle('wideAmounts',Math.max(cash,win,state.history[state.played-1]?.total||0)>=1000000)
  $('sound').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path d="${muted?'M16 9L22 15M22 9L16 15':'M16 9Q19 12 16 15M19 5Q25 12 19 19'}"/></svg>`
  $('sound').setAttribute('aria-pressed',!muted)
  if(!busy){$('balance').textContent=money(cash);$('win').textContent=money(state.history[state.played-1]?.total??win)}
  $('stake').textContent=money(bets[index])
- $('minus').disabled=busy||index===0;$('plus').disabled=busy||index===bets.length-1
+ $('betLimit').textContent='Bet · Max $'+bets[last]/100
+ $('plus').title='Level limit '+money(bets[last])
+ $('minus').disabled=busy||index===0;$('plus').disabled=busy||index>=last
  $('hub').disabled=busy; $('spin').disabled=busy;$('rules').disabled=busy
  $('pot').disabled=busy||!!autoLeft
  $('learn').disabled=busy||!!autoLeft
@@ -2965,7 +3102,12 @@ function render(){
  if(reelRun)$('spin').disabled=false
 }
 function average(){return state.played?Math.round(state.staked/state.played):bets[state.index]}
-for(let id of ['minus','plus'])$(id).onclick=()=>{state.index+=id==='minus'?-1:1;unlock();note(490+state.index*70);render();save()}
+for(let id of ['minus','plus'])$(id).onclick=()=>{
+ if(busy||autoLeft||finishing)return
+ const last=limitStake()
+ state.index=Math.max(0,Math.min(last,state.index+(id==='minus'?-1:1)))
+ unlock();note(490+state.index*60);render();save()
+}
 function reel(arr,column){
  return arr.map((i,row)=>'<button type="button" class="cell" aria-haspopup="dialog" tabindex="'+(!column&&!row?0:-1)+'" title="Show symbol payout">'+icon(i)+'</button>').join('')
 }
@@ -3544,6 +3686,7 @@ async function playHole(free,prizeBet){
   stopAuto()
   const latest=JSON.parse(localStorage.fairwayV1||'{}')
   Object.assign(state,latest)
+  loadStake(latest)
   Bank.sync('golf',state)
   landscape(state.course)
   render()
@@ -3552,7 +3695,10 @@ async function playHole(free,prizeBet){
   return
  }
  Bank.sync("golf",state)
- const bet=prizeBet||(free?average():bets[state.index])
+ // Recheck inside the wallet lock, including Auto and Auto finish. The
+ // Breakfast Ball average and the Pro Shop free spin keep their full value.
+ limitStake()
+ const bet=free?(prizeBet||average()):bets[state.index]
  if(!free&&state.cash<bet){
  stopAuto()
  $('quip').textContent=state.cash>=100?'Lower your bet to play.':'Choose Refresh Funds in Paytable.'
@@ -3724,7 +3870,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <table><tr><th>Symbol</th><th>3 reels</th><th>4 reels</th><th>5 reels</th></tr>${pays.map((a,i)=>'<tr><td>'+icon(i)+names[i]+'</td>'+a.map(v=>'<td>'+v/100+'×</td>').join('')+'</tr>').join('')}<tr><td>${icon(7)}Wild</td><td colspan="3">Any regular symbol</td></tr><tr><td>${icon(8)}Bonus</td><td colspan="3">3+ anywhere</td></tr></table>
 <p>Every spin includes at least one trophy wild on reels 2–5. Tap a payout below the reels to highlight its matches.</p>
 <div class="aceOffer"><b>Golden Ace · 1,000×</b><p>On the playoff hole, 1 in 200 shots is an ace. One in ten of those pays 1,000× instead of 100×. That’s 1 in 2,000 playoff shots.</p><button id="previewAce">Preview celebration</button></div>
-<p class="playNote">Refresh funds sets the shared play balance to $1,000. Your scorecard stays intact.</p>
+<p class="playNote" id="fundsNote"></p>
 <button class="action" id="reset">Refresh Funds</button>
 </div><div id="extras" class="guidePage">
 <h3>Hole in One Bonus</h3>
@@ -3758,6 +3904,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 </div>`
 function guide(page){
  const dlg=$('info')
+ $('fundsNote').textContent='Your level allows up to $'+Bank.maxBet()+' per paid spin. Refresh Funds tops up your shared balance to '+money(Bank.resetAmount())+', including open sports wagers. Your scorecard stays intact.'
  for(const button of dlg.querySelectorAll('[data-page]'))button.setAttribute('aria-pressed',button.dataset.page===page)
  for(const content of dlg.querySelectorAll('.guidePage'))content.hidden=content.id!==page
  if(!dlg.open)dlg.showModal()

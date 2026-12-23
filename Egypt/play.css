@@ -13,6 +13,14 @@
 @media(prefers-reduced-motion:reduce){.stare .throne:after{animation:none}}
 #boost,#bugs{flex-shrink:0;line-height:1.05}
 footer b,#ledger b,#lineList b{font-variant-numeric:tabular-nums}
+footer.wideAmounts :is(#cash,#win){font-size:1.08em;line-height:1.55}
+@media(orientation:landscape) and (max-height:530px){
+ footer.wideAmounts .controls{width:35%}
+ footer.wideAmounts :is(#cash,#win){font-size:.98em}
+}
+@media(orientation:portrait) and (max-width:360px){
+ footer.wideAmounts .bets{gap:2px}
+}
 .spent.collected{display:block;width:80%;height:80%;background:url(jade.png) center/contain no-repeat;filter:grayscale(.55);opacity:.47}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #71fff3;outline-offset:2px}
 ::selection{color:#001f26;background:#ffde99}

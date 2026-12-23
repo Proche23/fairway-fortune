@@ -121,7 +121,7 @@ const DrawPoker=(()=>{
   $('choices').hidden=betting
   $('advice').hidden=betting
   $('deal').textContent=amount?'Deal '+money(amount):'Deal'
-  $('deal').disabled=!betting||!amount||amount>cash
+  $('deal').disabled=!betting||!amount||amount>Math.min(cash,Table.maxBet)
   $('undo').disabled=$('clear').disabled=!betting||!amount
   $('release').disabled=!playing||!hand.held
   $('best').disabled=$('draw').disabled=$('odds').disabled=!playing
@@ -168,6 +168,7 @@ const DrawPoker=(()=>{
    betChips.splice(index,1)
    Table.click()
   }else{
+   if(!Table.canAdd(stake(),value))return
    if(stake()+value>Table.cash()){
     Table.say(stake()?'That exceeds your balance. Undo a chip or choose a smaller one.':'Choose a smaller chip or refresh funds in the Hub.')
     return
@@ -212,7 +213,7 @@ const DrawPoker=(()=>{
   const mult=payouts[r][0],title=handName(cards,r),net=Math.round((paid-finished.bet)*100)/100
   hand=null
   phase='bet'
-  if(stake()>Table.cash())betChips=[]
+  if(stake()>Math.min(Table.cash(),Table.maxBet))betChips=[]
   cards.forEach((id,i)=>{
    const matches=cards.filter(c=>c%13===id%13).length
    const pays=r>0&&(matches>1||![1,2,3,7].includes(r))
@@ -321,7 +322,7 @@ const DrawPoker=(()=>{
   const live=read()
   if(!live){
    hand=null
-   if(stake()>Table.cash())betChips=[]
+   if(stake()>Math.min(Table.cash(),Table.maxBet))betChips=[]
    ready()
    return
   }
@@ -477,7 +478,8 @@ const DrawPoker=(()=>{
  })
  addEventListener('balancechange',()=>{
   if(phase!=='bet')return
-  if(stake()>Table.cash()){betChips=[];ready()}else controls()
+  if(stake()>Table.maxBet){betChips=[];ready();Table.cleared()}
+  else if(stake()>Table.cash()){betChips=[];ready()}else controls()
  })
  addEventListener('storage',e=>{
   if(e.key!==key||phase==='drawing'||phase==='dealing')return

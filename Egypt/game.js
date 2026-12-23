@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms))
-const bets=[1,2,5,10,20,50,100],key='scarab.v2'
+const bets=Bank.betSteps(Infinity),key='scarab.v2'
 const state={bet:5,free:0,total:0,receipt:null,volume:50,music:42,muted:false,board:[0,5,3,1,2,6,4,8,7,0,1,3,2,5,6,7,0,4,3,1]}
 const money=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -10,6 +10,22 @@ try{fast=localStorage.getItem('scarab.fast')==='1'}catch{}
 state.columns=[]
 const starter=state.board.slice()
 state.savedReels={}
+// Guardians, reels and receipts belong to the bet that earned them. A
+// migrated bet must use the same switch as a manual bet change.
+function switchBet(next){
+ state.savedReels[state.bet]={board:state.board,columns:state.columns,total:state.total,receipt:state.receipt}
+ state.bet=next
+ Object.assign(state,{receipt:null},state.savedReels[next]||{columns:[],board:starter.slice(),total:0})
+}
+function limitBet(){
+ if(state.free)return false
+ const limit=Math.min(state.bet,Bank.maxBet())
+ const next=bets.findLast(n=>n<=limit)??bets[0]
+ if(next===state.bet)return false
+ switchBet(next)
+ save()
+ return true
+}
 function save(){
  const {bet,free,total,board,music,columns,savedReels,receipt}=state
  try{localStorage.setItem(key,JSON.stringify({bet,free,total,board,music,columns,savedReels,receipt,rowsVersion:1}))}catch{}
@@ -53,7 +69,7 @@ function restore(){
      Bank.commit(state)
    }
    save()
- }catch{}
+ }catch{}finally{limitBet()}
 }
 function art(v){
  if(v===10)return '<span class="spent">✦</span>'
@@ -63,6 +79,11 @@ function art(v){
  return '<span class="glyph" role="img" aria-label="'+Temple.names[v]+'" style="background-position:'+x+'% '+y+'%"></span>'
 }
 function hud(){
+ const cap=Bank.maxBet()
+ const wide=Math.max(state.total,state.cash)>=1000000
+ document.querySelector('footer').classList.toggle('wideAmounts',wide)
+ $('betLimit').textContent=state.free?'Free bet':(wide?'Max $':'Bet · Max $')+cap
+ $('more').title=state.free?'Free spins at your original bet':'Level limit $'+cap
  $('feature').disabled=busy
  $('cash').textContent=money(state.cash)
  $('bet').textContent='$'+state.bet
@@ -78,7 +99,7 @@ function hud(){
  $('auto').setAttribute('aria-pressed',String(automatic))
  $('halt').hidden=!automatic
  $('less').disabled=busy||automatic||state.free||state.bet===1
- $('more').disabled=busy||automatic||state.free||state.bet===100
+ $('more').disabled=busy||automatic||state.free||state.bet>=cap
  $('sound').textContent=state.muted||!state.volume?'♫ ×':'♫'
  $('volume').value=state.volume
  $('level').textContent=state.volume+'%'
@@ -233,7 +254,11 @@ async function startSpin(){
    Bank.sync('egypt',state)
    music(!!state.free)
    if(!remaining&&!state.free)automatic=false
-   hud()
+   const total=state.total
+   if(limitBet()){
+     refresh()
+     $('status').textContent='Round paid '+money(total)+' · Next bet $'+state.bet
+   }else hud()
    if(automatic)scheduleAuto(state.total?(fast?430:820):(fast?120:300))
  }
 }
@@ -254,7 +279,7 @@ $('auto').onclick=()=>{
  if(automatic)return stopAuto()
  unlock()
  bell(4)
- $('stake').textContent=money(state.bet*100)+' per paid spin. Free spins don’t use up your count.'
+ $('stake').textContent=money(Math.min(state.bet,Bank.maxBet())*100)+' per paid spin. Free spins don’t use up your count.'
  picker.showModal()
 }
 for(const count of [5,10,25,50,100]){
@@ -282,12 +307,12 @@ addEventListener('pagehide',stopAuto)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()})
 $('spin').onclick=()=>skipRoll?skipRoll():play()
 for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
+ if(busy||automatic||state.free)return
+ const next=bets[bets.indexOf(state.bet)+delta]
+ if(!next||next>Bank.maxBet())return refresh()
  unlock()
  clearLines()
- // Keep active guardians at the stake that earned them.
- state.savedReels[state.bet]={board:state.board,columns:state.columns,total:state.total,receipt:state.receipt}
- state.bet=bets[bets.indexOf(state.bet)+delta]
- Object.assign(state,{receipt:null},state.savedReels[state.bet]||{columns:[],board:starter.slice(),total:0})
+ switchBet(next)
  save()
  bell(delta>0?4:2)
  refresh()

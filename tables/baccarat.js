@@ -12,7 +12,7 @@
  const at=(chips,id)=>total(chips.filter(([spot])=>spot===id))
  const values=[1,5,10,25,100]
  const key='slotHub.baccarat.history.1'
- let history=[],chips=[],chip=1,round=null,active=null,skip=false
+ let history=[],chips=[],round=null,active=null,skip=false
  let reveal=null,flipAnimation=null
  const turnKey='slotHub.baccarat.turn'
  const turnOption=append($('trail'),'label','','turnOption')
@@ -178,7 +178,7 @@
   }
  }
  function controls(){
-  const busy=!!active,available=Table.cash(),wager=total(chips)
+  const busy=!!active,available=Math.min(Table.cash(),Table.maxBet),wager=total(chips)
   previewBets(wager,available)
   manual.disabled=busy
   $('stake').querySelector('strong').textContent=money(wager)
@@ -186,6 +186,7 @@
   $('deal').textContent=reveal?'Reveal':busy?'Skip':'Deal'
   $('undo').disabled=$('clear').disabled=busy||!wager
   $('repeat').disabled=busy||!!wager||!history.length||total(history[0].bets)>available
+  $('repeat').title=history.length&&total(history[0].bets)>Table.maxBet?'Last bet exceeds your $'+Table.maxBet+' maximum':'Put back the last round’s chips'
   $('history').disabled=busy
   Table.lock(busy)
   for(const spot of spots){
@@ -210,6 +211,8 @@
   Table.say(drawNote(round))
  }
  function update(){
+  const reset=!active&&total(chips)>Table.maxBet
+  if(reset){chips=[];preview.dialog.close()}
   controls()
   if(active)return
   const wager=total(chips),available=Table.cash()
@@ -218,7 +221,7 @@
    return Table.say('Balance changed. Undo or clear chips before dealing.')
   }
   if(wager){
-   report('Ready to deal',money(wager)+' bet · '+money(available-wager)+' left to bet')
+   report('Ready to deal',money(wager)+' bet · '+money(Math.min(available,Table.maxBet)-wager)+' left to bet')
    const tie=at(chips,'tie')
    Table.say(tie&&tie<wager?'On a tie, your Tie bet wins and the other chips come back.':
     tie?'The Tie bet pays only if the two totals match.':'On a tie, Player and Banker bets come back.')
@@ -228,9 +231,12 @@
    Table.say('Pick a chip and bet on Player, Banker or Tie.')
   }
   if(!wager&&available<1)Table.say('Minimum bet is $1. Use Refresh Funds in the Hub to refill your balance.')
+  if(reset)Table.cleared()
  }
  function edit(next){
   if(active)return
+  const increase=total(next)-total(chips)
+  if(increase>0&&!Table.canAdd(total(chips),increase))return
   if(round&&next.length){clearPrize();round=null;showCards(null)}
   chips=next
   Table.click()
@@ -238,6 +244,7 @@
  }
  function add(id){
   if(active)return
+  const chip=Table.chip
   if(total(chips)+chip>Table.cash()){
    if(Table.cash()<1)return Table.say('Minimum bet is $1. Use Refresh Funds in the Hub to refill your balance.')
    return Table.say('Only '+money(Math.max(0,Table.cash()-total(chips)))+' available. Choose a smaller chip or remove a bet.')
@@ -254,7 +261,6 @@
   Table.onUndo(spot,()=>remove(chips.findLastIndex(([key])=>key===id)))
  }
  Table.chips(values,v=>{
-  chip=v
   Table.say(money(v)+' chip selected. Choose Player, Banker or Tie.')
  })
  $('undo').onclick=()=>remove(chips.length-1)
