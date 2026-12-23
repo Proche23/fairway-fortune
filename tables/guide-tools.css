@@ -1,0 +1,43 @@
+.coach{
+ --edge:clamp(14px,4vw,24px);--mint:#84f1cc;--rose:#ffafae;
+ width:min(94vw,510px);max-width:none;max-height:92dvh;padding:0;
+ color:#fff3d2;border:1px solid #c4a464;border-radius:18px;box-shadow:0 16px 65px #000a;
+ background:radial-gradient(ellipse at top,#174548,#0b272b 68%);
+ font:15px/1.45 system-ui;font-variant-numeric:tabular-nums;overscroll-behavior:contain
+}
+.coach::backdrop{background:#010a0cc9}
+.coach header,.coachMeta,.coachLine,.coachActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.coach header{
+ position:sticky;top:0;z-index:2;padding:12px var(--edge);
+ background:#0b282c;border-bottom:1px solid #335557
+}
+.coach h2{font:clamp(24px,6vw,32px)/1.1 Club;color:var(--gold);margin:0}
+.coach h3{font:clamp(21px,5vw,26px)/1.1 Bold;margin:0 0 14px;text-align:center}
+.coach button{
+ border:1px solid #628885;border-radius:9px;background:#14383a;color:inherit;
+ font:19px/1.1 Bold;padding:7px 12px;cursor:pointer;min-height:40px;min-width:0
+}
+.coach button:enabled:is(:hover,:focus-visible){border-color:#ffe9a9;filter:brightness(1.18)}
+.coach button[aria-pressed=true],.coach button.coachNext{
+ color:#2d1b04;background:linear-gradient(#ffedaf,#e4a547);border-color:#fff0b4
+}
+.coachBody{padding:16px var(--edge) var(--edge)}
+.coachMeta,.coachNote{font-size:14px;color:#c5e0da}
+.coachNote{margin:12px 0 0}
+.coachLine{border-top:1px solid #365656;padding:8px 0}
+.coachLine :last-child{text-align:right}
+.coachGood{color:var(--mint)}
+.coachBad{color:var(--rose)}
+.coachActions button{flex:1;padding-inline:4px;min-height:44px}
+.coachActions button:disabled{cursor:default;color:#a7bcbb;border-color:#426464}
+.coachNext{margin-top:16px;width:100%}
+@media(max-width:380px){
+ .coach{font-size:14px}
+ .coachActions{gap:5px}
+ .coachActions button{font-size:17px}
+ .coachMeta,.coachNote{font-size:13px}
+}
+@media(max-height:520px){
+ .coach header{padding-block:5px}
+ .coachBody{padding-block:10px}
+}

@@ -13,6 +13,7 @@
  function update(){
    const sum=total()
    $('total').textContent=money(sum)
+   $('coverage').disabled=spinning
    $('spin').disabled=spinning||!sum||sum>Table.cash()
    $('clear').disabled=$('undo').disabled=spinning||!sum
    $('repeat').disabled=spinning||sum>0||!previous.length
@@ -108,6 +109,49 @@
  $('undo').onclick=()=>remove(bets.at(-1)?.el)
  $('clear').onclick=()=>{bets=[];Table.click();update();info('Bets open','Choose a chip, then tap a bet')}
  $('repeat').onclick=()=>place(previous)
+ const map=TableCoach.panel('betMap','Roulette bet map')
+ $('coverage').onclick=()=>{
+   if(spinning)return
+   const {body}=map,{add}=TableCoach
+   const sample=!bets.length
+   const stake=sample?1:total()
+   // Use the same pocket predicates as settlement. Leave cent rounding to the actual spin.
+   const placed=sample?[{value:1,match:n=>wheel.hue(n)==='red',multiplier:Fair.roulette(18),el:{description:'Red'}}]:bets
+   const pockets=numbers.map((_,n)=>{
+     const hits=placed.filter(b=>b.match(n))
+     const paid=hits.reduce((s,b)=>s+b.value*b.multiplier,0)
+     const net=Math.abs(paid-stake)<1e-8?0:paid-stake
+     return {n,hits,paid,net}
+   })
+   const profit=pockets.filter(p=>p.net>0).length
+   const covered=pockets.filter(p=>p.hits.length).length
+   const signed=n=>n>0?'+'+money(n):n<0?'−'+money(-n):money(0)
+   body.replaceChildren()
+   const meta=add(body,'div','','coachMeta')
+   add(meta,'strong',sample?'Example · $1 on red':money(stake)+' staked')
+   add(meta,'span',covered+' covered · '+profit+' profitable')
+   const grid=add(body,'div','','pocketMap')
+   const readout=add(body,'div','','pocketReadout')
+   readout.setAttribute('aria-live','polite')
+   function previewPocket(pocket){
+     for(const cell of grid.children)cell.setAttribute('aria-pressed',cell===grid.children[pocket.n])
+     readout.replaceChildren()
+     const net=add(readout,'div','','coachLine')
+     add(net,'strong',pocket.n+' '+wheel.hue(pocket.n)+' · '+money(pocket.paid)+' returned')
+     add(net,'strong',signed(pocket.net)+' net',pocket.net>0?'coachGood':pocket.net<0?'coachBad':'')
+     const matches=[...new Set(pocket.hits.map(b=>b.el.description.split(' · ')[0]))]
+     add(readout,'div',matches.length?'Hits '+matches.join(', '):'No chips cover this pocket.')
+   }
+   for(const p of pockets){
+     const b=add(grid,'button',String(p.n),wheel.hue(p.n))
+     b.dataset.result=p.net>0?'gain':p.net===0?'even':p.hits.length?'partial':'miss'
+     b.setAttribute('aria-label',p.n+', '+wheel.hue(p.n)+', '+signed(p.net)+' net')
+     b.onclick=()=>previewPocket(p)
+   }
+   previewPocket(pockets.reduce((best,p)=>p.net>best.net?p:best))
+   add(body,'p','Select any pocket. + marks a profit, − a partial loss and = an even return. Each pocket has a 1 in 37 chance. Amounts are rounded.','coachNote')
+   map.show()
+ }
  addEventListener('balancechange',()=>{
    update()
    if(!spinning&&total()>Table.cash())info('Balance changed','Reduce your bets to spin')

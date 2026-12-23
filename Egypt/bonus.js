@@ -109,16 +109,45 @@ function spotlight(x,indexes,plan,bonus,reel){
    bell(3+j,beat)
  }
  setTimeout(()=>{
+   if(!reel.isConnected||!skipRoll)return
    gust=1
    $('status').textContent=bonus?'Last reel…':'2 of 3 beetles…'
    if(!bonus)$('bugs').innerHTML=art(8)+art(8)+'<span class="glyph jade dim"></span>'
    for(const i of indexes)board.children[i].classList.add('spotlit')
  },plan.start)
 }
+// Settlement and the saved board already exist before travel begins.
+// Resolve the brake waits and finish the current reel animations together.
+let skipRoll=null
 async function roll(r,old,bonus){
+ let stopped=false,finish
+ const stop=new Promise(resolve=>{finish=resolve})
+ const delay=ms=>Promise.race([wait(ms),stop])
+ const button=$('spin')
+ skipRoll=()=>{
+   if(stopped)return
+   stopped=true
+   for(const a of $('frame').getAnimations({subtree:true})){
+     if(a.constructor===Animation&&Number.isFinite(a.effect?.getComputedTiming().endTime))a.finish()
+   }
+   for(const source of reelTones)source.stop()
+   note(320,0,.11,.115,'triangle',100)
+   finish()
+ }
+ button.textContent='Skip'
+ button.disabled=false
+ try{await rollTravel(r,old,bonus,delay,()=>stopped)}
+ finally{
+   skipRoll=null
+   reelTones.clear()
+   button.disabled=true
+   button.textContent=state.free?'Free spin':'Spin'
+ }
+}
+async function rollTravel(r,old,bonus,delay,stopped){
  if(!motion()){
    // Keep the result and landing cues without moving a full screen of reels.
-   await wait(fast?90:200)
+   await delay(fast?90:200)
    $('board').innerHTML=r.landed.map(cell).join('')
    renderColumns(r.columns)
    note(700,0,.064,.16,'triangle',90)
@@ -191,15 +220,16 @@ async function roll(r,old,bonus){
    }
    if(motion()&&focus)spotlight(x,indexes,{...plan,start:(plan.start+lead)*factor,duration},bonus,reel)
    else if(x===0)for(let j=1;j<steps+4;j++)note(1300,j*(brake+lead)*factor/(steps+4)/1000,.034,.036,'triangle',360)
-   await wait((brake+lead)*factor)
-   note(700+x*65,0,.064,.16,'triangle',90)
-   if(kind){
+   await delay((brake+lead)*factor)
+   if(!stopped())note(700+x*65,0,.064,.16,'triangle',90)
+   if(kind&&!stopped()){
      note(1150,.075,.043,.062,'triangle',430)
 
    }
    await travel.finished
    reel.remove()
    for(const i of indexes)cells[i].outerHTML=cell(r.landed[i])
+   if(stopped())return
    note(300+x*50,0,.14,.17,'triangle',105+x*22)
    if(indexes.some(i=>r.landed[i]===8)){
      gust=.85
@@ -208,7 +238,7 @@ async function roll(r,old,bonus){
  })])
  drums.remove()
  board.classList.remove('inMotion')
- await wait(fast?30:65)
+ await delay(fast?30:65)
 }
 function guardianSky(anubis){
  const energy=anubis
@@ -358,6 +388,7 @@ async function collect(r){
 
 let lineTimer
 function clearLines(){
+ closeGlyph()
  clearTimeout(lineTimer)
  $('result').disabled=true
  $('result').onclick=null

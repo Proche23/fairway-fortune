@@ -67,11 +67,11 @@ function hud(){
  $('cash').textContent=money(state.cash)
  $('bet').textContent='$'+state.bet
  $('win').textContent=money(state.total)
- $('winLabel').textContent=state.free||state.receipt?.free?'Round total':'Payout'
- $('spin').textContent=state.free?'Free spin':'Spin'
+ $('winLabel').textContent=state.free||state.receipt?.free?'Round total':'Paid'
+ $('spin').textContent=skipRoll?'Skip':state.free?'Free spin':'Spin'
  const short=!state.free&&state.cash<state.bet*100
  if(!busy&&short)automatic=false
- $('spin').disabled=busy||automatic||short
+ $('spin').disabled=!skipRoll&&(busy||automatic||short)
  $('auto').disabled=!automatic&&(short||busy)
  $('auto').textContent=automatic?'■ Stop'+(remaining?' '+remaining:''):'↻ Auto'
  $('fast').setAttribute('aria-pressed',String(fast))
@@ -98,10 +98,20 @@ function heading(message,detail=''){
  $('bugs').innerHTML=state.free||rows===4?rows+' / 4 rows':art(8).repeat(3)
  Array.from($('bugs').children).slice(count).forEach(el=>el.classList.add('dim'))
  $('feature').textContent='Round details'
- $('result').textContent=detail||(state.free?(rows<3?'Next row +'+Temple.rowAwards[rows]/100+'×':'4th row → 1,000×'):'Sun Gate · 1,000×')
+ const receipt=state.receipt
+ if(receipt&&!state.free){
+   const net=receipt.total-receipt.stake
+   $('feature').textContent='Net '+(net<0?'−':net>0?'+':'')+money(Math.abs(net))
+   $('feature').dataset.result=net>0?'gain':'neutral'
+   $('feature').setAttribute('aria-label','Round details · '+$('feature').textContent)
+ }else{
+   delete $('feature').dataset.result
+   $('feature').removeAttribute('aria-label')
+ }
+ $('result').textContent=detail||(state.free?(rows<3?'Next row +'+Temple.rowAwards[rows]/100+'×':'4th row → 1,000×'):'Tap a symbol')
  if(state.columns.length>=3)$('boost').textContent=state.free?state.free+' free · 2×':'2× lines'
 }
-function cell(v){return '<div class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
+function cell(v){return '<div role="button" tabindex="-1" title="Inspect symbol" aria-label="Inspect '+(Temple.names[v]||(v===-1?'collected beetle':'guardian wild'))+'" class="cell'+(v===8?' wild':v===9?' locked':'')+'">'+art(v)+'</div>'}
 function refresh(){
  if(busy)return
  $('payout')?.remove()
@@ -161,6 +171,9 @@ async function startSpin(){
    $('win').textContent=money(state.total-r.win)
    $('status').textContent=bonus?'Hunting scarabs…':'Spinning…'
    $('result').textContent=''
+   $('feature').textContent='Round details'
+   delete $('feature').dataset.result
+   $('feature').removeAttribute('aria-label')
    drum(0);note(95,0,.4,.15,'triangle',550)
    await roll(r,board,bonus)
    if(r.trigger){
@@ -209,7 +222,7 @@ async function startSpin(){
      shower(24)
      if(!window.Celebration)flourish(1)
      await showPayout(prize,'Bonus total',1600)
-   }else if(r.win){
+   }else if(r.win&&(bonus||r.free||r.win>cost)){
      const duration=automatic?(fast?260:510):(fast?760:1350)
      showPayout(r.win,bonus?'Free spin payout':r.win>cost?'Win':'Payout',duration)
      if(r.free||r.win>cost&&!window.Celebration)flourish(0)
@@ -267,7 +280,7 @@ $('fast').onclick=()=>{
 $('halt').onclick=stopAuto
 addEventListener('pagehide',stopAuto)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()})
-$('spin').onclick=play
+$('spin').onclick=()=>skipRoll?skipRoll():play()
 for(const [id,delta] of [['less',-1],['more',1]])$(id).onclick=()=>{
  unlock()
  clearLines()
@@ -312,6 +325,6 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&automatic)stopAuto()
  if(e.code==='Space'&&!panel.open&&!e.target.matches('button,a,input')){
    e.preventDefault()
-   if(!e.repeat&&!$('spin').disabled)play()
+   if(!e.repeat&&!$('spin').disabled)$('spin').click()
  }
 })

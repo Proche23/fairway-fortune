@@ -96,6 +96,24 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
 .buttons .primary{min-width:158px;color:#291609;background:linear-gradient(#ffedaf,#e0a347);border-color:#ffecc2;box-shadow:0 3px 2px #7e501f}
 .buttons button:disabled{opacity:.52;cursor:default}
 #choices button{flex:1}
+#choices #odds{flex:.66;color:var(--gold);border-color:#ac8f54}
+@media(max-width:510px){#choices button{padding:0 2px;min-width:0;font-size:clamp(16px,4.65vw,19px)}}
+/* Changing hold can collapse nine rows. Keep the cards still under the pointer. */
+#holdOdds{background:radial-gradient(ellipse at top,#3c325a,#1c1c37 75%);margin-top:max(4dvh,50dvh - 375px)}
+#holdOdds header{background:#201c38;border-color:#584766}
+#holdOdds .coachNext{margin:0}
+#holdOdds .coachLine{padding-block:5px;border-color:#534965}
+.trialCards{display:flex;gap:clamp(5px,1.8vw,10px);margin:14px 0}
+.trialCards button{flex:1;background:none;border:0;padding:3px 0 0;font-size:16px}
+.trialCards .bjcard{width:100%;border-radius:6% / 4%}
+.trialCards span{display:block;padding:6px 0 1px;color:#c3cedf}
+.trialCards button[aria-pressed=true]{background:none}
+.trialCards [aria-pressed=true] span,.trialResult strong{color:var(--mint)}
+.trialCards [aria-pressed=true] .bjcard{box-shadow:0 0 0 2px var(--mint),0 0 18px #98ebd139}
+.trialResult{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin:16px 0}
+.trialResult strong{font:clamp(19px,5vw,23px) Bold}
+.trialResult span{color:var(--gold)}
+.trialResult small{width:100%;font-size:14px}
 #advice{text-align:center;color:#c4dcd9;font:14px/1.35 system-ui;margin:10px 0 0}
 @media(max-width:700px),(pointer:coarse){#advice span{display:none}}
 #rules .dismiss{position:sticky;top:0}

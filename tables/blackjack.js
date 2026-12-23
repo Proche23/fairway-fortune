@@ -19,7 +19,11 @@
   $('bjstatus').dataset.call=message
   $('bjstatus').textContent=status
  }
- let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true
+ let deck, dealer=[], hands=[], turn=0, phase='bet', bet=0, hidden=true,lastResult=''
+ // Reuse the shared Skip button in the guide's slot while decisions are locked.
+ const fastButton=document.querySelector('.dealer-bar .fast')
+ $('playGuide').after(fastButton)
+ fastButton.setAttribute('aria-label','Skip card animation')
 
  // Paper sliding against the felt, followed by the tap of a card corner.
  function cardSound(flip=false,landing){
@@ -107,6 +111,7 @@
   }
   if(phase!=='busy')fast=false
   Table.skip(phase==='busy'&&!fast?skip:null)
+  $('playGuide').hidden=!fastButton.hidden
   $('undobet').disabled=$('clearbet').disabled=!bet
   $('deal').textContent=bet?'Deal '+money(bet):'Deal'
   $('deal').disabled=!bet||bet>cash
@@ -253,6 +258,22 @@
   })
   hidden=false;render()
  }
+ const change=value=>value>0?'+'+money(value):value<0?'−'+money(-value):'Even'
+ function resultCall(d,net,natural){
+  if(hands.length>1){
+   const parts=hands.map((h,i)=>{
+    const delta=h.result==='Win'?h.stake:h.result==='Push'?0:-h.stake
+    return 'Hand '+(i+1)+' '+(delta?change(delta):'push')
+   })
+   return parts.join(' · ')+' · '+(net?'Net '+change(net):'Break even')
+  }
+  const h=hands[0],p=score(h.cards)
+  if(natural)return net?'Blackjack on your first two cards. '+change(net):'Two blackjacks. Your bet returns.'
+  if(h.result==='Push')return 'Both hands have '+p+'. Your bet returns.'
+  const reason=h.result==='Bust'?'You bust on '+p:d>21?'Dealer busts on '+d:
+   d===21&&dealer.length===2?'Dealer blackjack':net>0?'Your '+p+' beats '+d:'Dealer’s '+d+' beats '+p
+  return (h.doubled?'Doubled · ':'')+reason+' · '+change(net)
+ }
  async function finish(){
   lock()
   tell('Dealer reveals')
@@ -273,7 +294,8 @@
   }
   if(payout) Table.credit(payout)
   const net=Math.round((payout-total())*100)/100
-  tell(net>0?(natural?'Blackjack!  +':'You win  +')+money(net):net<0?(d===21&&dealer.length===2?'Dealer blackjack':'Round lost')+'  −'+money(-net):hands.every(h=>h.result==='Push')?'Push · Bet returned':'Break even')
+  lastResult='Last hand · '+hands.map(h=>score(h.cards)).join(' / ')+' vs '+d+' · '+change(net)
+  tell(resultCall(d,net,natural),net>0?(natural?'Blackjack!  +':'You win  +')+money(net):net<0?(d===21&&dealer.length===2?'Dealer blackjack':'Round lost')+'  −'+money(-net):hands.every(h=>h.result==='Push')?'Push · Bet returned':'Break even')
   phase='bet'
   if(bet>Table.cash()){bet=0;chips.length=0}
   render()
@@ -297,6 +319,8 @@
  $('deal').onclick=async()=>{
   if(phase!=='bet'||!bet||!Table.pay(bet)) return
   $('bjprize').textContent=''
+  $('bjprize').classList.remove('lastRound')
+  $('wager').removeAttribute('aria-description')
   dealer=[];hidden=true;turn=0;hands=[hand(bet)]
   lock();shuffle();tell('Dealing…');Table.click()
   for(let i=0;i<2;i++){
@@ -328,7 +352,9 @@
  function changeBet(value){
   if(phase!=='bet')return
   if(value>Table.cash()) return tell('Bet exceeds your balance')
-  $('bjprize').textContent=''
+  $('bjprize').textContent=lastResult
+  $('bjprize').classList.toggle('lastRound',!!lastResult)
+  if(lastResult)$('wager').setAttribute('aria-description',lastResult)
   if(!value)chips.length=0
   bet=value;hands=[];dealer=[]
   const ready=matchMedia('(pointer:coarse)').matches?'Add chips or deal. Hold a chip to remove it.':'Add chips or deal.'

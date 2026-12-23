@@ -23,6 +23,19 @@ section{padding:.85em .85em 0}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.36em;border-radius:1.02em;overflow:hidden;background:#07362d;box-shadow:0 0 0 .25em #032c25}
 .reel{background:linear-gradient(90deg,#f6edcd,#fffef4 12%,#fffff8 88%,#f7efd5);box-shadow:inset 0 0 1.4em #ab793568;overflow:hidden}
 .cell{height:10.35em;display:grid;place-items:center;position:relative}
+button.cell{width:100%;cursor:help}
+button.cell:focus-visible{outline:3px solid #076c57;outline-offset:-4px}
+button.cell:active:enabled{transform:none}
+#symbolView{width:min(374px,94vw);padding:16px}
+#closeSymbol{position:absolute;right:6px;top:6px;width:44px;height:44px;font:28px/1 Arial}
+#symbolName{display:flex;align-items:center;justify-content:center;gap:9px;font-size:30px;margin:0 26px 10px 0}
+#symbolName svg{width:68px;display:block}
+#symbolDetails b{font:20px score}
+#symbolDetails p{font-size:15px;text-align:center;margin:12px 0}
+.symbolRates{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px;font:17px score}
+.symbolRates div{background:var(--pine);color:#fffbde;border-radius:10px;padding:8px 0}
+.symbolRates strong{display:block;color:#ffd856;font:clamp(20px,6.4vw,26px) score;margin:3px 0}
+#allRates{background:var(--gold);border-radius:30px;min-height:44px;padding:0 22px;font:20px score;box-shadow:0 2px #8c5101}
 .cell+.cell:before{content:"";position:absolute;top:0;width:88%;height:1px;background:#e8dcb8}
 .cell svg{height:9.7em;filter:drop-shadow(0 .29em .12em #502e1333)}
 .hit{background:radial-gradient(#fff,#fff79a,#ffba1b);box-shadow:inset 0 0 0 .28em #f5ad14}
@@ -367,10 +380,6 @@ dialog.aceScene{width:100%;height:100%;max-width:none;max-height:none;border:0;p
 .landing i:before{content:"";position:absolute;left:100%;border-left:28px solid #df3424;border-bottom:15px solid transparent}
 .landing i:after{content:"";position:absolute;bottom:-3px;left:-5px;width:13px;height:6px;border-radius:50%;background:#16362f}
 #pinBall{position:absolute;width:12px;height:12px;border-radius:50%;margin:-6px;background:radial-gradient(circle at 35% 25%,white 25%,#cadee2 70%,#759696);box-shadow:0 3px 4px #002a27aa;left:50%;top:93%}
-#pinMeter{position:relative;height:18px;margin:18px 5%;border-radius:10px;background:linear-gradient(90deg,#287da8,#53c498 40%,#ffda4d 40% 60%,#53c498 60%,#287da8);box-shadow:0 0 0 2px #fff9}
-#pinMeter i{position:absolute;top:-6px;bottom:-6px;width:5px;margin-left:-2.5px;background:white;border-radius:4px;box-shadow:0 0 0 2px #07362c}
-#caddie{display:block;margin:10px auto;padding:10px;font:bold 16px 'Segoe UI',sans-serif;color:white;text-decoration:underline}
-.cartGame #choose{font:23px score;margin:14px auto}
 .cartGame [hidden]{display:none}
 #autoPick{font:600 14px 'Segoe UI',sans-serif}
 @media(max-width:395px){#feature.cartGame{padding:12px}.cartGame h2{font-size:30px}#command{font-size:19px}}
@@ -596,10 +605,27 @@ footer strong{font-variant-numeric:tabular-nums}
  #wins button{font-size:2.13em;min-height:2em}
  #readout{min-height:9.2em}
  nav button{padding-inline:.59em;font-size:2.4em;min-height:2.8em}
- .bet button{width:2.26em;height:2.26em}
+ .bet{padding-inline:.5em}
+ .bet div{gap:0}
+ .bet button{width:max(44px,2.26em);height:max(44px,2.26em);font-size:max(20px,1.4em);margin:-9px -1px}
+ .bet button:before{inset:4px}
  footer>div{min-width:0}
  #spin svg{height:1em}
  #auto{padding-block:.92em}
+}
+@media(max-aspect-ratio:1/1) and (max-width:370px){
+ footer{width:96vw}
+ footer>div{font-size:min(2em,2.6vw)}
+ .bet{padding-inline:2px}
+ .bet button{margin-inline:-2px}
+ .bet button:before{inset:5px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:650px){
+ footer{width:clamp(100%,480px,96vw);min-height:48px;padding:4px 2px}
+ .bet{padding-inline:.4em}
+ .bet div{gap:0}
+ .bet button{width:44px;height:44px;font-size:20px;margin:-9px -1px}
+ .bet button:before{inset:4px}
 }
 @media(max-height:690px) and (max-aspect-ratio:1/1){
  .marquee h1{font-size:7.35em}
@@ -727,7 +753,6 @@ footer strong{font-variant-numeric:tabular-nums}
  #bonus:not(.fastCard) #done{grid-column:2}
  #bonus:not(.fastCard) #shot{height:20svh}
 }
-
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><canvas id="wildlife" aria-hidden="true"></canvas>
@@ -761,8 +786,13 @@ footer strong{font-variant-numeric:tabular-nums}
 <button id="auto">AUTO</button>
 </footer>
 <nav><button id="scores"></button><button id="duel" aria-haspopup="dialog" title="Host or join a game with 2–8 golfers"><svg aria-hidden="true" viewBox="0 0 24 20" fill="currentColor"><circle cx="8" cy="6" r="4"/><circle cx="18" cy="7" r="3"/><path d="M1 19v-2a7 6 0 0 1 14 0v2zm16 0v-2q0-3-2-5 8-2 8 5v2z"/></svg>Duel</button><button id="fast" title="Fast Mode for manual and automatic spins" aria-label="Fast Mode" aria-pressed="false">⚡ Fast</button><button id="finish">Finish course</button></nav>
-<div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite" aria-atomic="true">Spin to tee off · 3 bonus flags anywhere start the bonus</div></div>
+<div id="readout"><div id="wins" aria-live="polite"></div><div id="quip" aria-live="polite" aria-atomic="true">Spin to tee off · Tap a symbol for its payout</div></div>
 </main>
+<dialog id="symbolView" aria-labelledby="symbolName">
+<button type="button" id="closeSymbol" aria-label="Close symbol details" autofocus>×</button>
+<h2 id="symbolName"></h2><div id="symbolDetails"></div>
+<button type="button" id="allRates">Full paytable</button>
+</dialog>
 <dialog id="info" aria-label="Game guide"></dialog><dialog id="bonus" aria-label="Hole in One bonus"></dialog><dialog id="feature"></dialog>
 <script>// A single play balance per browser, in cents. Import old balances only once.
 const Bank=(()=>{
@@ -2293,8 +2323,8 @@ function holeResult(detail='',freeMiss=false){
  const label=['','Ace','Eagle','Birdie','Par','Bogey'][strokes]
  const quip=$('quip')
  const score='Hole '+n+' · '+label+' · '+strokes+(strokes===1?' stroke':' strokes')
- const outcome=freeMiss?' · Free spin · No payout':entry.total===0?' · No payout':''
- quip.textContent=score+outcome+' · Net '+signedMoney(entry.total-entry.bet)
+ const outcome=freeMiss?' · Free spin '+money(0):entry.total===0?' · No payout':''
+ quip.textContent=score+outcome+(freeMiss?' · Hole net ':' · Net ')+signedMoney(entry.total-entry.bet)
  if(detail){
  const line=document.createElement('span')
  line.textContent=detail
@@ -2609,35 +2639,16 @@ async function closestPin(dlg,choice){
  const still=state.still||reduced()
  dlg.innerHTML='<h2>Closest to the Pin</h2><div class="odds">Land in gold for a 5× free spin</div>'+
  '<div id="pinGreen" aria-hidden="true"><div class="landing"><i></i></div><b id="pinBall"></b></div>'+
- '<div id="pinMeter" aria-hidden="true"><i></i></div><div id="command"></div>'+
- '<button class="action" id="choose">Swing</button><button id="caddie">Caddie shot · 3 in 5</button>'
- const meter=$('pinMeter'),marker=meter.firstChild,ball=$('pinBall'),msg=$('command')
- if(still){meter.hidden=true;$('choose').hidden=true}
+ '<div id="command" role="status">Automatic caddie shot · 3 in 5 chance</div>'
+ const ball=$('pinBall'),msg=$('command')
+ // The Pro Shop already drew one of five equally likely targets. The
+ // landing offset is visual only. Honor shots saved before this update.
  if(choice.shot==null){
- msg.textContent=still?'Let your caddie take the shot':'Swing when the marker hits gold'
- choice.shot=await new Promise(resolve=>{
- let frame,pos=0
- const start=performance.now()
- function sweep(now){
- pos=100-Math.abs(100-(now-start)/10%200)
- marker.style.left=pos+'%'
- frame=requestAnimationFrame(sweep)
- }
- if(!still)frame=requestAnimationFrame(sweep)
- function strike(x){
- cancelAnimationFrame(frame)
- $('choose').disabled=$('caddie').disabled=true
- resolve(x)
- }
- $('choose').onclick=()=>strike(pos)
- $('caddie').onclick=()=>strike((choice.target>0&&choice.target<4?2:choice.target)*20+2+Math.random()*16)
- })
- save()
+  const lane=choice.target>0&&choice.target<4?2:choice.target
+  choice.shot=lane*20+2+Math.random()*16
+  save()
  }
  const x=choice.shot,won=Math.abs(x-50)<=10
- marker.style.left=x+'%'
- $('choose').hidden=$('caddie').hidden=true
- msg.textContent='Wedge to the green…'
  swing(2,won)
  const end=5+.9*x
  ball.style.left=end+'%'
@@ -2704,7 +2715,7 @@ try{
  if(state.played&&!('returned' in saved))state.returned=null
 }catch{}
 Bank.connect('golf',state,()=>{if(!busy){Bank.sync('golf',state);render()}})
-$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=finale2':'index.html?v=finale2'}
+$('hub').onclick=()=>{if(!busy)location.href=location.pathname.endsWith('/game/index.html')||location.pathname.endsWith('/game/')?'../index.html?v=spotlight1':'index.html?v=spotlight1'}
 if(!state.strokes){
  for(const card of [state,state.lastCard])if(card)card.scores=card.scores.map(row=>row.map(value=>6-value))
  state.strokes=true
@@ -2949,18 +2960,51 @@ function render(){
  $('hub').disabled=busy; $('spin').disabled=busy;$('rules').disabled=busy
  $('pot').disabled=busy||!!autoLeft
  $('learn').disabled=busy||!!autoLeft
+ $('grid').inert=busy||!!autoLeft
  showCourse()
  if(reelRun)$('spin').disabled=false
 }
 function average(){return state.played?Math.round(state.staked/state.played):bets[state.index]}
 for(let id of ['minus','plus'])$(id).onclick=()=>{state.index+=id==='minus'?-1:1;unlock();note(490+state.index*70);render();save()}
-function reel(arr){return arr.map(i=>'<div class="cell">'+icon(i)+'</div>').join('')}
+function reel(arr,column){
+ return arr.map((i,row)=>'<button type="button" class="cell" aria-haspopup="dialog" tabindex="'+(!column&&!row?0:-1)+'" title="Show symbol payout">'+icon(i)+'</button>').join('')
+}
 function resetBoard(){
  $('links').replaceChildren();$('wins').replaceChildren()
  $('grid').classList.remove('hasLines','filterWins','freeReels')
- $('grid').innerHTML=[[1,0,4],[5,6,2],[3,7,1],[2,4,0],[6,8,5]].map(a=>'<div class="reel">'+reel(a)+'</div>').join('')
+ $('grid').innerHTML=[[1,0,4],[5,6,2],[3,7,1],[2,4,0],[6,8,5]].map((a,i)=>'<div class="reel">'+reel(a,i)+'</div>').join('')
 }
 resetBoard()
+// Use the displayed symbol, including a replacement dropped by Free Gimme.
+function showSymbol(cell){
+ const i=names.indexOf(cell.querySelector('svg').getAttribute('aria-label'))
+ if(i<0)return
+ const bet=bets[state.index]
+ $('symbolName').innerHTML='<span aria-hidden="true">'+icon(i)+'</span>'+names[i]
+ $('symbolDetails').innerHTML=i===7?
+  '<p>The trophy stands in for any regular symbol on reels 2–5. It cannot replace a bonus flag.</p>':
+  i===8?'<p>Three or more flags anywhere start the Hole in One Bonus. Flags have no separate reel payout.</p>':
+  '<b>Per winning way at a '+money(bet)+' bet</b><div class="symbolRates">'+pays[i].map((v,n)=>
+   '<div>'+(3+n)+' reels<strong>'+money(Math.round(v*bet/100))+'</strong>'+v/100+'×</div>').join('')+
+  '</div><p>Match consecutive reels from the left, in any row. Only the longest match for this symbol pays.</p>'
+ $('symbolView').showModal()
+}
+$('closeSymbol').onclick=()=>$('symbolView').close()
+$('allRates').onclick=()=>{$('symbolView').close();guide('rates')}
+$('symbolView').onclick=e=>{
+ const box=e.currentTarget.getBoundingClientRect()
+ if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)e.currentTarget.close()
+}
+$('grid').onkeydown=e=>{
+ const step={ArrowUp:-1,ArrowDown:1,ArrowLeft:-3,ArrowRight:3}[e.key]
+ if(!step)return
+ const cells=[...$('grid').querySelectorAll('button')],i=cells.indexOf(e.target)
+ if(i<0)return
+ e.preventDefault()
+ const next=cells[Math.abs(step)===1?i-i%3+(i%3+step+3)%3:(i+step+15)%15]
+ for(const cell of cells)cell.tabIndex=cell===next?0:-1
+ next.focus()
+}
 function draw(){
  const cols=Array.from({length:5},(_,x)=>Array.from({length:3},()=>{
  const r=Math.random()
@@ -2997,6 +3041,16 @@ function evaluate(cols){
 }
 const sleep=t=>new Promise(resolve=>setTimeout(resolve,t))
 const jokes=['I usually hit that club 300.','That’s a gimme, right?','The wind got it. Indoors.','Have you tried keeping your head down?','It opens up over there.','I think I saw it bounce.','I’m buying a new driver.','That was a practice swing.','I paid for the whole course.','Put me down for a five.','Is that my ball or a mushroom?','I was reading the green. Upside down.','Definitely the wrong glove.','My rangefinder says 12 feet.','Good thing I brought two dozen.']
+let lastJoke=-1
+function nextJoke(hidden){
+ // Keep the same single random draw per miss, even when an extra replaces the quote.
+ const roll=Math.random()
+ if(hidden)return ''
+ let i=Math.floor(roll*(jokes.length-(lastJoke>=0?1:0)))
+ if(lastJoke>=0&&i>=lastJoke)i++
+ lastJoke=i
+ return '“'+jokes[i]+'”'
+}
 let reelRun=null
 const spinMarkup=$('spin').innerHTML
 function skipReels(){
@@ -3004,7 +3058,11 @@ function skipReels(){
  reelRun.skip=true
  reelRun.finish()
 }
-$('window').onclick=skipReels
+$('window').onclick=e=>{
+ if(reelRun)return skipReels()
+ const cell=e.target.closest('.cell')
+ if(cell&&!busy&&!autoLeft&&!document.querySelector('dialog[open]'))showSymbol(cell)
+}
 async function rollReels(cols){
  // Only the first two landed flags set the timing. A third flag doesn't
  // affect how long the remaining reels take or what they pay.
@@ -3122,7 +3180,7 @@ async function rotateReel(el,arr,i,run){
  requestAnimationFrame(frame)
  })
  }
- el.innerHTML=reel(arr);el.classList.remove('rolling','spotlight','jet')
+ el.innerHTML=reel(arr,i);el.classList.remove('rolling','spotlight','jet')
  flagStop(run,el,i)
  if(!run.skip||i===4)reelSound(i,arr.includes(8))
  if(i===4&&!run.skip&&$('window').classList.contains('lastChance')&&!reduced()){
@@ -3549,7 +3607,7 @@ async function playHole(free,prizeBet){
  if(extended)$('readout').style.visibility='hidden'
  if(rise)showLines(r.lines,cells,bet,rise)
  const net=state.win-(free?0:bet)
- const joke=!r.bonus&&!base?'“'+jokes[Math.floor(Math.random()*jokes.length)]+'”':''
+ const joke=!r.bonus&&!base?nextJoke(extra):''
  if(r.bonus)$('quip').textContent='Hole in One Bonus'
  else if(base)$('quip').textContent=r.ways+(r.ways===1?' way':' ways')+' • Net '+signedMoney(net)
  if(!state.win&&!r.bonus&&!state.pending)miss(false)
@@ -3651,7 +3709,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <div class="guideTabs"><button data-page="startGuide">How to play</button><button data-page="rates">Paytable</button><button data-page="extras">Bonuses</button><button data-page="scoring">Scoring</button></div></div>
 <div id="startGuide" class="guidePage">
 <h3>One paid spin, one hole</h3>
-<p>Set your bet with − and +, then press <b>Spin</b>. Tap the reels to skip the roll. A round lasts 18 holes. Free spins stay on the same hole.</p>
+<p>Set your bet with − and +, then press <b>Spin</b>. Tap a stopped symbol for its payout or tap the moving reels to skip the roll. A round lasts 18 holes. Free spins stay on the same hole.</p>
 <div class="guideExample">${[6,7,6,0,3].map(icon).join('')}</div>
 <p><b>Match from the left.</b> Find the same symbol on three or more consecutive reels, in any row. The trophy is wild, so the two carts above make a three-reel match.</p>
 <p><b>Hole return</b> includes free spins and prizes. Subtract the bet to get your <b>net</b> gain or loss. Tap Scorecard to review each hole.</p>
@@ -3678,7 +3736,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <p>Once between holes 4 and 12, the wheel selects one of three games with equal chances.</p>
 <p><b>Five Free Spins</b> • Three reels each show one of four symbols. A pair pays 0.25× and a triple pays 2×.</p>
 <p><b>Club Raffle</b> • Your club pays 0.25×, 0.5×, 1×, 2× or 3×.</p>
-<p><b>Closest to the Pin</b> • Swing when the marker hits gold or take a caddie shot with a 3 in 5 chance. With motion off, use the caddie. Land in gold and press Spin free to play one spin at five times your bet.</p>
+<p><b>Closest to the Pin</b> • The caddie takes an automatic shot with a 3 in 5 chance of landing inside the ring. A hit awards one free spin at five times your bet.</p>
 <h3>On the course</h3>
 <p><b>Breakfast Ball</b> • One surprise free spin per round, with a 50% chance of a second on a different hole. Each uses the average paid bet so far this round. Free spins leave your hole number and pot unchanged.</p>
 <p><b>Found a ball</b> • Each paid spin has a 9% chance to add 10%, 20%, 30% or 50% of your bet at random.</p>
@@ -3695,7 +3753,7 @@ $('info').innerHTML=`<div class="guideHead"><button class="close" aria-label="Cl
 <tr><td>10× or more, or 3 flags</td><td>Ace</td><td>1</td></tr></table>
 <h3>Clubhouse pot</h3>
 <p>Each stroke saved below 6 per hole is worth 2.5% of the average bet. First place including ties pays 4× that value plus the pot. Each paid spin adds ${potRateBps()/100}% of your bet to the pot. Fractions of a cent carry forward. Press Play to move to the next course.</p>
-<p><b>Playtest return target · 100%</b> • Estimated over 5.4 million paid spins at a fixed $5 bet, finishing every round and using the caddie. This includes free spins, wheel prizes and the pot. Manual shots and changing bets can affect returns. You can still lose play money in any session.</p>
+<p><b>Playtest return target · 100%</b> • Estimated over 5.4 million paid spins at a fixed $5 bet, finishing every round with automatic caddie shots. This includes free spins, wheel prizes and the pot. Changing bets can affect returns. You can still lose play money in any session.</p>
 <p>Play money only. Individual results vary. Space spins when no button has focus.</p>
 </div>`
 function guide(page){

@@ -11,7 +11,7 @@
 #felt{
  position:relative;isolation:isolate;overflow:hidden;padding:var(--pad) 4.5% calc(var(--pad) * 1.25);
  border:6px solid #522e20;border-radius:34px 34px 17% 17% / 34px 34px 14% 14%;
- background:radial-gradient(ellipse at 50% 26%,#15826f,#06594f 54%,#033237 95%);
+ background:radial-gradient(ellipse at 50% 26%,#106f5f,#06594f 54%,#033237 95%);
  box-shadow:0 0 0 1px #eac179,0 5px 2px #30160d,0 15px 28px #0008,inset 0 0 0 2px #ce9d57,inset 0 3px 26px #00101ac7
 }
 #felt:before,#felt:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;border-radius:inherit}
@@ -55,15 +55,33 @@
 .cards.idle .back:first-child{transform:translateY(-1%) rotate(-8deg)}
 .cards.idle .back:nth-child(2){margin-left:calc(var(--card)*-.48);transform:rotate(8deg)}
 .bjcard>.back{position:absolute;inset:0}
-#result{
+#result,#netPreview{
  min-height:clamp(68px,11.5svh,112px);display:flex;justify-content:center;align-items:center;flex-direction:column;gap:5px;
  text-shadow:0 2px 5px #04251d;line-height:1.2
 }
+#result[hidden],#netPreview[hidden]{display:none}
+#netPreview{--mint:#a7ffdc;--rose:#ffcebf}
+#netLabel{font:600 14px/1.1 system-ui;color:#e7f7f1}
+#netOptions{width:100%}
+#netOptions button{
+ display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;min-width:0;
+ font:19px/1 Bold;background:#072e2ee8;border:1px solid #98cec380;padding:2px;
+ border-radius:8px;box-shadow:inset 0 2px 3px #02191f33
+}
+#netOptions button span{color:var(--rim)}
+#netOptions strong{font:22px/1 Bold;white-space:nowrap;font-variant-numeric:tabular-nums}
+#netOptions button:hover{border-color:var(--gold);background:#14383a}
+#betDetails .coachLine{margin-top:18px;padding-top:14px;font:clamp(18px,5vw,23px)/1.2 Bold}
+#betDetails table{margin-bottom:16px}
+#betDetails :is(th,td):nth-child(2){text-align:right}
+#betDetails :is(th,td):nth-child(3){text-align:center}
+#betDetails tfoot :is(th,td){color:var(--gold);font:19px Bold}
+#betDetails .coachNote{border-top:1px solid #365656;padding-top:12px;margin-bottom:0}
 #outcome{font:clamp(28px,4svh,44px)/1.1 Club;color:#ffdf9f}
 #detail{font:600 15px/1.3 system-ui;color:#e1f6ee;font-variant-numeric:tabular-nums;text-wrap:balance}
 #result[data-state=gain] #detail{color:#b6ffdb}
 #result[data-state=loss] #detail{color:#ffdbbf}
-#spots{display:grid;grid-template-columns:1.25fr 1fr 1.25fr;gap:14px}
+#spots,#netOptions{display:grid;grid-template-columns:1.25fr 1fr 1.25fr;gap:14px}
 #baccarat button,#rounds button{cursor:pointer;color:inherit;touch-action:manipulation}
 #spots button{
  display:flex;align-items:center;justify-content:center;gap:7%;min-width:0;min-height:clamp(84px,14svh,135px);padding:0 8px;
@@ -137,7 +155,9 @@ body[data-game="Baccarat"] [data-celebration]{
  .turnOption input:checked:before{transform:translateX(14px);background:linear-gradient(#fff9d6,#f4be61)}
 }
 .turnOption:has(:disabled){opacity:.65;cursor:default}
-.turnNow{cursor:pointer;outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 20px #ffcd4bb3}
+.turnNow{cursor:grab;touch-action:none;user-select:none;outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 20px #ffcd4bb3}
+.turnNow:active{cursor:grabbing}
+.turnNow>*{pointer-events:none}
 .turnNow:focus-visible{outline-color:#fff}
 .turnNow>.back:after{
  content:'';position:absolute;inset:auto 0 0 auto;width:30%;aspect-ratio:1;
@@ -221,7 +241,7 @@ dialog p{color:#e1eeeb;margin:12px 0}
  #chips button{width:43px}
  #chips button span{font-size:16px}
  #chips{gap:7px}
- #spots{gap:7px}
+ #spots,#netOptions{gap:7px}
  #spots button{font-size:26px}
  #spots b{--size:38px;font-size:16px}
 }
@@ -236,10 +256,13 @@ dialog p{color:#e1eeeb;margin:12px 0}
  #summary .hands{--card:clamp(42px,13vw,55px)}
  #shoe{transform:translateX(-50%) rotate(11deg) scale(.44);top:1px}
  .filigree{display:none}
- #result{min-height:clamp(74px,12svh,110px);gap:4px}
+ #result,#netPreview{min-height:clamp(74px,12svh,110px);gap:4px}
  #outcome{font-size:clamp(24px,6.6vw,33px)}
  #detail{font-size:13px}
- #spots{gap:6px;grid-template-columns:1.1fr .85fr 1.1fr}
+ #spots,#netOptions{gap:6px;grid-template-columns:1.1fr .85fr 1.1fr}
+ #netOptions button{flex-direction:column;gap:1px;font-size:15px}
+ #netOptions strong{font-size:clamp(14px,4.5vw,20px)}
+ #netLabel{font-size:clamp(11px,3.25vw,14px)}
  #spots button{font-size:clamp(20px,5.5vw,27px);flex-direction:column;gap:6px;letter-spacing:0;padding:4px 2px;min-height:clamp(98px,15svh,124px);border-radius:9px}
  #spots button:first-child{border-bottom-left-radius:15px}
  #spots button:last-child{border-bottom-right-radius:15px}
@@ -288,7 +311,10 @@ dialog p{color:#e1eeeb;margin:12px 0}
  .dealer-bar{padding-block:3px}
  .dealer-bar .portrait{height:47px;width:35px}
  #felt{padding-block:10px 13px}
- #result{min-height:62px}
+ #result,#netPreview{min-height:62px}
+ #netPreview{gap:2px}
+ #netOptions button{min-height:38px}
+ #netLabel{font-size:11px}
  #spots button{min-height:88px;gap:3px}
  #rail{padding-block:13px 6px}
  #chips button{width:37px}
@@ -309,7 +335,9 @@ dialog p{color:#e1eeeb;margin:12px 0}
  #felt{border-width:4px;border-radius:24px;padding:8px 3% 10px}
  #felt:after{inset:5px;border-radius:16px}
  .hands h2{font-size:17px;margin-bottom:4px}
- #result{min-height:50px;gap:2px}
+ #result,#netPreview{min-height:50px;gap:2px}
+ #netOptions button{flex-direction:row;min-height:28px;gap:8px;font-size:16px}
+ #netOptions strong{font-size:17px}
  #outcome{font-size:22px}
  #detail{font-size:12px}
  #shoe{top:9%;transform:translateX(-50%) rotate(11deg) scale(.72)}

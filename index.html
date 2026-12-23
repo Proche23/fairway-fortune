@@ -104,26 +104,26 @@ section{grid-template-columns:1fr;gap:12px}
 <div class="shelf slots">Slots · 13</div>
 <section class="slots" aria-label="Slots">
 <article id="golf"><div class="cover" style="--art:url('game/pine.jpg')"><h2>Fairway Fortune</h2><small>25 courses • Solo or 2–8 player duels</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=finale2">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Fairway Fortune" href="Fairway Fortune.html?v=spotlight1">Play</a></footer></article>
 <article id="pirate"><div class="cover" style="--art:url('Pirate Game/assets/0.jpg')"><h2>Blackwake Bounty</h2><small>Four islands • Naval battles</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=show1">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Blackwake Bounty" href="Pirate Game/index.html?v=spotlight1">Play</a></footer></article>
 <article id="egypt"><div class="cover" style="--art:url('Egypt/gates.png');background-position:left center"><h2>Scarab Ascension</h2><small>Twin guardians • Sun Gate</small></div>
-<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=finale2">Play</a></footer></article>
+<footer><small>Bet $1 to $100</small><a aria-label="Play Scarab Ascension" href="Egypt/index.html?v=spotlight1">Play</a></footer></article>
 </section>
 <div class="shelf tables">Table Games · 5</div>
 <section class="tables" aria-label="Table Games">
 <article><div class="cover" style="--art:url('tables/roulette.jpg')"><h2>Roulette</h2><small>European • Single zero</small></div>
-<footer><small>Straight up pays 36 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html?v=par100">Play</a></footer></article>
+<footer><small>Straight up pays 36 to 1</small><a aria-label="Play Roulette" href="tables/roulette.html?v=spotlight1">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/craps.jpg')"><h2>Craps</h2><small>Pass Line • Field • Place bets</small></div>
-<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html?v=par100">Play</a></footer></article>
+<footer><small>Roll the dice</small><a aria-label="Play Craps" href="tables/craps.html?v=spotlight1">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/blackjack.jpg')"><h2>Blackjack</h2><small>Six decks • Dealer stands on 17</small></div>
-<footer><small>Blackjack pays ≈ 1.601 to 1</small><a aria-label="Play Blackjack" href="tables/blackjack.html?v=par100">Play</a></footer></article>
+<footer><small>Blackjack pays ≈ 1.601 to 1</small><a aria-label="Play Blackjack" href="tables/blackjack.html?v=spotlight1">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/baccarat-cover.svg')"><h2>Baccarat</h2><small>Player, Banker or Tie</small></div>
-<footer><small>Closest to 9 wins</small><a aria-label="Play Baccarat" href="tables/baccarat.html?v=show1">Play</a></footer></article>
+<footer><small>Closest to 9 wins</small><a aria-label="Play Baccarat" href="tables/baccarat.html?v=spotlight1">Play</a></footer></article>
 <article><div class="cover" style="--art:url('tables/draw-poker-cover.svg')"><h2>Draw Poker</h2><small>Jacks or Better • Best hold guide</small></div>
-<footer><small>Royal flush pays ≈ 976×</small><a aria-label="Play Draw Poker" href="tables/draw-poker.html?v=par100">Play</a></footer></article>
+<footer><small>Royal flush pays ≈ 976×</small><a aria-label="Play Draw Poker" href="tables/draw-poker.html?v=spotlight1">Play</a></footer></article>
 </section>
-<details id="returns"><summary>100% play-dollar return target</summary><p>Across many completed rounds at a fixed bet, the games aim to return $100 for every $100 wagered, including bonuses. A single session can finish above or below that amount.</p><p>Blackjack assumes the Guide with enough credits to double and split. Draw Poker assumes Best hold. Fairway Fortune assumes the caddie, completed solo courses and a continuing pot. Some slots use simulation estimates.</p></details>
+<details id="returns"><summary>100% play-dollar return target</summary><p>Across many completed rounds at a fixed bet, the games aim to return $100 for every $100 wagered, including bonuses. A single session can finish above or below that amount.</p><p>Blackjack assumes the Guide with enough credits to double and split. Draw Poker assumes Best hold. Fairway Fortune assumes completed solo courses and a continuing pot. Some slots use simulation estimates.</p></details>
 <p id="message" role="status">All games use the same play dollars. Refresh Funds resets your balance to $1,000.</p>
 </main>
 <script src="wallet.js?v=finale2"></script>
@@ -138,7 +138,7 @@ for(const g of ArcadeGames){
  item.style.setProperty('--size',g.atlas==='depths'?'100% 201%':'201% 201%')
  item.style.setProperty('--offset',g.offset)
  item.innerHTML='<div class="cover"><h2>'+g.title+'</h2><small>'+g.tag+' • '+g.feature+'</small></div>'+
-   '<footer><small>Bet $1 to $100</small><a aria-label="Play '+g.title+'" href="arcade/index.html?game='+g.id+'&amp;v=show1">'+(featured?'Play now':'Play')+'</a></footer>'
+   '<footer><small>Bet $1 to $100</small><a aria-label="Play '+g.title+'" href="arcade/index.html?game='+g.id+'&amp;v=spotlight1">'+(featured?'Play now':'Play')+'</a></footer>'
  if(featured)slots.prepend(item)
  else slots.append(item)
 }

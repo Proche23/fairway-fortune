@@ -50,10 +50,11 @@ const DrawPoker=(()=>{
  }
  // Every five-card set intersects the original deal in exactly one hold mask.
  // Within a mask all subsets of the remaining 47 cards are equally likely.
- async function bestHold(cards){
+ async function bestHold(cards,details=false){
   const held=new Uint8Array(52)
   cards.forEach((card,i)=>held[card]=1<<i)
   const n=new Uint32Array(32),paid=new Float64Array(32)
+  const outcomes=details?Array.from({length:32},()=>new Uint32Array(payouts.length)):null
   let start=performance.now()
   for(let a=0;a<48;a++){
    for(let b=a+1;b<49;b++){
@@ -62,7 +63,9 @@ const DrawPoker=(()=>{
      for(let e=d+1;e<52;e++){
       const mask=base|held[e]
       n[mask]++
-      paid[mask]+=payouts[rank(a,b,c,d,e)][0]
+      const kind=rank(a,b,c,d,e)
+      paid[mask]+=payouts[kind][0]
+      if(details)outcomes[mask][kind]++
      }
     }
     if(performance.now()-start>10){
@@ -73,7 +76,7 @@ const DrawPoker=(()=>{
   }
   let best=31
   for(let i=30;i>=0;i--)if(paid[i]*n[best]>paid[best]*n[i])best=i
-  return best
+  return details?{best,n,paid,outcomes}:best
  }
  return {payouts,rank,pick,bestHold}
 })()
@@ -121,7 +124,7 @@ const DrawPoker=(()=>{
   $('deal').disabled=!betting||!amount||amount>cash
   $('undo').disabled=$('clear').disabled=!betting||!amount
   $('release').disabled=!playing||!hand.held
-  $('best').disabled=$('draw').disabled=!playing
+  $('best').disabled=$('draw').disabled=$('odds').disabled=!playing
   $('best').textContent=phase==='solving'?'Checking…':'Best hold'
   const left=hand?unheld().length:5
   $('draw').textContent=left?'Draw '+left:'Keep all'
@@ -132,9 +135,11 @@ const DrawPoker=(()=>{
   payRows.forEach((row,i)=>row.classList.toggle('lit',r===i))
  }
  function handName(cards,r){
-  if(r!==1)return payouts[r][1]
+  if(r>1)return payouts[r][1]
   const pair=cards.find((id,i)=>cards.some((other,j)=>j!==i&&other%13===id%13))
-  return 'Pair of '+({0:'aces',10:'jacks',11:'queens',12:'kings'})[pair%13]
+  if(pair!==undefined)return 'Pair of '+['aces','twos','threes','fours','fives','sixes','sevens','eights','nines','tens','jacks','queens','kings'][pair%13]
+  const high=Math.max(...cards.map(id=>id%13||13))
+  return ['','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Jack','Queen','King','Ace'][high]+' high'
  }
  function renderCard(i,id,caption='Hold',pays=false){
   const spot=spots[i]
@@ -216,9 +221,10 @@ const DrawPoker=(()=>{
   payRow(r)
   controls()
   $('headline').classList.toggle('win',net>0)
+  const reason=title.endsWith(' high')?title+'. High cards alone don’t pay.':title+'. Jacks are the lowest paying pair.'
   say(title+(net>0?' · +'+money(net):''),paid?'Returned '+money(paid):'Lost '+money(-net),
-   net>0?title+' pays '+label(mult)+' including your bet.':net===0?'A high pair returns your bet.':
-   Table.cash()<1?lowBalance:!stake()?'Choose a smaller bet for the next hand.':'A single pair pays only for jacks, queens, kings or aces.')
+   net>0?title+' pays '+label(mult)+' including your bet.':net===0?title+' returns your bet.':
+   reason+(Table.cash()<1?' '+lowBalance:!stake()?' Choose a smaller bet.':''))
   if(net>0)Table.win(net,mult>=6)
  }
  // Sliding paper and a soft corner tap for the deal, draw and hold actions.
@@ -381,6 +387,65 @@ const DrawPoker=(()=>{
   flick('hold')
   hold(selected,'best')
  }
+ const oddsView=TableCoach.panel('holdOdds','Compare holds')
+ const analyses=new WeakMap()
+ $('odds').onclick=async()=>{
+  if(phase!=='hold')return
+  const live=hand,{body,dialog}=oddsView,{add}=TableCoach
+  let mask=live.held
+  body.textContent='Counting possible draws…'
+  oddsView.show()
+  if(!analyses.has(live))analyses.set(live,bestHold(live.cards,true))
+  const {best,n,paid,outcomes}=await analyses.get(live)
+  if(live!==hand||phase!=='hold'||!dialog.open)return
+  body.replaceChildren()
+  const meta=add(body,'div','','coachMeta')
+  add(meta,'span','Tap cards to try a hold')
+  const count=add(meta,'strong')
+  const cards=add(body,'div','','trialCards')
+  live.cards.forEach((id,i)=>{
+   const button=add(cards,'button')
+   button.innerHTML=face(id)
+   add(button,'span')
+   button.onclick=()=>render(mask^(1<<i))
+  })
+  const actions=add(body,'div','','coachActions')
+  add(actions,'button','My hold').onclick=()=>render(live.held)
+  add(actions,'button','Best hold').onclick=()=>render(best)
+  add(actions,'button','Use hold','coachNext').onclick=()=>{
+   dialog.close()
+   if(live===hand&&phase==='hold')hold(mask)
+  }
+  const result=add(body,'div','','trialResult')
+  result.setAttribute('aria-live','polite')
+  const breakdown=add(body,'div')
+  const percent=f=>f>0&&f<.0001?'<0.01%':f<1&&f>.9999?'>99.99%':Number((100*f).toFixed(2))+'%'
+  function render(value){
+   mask=value
+   let held=0
+   Array.from(cards.children).forEach((b,i)=>{
+    const keep=!!(mask&(1<<i))
+    if(keep)held++
+    b.setAttribute('aria-pressed',keep)
+    b.lastChild.textContent=keep?'Held':'Draw'
+   })
+   count.textContent=held+' held'
+   const total=n[mask],rows=outcomes[mask],avg=paid[mask]/total
+   result.replaceChildren()
+   add(result,'strong',avg.toFixed(3)+'× average return')
+   add(result,'span',mask===best?'Best average':(paid[best]/n[best]).toFixed(3)+'× best')
+   add(result,'small',percent((total-rows[0]-rows[1])/total)+' profit · '+percent(rows[1]/total)+' even · '+percent(rows[0]/total)+' loss')
+   breakdown.replaceChildren()
+   for(let r=rows.length-1;r>=0;r--){
+    if(!rows[r])continue
+    const row=add(breakdown,'div','','coachLine')
+    add(row,'span',payouts[r][1])
+    add(row,'strong',percent(rows[r]/total),r>1?'coachGood':'')
+   }
+   add(breakdown,'p',total.toLocaleString('en-US')+(total===1?' possible result. ':' possible results. ')+'Returns include your stake. Use hold selects these cards. Only Draw or Keep all finishes the hand.','coachNote')
+  }
+  render(mask)
+ }
  $('release').onclick=()=>{if(phase==='hold'){flick('drop');hold(0)}}
  $('deal').onclick=deal
  $('draw').onclick=draw
@@ -416,6 +481,7 @@ const DrawPoker=(()=>{
  })
  addEventListener('storage',e=>{
   if(e.key!==key||phase==='drawing'||phase==='dealing')return
+  oddsView.dialog.close()
   exclusive(()=>{
    const live=read()
    if(live?.final)return

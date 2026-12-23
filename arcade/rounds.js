@@ -25,7 +25,7 @@ const ArcadeReport=(()=>{
  }
  function title(g,f,i){
   if(f.mode==='free')return f.label+' · '+count(f,9)+' frozen'
-  if(f.mode==='hold')return 'Respin '+i+' · '+collected(f)+' locked'
+  if(f.mode==='hold')return 'Respin '+i+' · '+(f.paid?f.label:collected(f)+' locked')
   if(f.mode==='smash')return f.label+' · '+(f.reels.length>1?'Reels ':'Reel ')+f.reels.map(x=>x+1).join(' & ')
   if(f.mode==='wheel')return 'Wheel · '+f.paid/100+'×'
   if(g.type==='cluster'||g.type==='any')return f.paid?'Drop '+(i+1)+' · '+factor(f)+'×':'Final reels'
@@ -56,7 +56,7 @@ const ArcadeReport=(()=>{
    }
    case 'dragon':if(last.paid)return plural(matchingWays(last),'way')+(last.hits.some(h=>h.extra)?' · Wild boost':'');break
    case 'frost':if(last.mode==='free')return '5 free spins · '+count(last,9)+' frozen';break
-   case 'disco':if(last.mode==='wheel')return 'Wheel '+last.paid/100+'× · '+money(last.paid*r.bet);break
+   case 'disco':if(last.mode==='wheel')return linePart+'Wheel '+money(last.paid*r.bet);break
    case 'crown':if(r.treasure)return linePart+(regular?'chest ':'Chest '+(r.treasure.index+1)+' · ')+money(r.treasure.prize*r.bet)
   }
   return hits===1?last.hits.find(h=>h.path).label.split(' · ')[0]:hits?plural(hits,'line'):''

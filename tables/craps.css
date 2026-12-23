@@ -108,7 +108,19 @@
 /* The rail separates chips that will be charged from bets already paid for. */
 #rail,#actions,#stakes{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #rail{padding:22px 2%}
-#stakes{gap:20px;font:26px/1.08 DiceBold;font-variant-numeric:tabular-nums}
+#stakes{gap:20px;font:26px/1.08 DiceBold;font-variant-numeric:tabular-nums;position:relative;padding-bottom:17px;min-width:53px}
+#craps #whatIf{position:absolute;inset:0;text-align:left;display:flex;align-items:flex-end;white-space:nowrap;cursor:pointer;padding:0;border:0;background:none;color:var(--gold);font:16px/1 Bold}
+#whatIf:hover{text-decoration:underline}
+#whatIf:disabled{opacity:.5;cursor:default}
+#rollExplorer{background:radial-gradient(ellipse at top,#154d74,#0b2940 74%)}
+#rollExplorer header{background:#092938;border-color:#446382}
+.rollGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:15px 0 18px}
+.rollGrid button{padding-inline:0;font-size:22px}
+.rollGrid button:first-child{grid-column:span 2}
+.rollGrid [data-sum="7"]{color:#ffb4ac;border-color:#b87d79}
+.rollReadout h3{margin-bottom:4px;color:var(--gold)}
+.rollChance{text-align:center;margin-bottom:16px;color:#c4dbd6;font-size:14px}
+.rollTotal{color:var(--gold);font:20px Bold}
 #stakes span{display:block;font:14px system-ui;color:#c1dadd;white-space:nowrap}
 #actions button{display:flex;align-items:center;justify-content:center;gap:7px;background:#10292f;border:1px solid #66868a;border-radius:10px;font:20px DiceBold;height:50px;padding:0 16px}
 #actions button:disabled{opacity:.56}

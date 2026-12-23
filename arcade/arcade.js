@@ -42,9 +42,9 @@ function header(f){
  $('format').textContent=left
  $('mechanic').textContent=right
  const badge=$('emblem')
- const levels=game.id==='sugar'?5:game.id==='ember'?f?.mode==='hold'?3:4:0
+ const levels=crown?3:game.id==='sugar'?5:game.id==='ember'?f?.mode==='hold'?3:4:0
  if(!levels)return
- const n=game.id==='sugar'?f?.paid?report.factor(f):1:f?.mode==='hold'?f.left:f?report.count(f,10):0
+ const n=crown?f?report.count(f,11):0:game.id==='sugar'?f?.paid?report.factor(f):1:f?.mode==='hold'?f.left:f?report.count(f,10):0
  badge.classList.toggle('lives',f?.mode==='hold'&&f.left>0)
  if(f?.mode==='hold'&&!f.left){badge.replaceChildren();return}
  badge.innerHTML=Array.from({length:levels},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')
@@ -87,6 +87,7 @@ const reels=Array.from({length:game.cols},()=>{
  return column
 })
 function show(f,stake=bet){
+ endInspect()
  frame={...f,stake}
  $('effects').replaceChildren()
  $('lines').replaceChildren()
@@ -102,6 +103,7 @@ function ticker(message,won=false){
  $('ticker').classList.toggle('profit',won)
 }
 function hud(){
+ endInspect()
  $('stake').textContent=cash(bet*100)
  $('less').disabled=busy||bet===options[0]
  $('more').disabled=busy||bet===options.at(-1)
@@ -110,6 +112,10 @@ function hud(){
  $('receipt').setAttribute('aria-label','Last payout '+$('paid').textContent+'. Review spin')
  $('rules').disabled=busy
  if(manualCatch)manualCatch.disabled=busy
+ reveal.disable(busy)
+ if($('recordMix'))$('recordMix').disabled=busy
+ $('mechanic').disabled=busy||!last
+ $('mechanic').title=busy||!last?'':'Inspect the last spin'
  $('spin').classList.toggle('busy',busy)
  $('spin').querySelector('span').textContent=busy?'Skip':'Spin'
  $('spin').setAttribute('aria-label',busy?'Skip animation':'Spin for '+cash(bet*100))
@@ -135,7 +141,7 @@ function sound(){
  if(!ctx){
   ctx=new AudioContext()
   output=ctx.createGain();output.connect(ctx.destination);levels()
-  const kit={disco:['kick','clack','flash'],tide:['fish','depth','pluck'],ember:['clack','chip','rush'],sugar:['clack','sugar'],storm:['clack','rush'],dragon:['fire','spark'],heist:['mirror','clack'],crown:['depth','clack','spark','chip'],frost:['ice','frost']}
+  const kit={disco:['kick','clack','flash'],tide:['fish','depth','pluck'],ember:['clack','chip','rush'],sugar:['clack','sugar'],storm:['clack','rush','spark'],dragon:['fire','spark'],heist:['mirror','clack'],crown:['depth','clack','spark','chip'],frost:['ice','frost'],titan:['chip']}
   window.PlayCues?.prime(ctx,kit[game.id]||[])
  }
  if(ctx.state==='suspended')ctx.resume()
@@ -232,11 +238,147 @@ function mark(f,pulse=true){
 }
 const atCell=k=>reels[Math.floor(k/10)].firstElementChild.children[k%10]
 const stage=createStage({game,atCell,sample,note,motion,animate,skipping:()=>skipping})
+if(game.id==='disco'){
+ const mix=document.createElement('button')
+ mix.id='recordMix'
+ mix.title='Change the sound and light mix'
+ mix.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m5-8v12m5-15v18m5-14v10m4-7v4"/></svg><span></span>'
+ $('emblem').removeAttribute('aria-hidden')
+ $('emblem').append(mix)
+ let index=0
+ try{index=Number(localStorage.getItem('slotHub.disco.mix'))}catch{}
+ if(!Number.isInteger(index)||index<0||index>=stage.recordCount)index=0
+ function changeMix(preview){
+  const name=stage.mix(index,preview)
+  mix.lastChild.textContent=name
+  mix.setAttribute('aria-label','Change mix. Current mix is '+name)
+ }
+ mix.onclick=()=>{
+  if(busy)return
+  sound();silence()
+  index=(index+1)%stage.recordCount
+  try{localStorage.setItem('slotHub.disco.mix',String(index))}catch{}
+  changeMix(true)
+ }
+ changeMix(false)
+}
 const PrizePaths=createPrizePaths({atCell,show,ticker,animate,cash,sample,motion,skipping:()=>skipping,bet:()=>bet})
+// Players can stop one column at a time. Only the strip's active animation
+// is finished. The engine already chose every cell before this runs.
+const reveal=createReveal({game,tile,atCell,ticker,animate,sleep,sample,
+ note(...args){sound();note(...args)},active:()=>busy&&!replaying&&!skipping,advance:()=>delay?.()})
+const board=$('reels')
+board.tabIndex=0
+board.setAttribute('role','group')
+board.setAttribute('aria-label','Reels. Use arrows to inspect symbols. Keys 1 through '+game.cols+' stop individual reels during a spin.')
+let selectedX=0,selectedY=0,readTimer
+const matchSizes=game.type==='any'?['8–9','10–11','12+']:game.type==='cluster'?['5–6','7–8','9+']:Array.from({length:game.cols-2},(_,i)=>i+3)
+const inspector=document.createElement('div')
+inspector.id='symbolInfo'
+inspector.setAttribute('role','status')
+inspector.hidden=true
+$('ticker').after(inspector)
+function endInspect(){
+ clearTimeout(readTimer)
+ inspector.hidden=true
+ board.classList.remove('oneMatch')
+ board.querySelectorAll('.studied,.pointed').forEach(el=>el.classList.remove('studied','pointed'))
+}
+function inspect(x,y){
+ if(busy)return
+ endInspect()
+ selectedX=x;selectedY=y
+ const s=frame.b[x][y]
+ if(s<0)return
+ const names=game.symbols
+ const row=game.pays[s]
+ let info
+ if(row){
+  info=names[s]+' · '+row.map((pay,i)=>matchSizes[i]+' = '+times(pay)).join('   ')
+  if(game.id==='sugar'){
+   const group=new Set(),search=[x*10+y]
+   while(search.length){
+    const k=search.pop()
+    if(group.has(k)||frame.b[Math.floor(k/10)]?.[k%10]!==s)continue
+    group.add(k)
+    search.push(k-1,k+1,k-10,k+10)
+   }
+   group.forEach(k=>atCell(k).classList.add('studied'))
+   info=group.size+' connected · '+info
+  }else{
+   let count=0
+   frame.b.forEach((col,i)=>col.forEach((v,j)=>{
+    if(v===s){atCell(i*10+j).classList.add('studied');count++}
+   }))
+   if(game.id==='storm')info=count+' in view · '+info
+  }
+ }else if(s===Reels.WILD){
+  const doubled=game.id==='dragon'||game.id==='heist'&&x===2
+  info=doubled?'Wild · Doubles each match that uses it':'Wild · Stands in for any regular symbol'
+  if(game.id==='frost'&&frame.mode==='free')info='Frozen wild · Stayed through free spin 5. Locks have now cleared.'
+  if(game.id==='heist'&&[1,3].includes(x))info='Mirror pair · Wilds copy between reels 2 and 4.'
+ }else if(s===Reels.COIN)info=frame.mode==='hold'?WinViews.coinHistory(last,10*x+y,cash):'Four gold coins start three respins.'
+ else info=crown?'Three DIVE symbols unlock a chest.':'Three FREE symbols start five free spins.'
+ const key=x*10+y
+ if(game.id==='titan'&&s===0)info+=' · Smashes happen at random.'
+ if(game.id==='disco'&&s===0)info+=' on a line · 3 anywhere spin the wheel.'
+ if(game.id==='tide'&&frame.values?.[key])info=cash(frame.values[key]*frame.stake)+(frame.label?' caught':' with Captain')+' · Lines · '+info
+ if(game.id==='heist'&&s===9&&(x===1||x===3))atCell((4-x)*10+y).classList.add('studied')
+ const way=game.type==='ways'&&frame.hits.find(h=>h.cells.includes(key))
+ if(way){
+  const m=WinViews.ways(frame,way)
+  board.classList.add('oneMatch')
+  for(const k of way.cells)atCell(k).classList.add('studied')
+  info=game.symbols[frame.b[0][way.cells[0]%10]]+' · '+m.formula+' at '+cash(m.unit*frame.stake)+(way.extra?' + '+cash(way.extra*frame.stake)+' wild boost':'')+' · '+cash(way.amount*frame.stake)
+  if(s===0&&game.id==='titan')info+=' · Random smash'
+ }
+ atCell(key).classList.add('pointed')
+ inspector.textContent=info
+ inspector.hidden=false
+ sound()
+ const cueName={titan:'chip',storm:'spark',sugar:'sugar',tide:'pluck',ember:'clack',heist:'mirror',dragon:'fire',frost:'ice',disco:['kick','clack','flash','kick','clack'][s]||'flash',crown:'depth'}[game.id]
+ sample(cueName,.22,1.32-s*.045)
+ note(196*2**([0,2,4,7,9,12,14,16,19,21,24,26][s]/12),.18,.064)
+ readTimer=setTimeout(endInspect,4200)
+}
+function brake(x){
+ const strip=reels[x]?.firstElementChild
+ if(!strip||!reels[x].classList.contains('turning'))return
+ for(const a of strip.getAnimations())if(runs.has(a))a.finish()
+}
+board.addEventListener('click',e=>{
+ const reel=e.target.closest('.reel')
+ if(!reel)return
+ const x=reels.indexOf(reel)
+ if(busy){brake(x);return}
+ const item=e.target.closest('.cell')
+ if(!item)return
+ const y=Array.from(reel.firstElementChild.children).indexOf(item)
+ if(y<0)return
+ if(!inspector.hidden&&x===selectedX&&y===selectedY)endInspect()
+ else inspect(x,y)
+})
+board.addEventListener('keydown',e=>{
+ if(busy||!['Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape'].includes(e.key))return
+ e.preventDefault()
+ if(e.key==='Escape')return endInspect()
+ const x=(selectedX+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)+game.cols)%game.cols
+ const rows=frame.b[x].length
+ const y=(selectedY+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)+rows)%rows
+ inspect(x,y)
+})
+addEventListener('keydown',e=>{
+ if(busy&&!pending&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[1-6]$/.test(e.key)&&!document.querySelector('dialog[open]'))brake(+e.key-1)
+})
+board.addEventListener('blur',endInspect)
 async function roll(f){
  const prev=frame
  show(f)
+ if(game.id==='ember'&&reveal.manual()&&Object.keys(f.values||{}).length>=4){
+  for(const k of Object.keys(f.values))atCell(+k).innerHTML=tile(1)
+ }
  if(skipping||motion.matches){note(240,.06,.09);await sleep(120);return}
+ let dives=0
  const free=f.mode==='free'
  noise(1030,180,.39,.25)
  await Promise.all(reels.map(async (r,x)=>{
@@ -258,7 +400,14 @@ async function roll(f){
   }
   const dist=(n+extra)*100/n
   const t=free?335+x*46:525+x*90
+  r.classList.add('turning')
   await animate(strip,[{transform:'translateY(-'+dist+'%)'},{transform:'translateY(-'+dist*.86+'%)',filter:'blur(2px)',offset:.22},{transform:'translateY(-13%)',filter:'blur(1.2px)',offset:.83},{transform:'translateY(3%)',offset:.94},{transform:'translateY(0)'}],t,'cubic-bezier(.34,.07,.48,1)')
+  r.classList.remove('turning')
+  if(crown&&!skipping){
+   dives+=f.b[x].filter(s=>s===11).length
+   for(const [i,dot] of [...$('emblem').children].entries())dot.classList.toggle('lit',i<dives)
+   if(dives)$('mechanic').textContent=dives>=3?'Dive unlocked':dives+' of 3 DIVE'
+  }
   if(!skipping){stage.reel(x);note(184+x*10,.11,game.id==='disco'?.095:.19,'triangle',70);noise(2100,900,.065,.17)}
   while(strip.children.length>n)strip.lastElementChild.remove()
   for(const k of f.locks||[])if(Math.floor(k/10)===x)atCell(k).style.visibility=''
@@ -451,12 +600,13 @@ async function effect(f,profit){
   await Promise.all(open.map(el=>animate(el,[{backgroundColor:'#ffc05e00'},{backgroundColor:'#ffc05e38',offset:.42},{backgroundColor:'#ffc05e00'}],270)))
   show(f)
   header(f)
-  ticker((f.targets.length?'+'+cash(f.targets.reduce((n,k)=>n+f.values[k],0)*bet)+' · ':'')+cash(report.totalCoins(f)*bet)+' locked')
+  const reset=f.targets.length&&!f.paid?' · Reset to 3 respins':''
+  ticker((f.targets.length?'+'+cash(f.targets.reduce((n,k)=>n+f.values[k],0)*bet)+' · ':'')+cash(report.totalCoins(f)*bet)+' locked'+reset)
   if(f.targets.length)stage.burst(f.targets,'ember',16)
   if(f.targets.length)cue('hold')
   else note(180,.21,.15,'triangle',78)
   await Promise.all(f.targets.map(k=>animate(atCell(k),[{transform:'rotateY(180deg) scale(.45)',opacity:0},{transform:'rotateY(0deg) scale(1.05)',offset:.8},{transform:'none'}],310)))
-  await sleep(f.targets.length?270:185)
+  await sleep(f.targets.length?470:185)
  }else if(f.mode==='mirror'){
   await PrizePaths.mirror(f,layer)
  }else if(f.mode==='free'){
@@ -483,6 +633,7 @@ async function effect(f,profit){
 }
 async function present(r){
  let subtotal=0
+ reveal.reset()
  const profit=r.units>100
  header()
  for(const [index,f] of r.frames.entries()){
@@ -497,15 +648,20 @@ async function present(r){
   }else if(f.mode!=='smash'&&f.mode!=='mirror')show(f)
   if(skipping)break
   const tumble=game.type==='cluster'||game.type==='any'
-  if(f.mode!=='hold'&&f.mode!=='wheel'&&(!tumble||f.paid||!index))header(f)
+  const covered=f.effect==='bolt'&&reveal.manual?.()
+  if(covered)$('mechanic').textContent='Lightning ready'
+  else if(f.mode!=='hold'&&f.mode!=='wheel'&&(!tumble||f.paid||!index))header(f)
   if(tumble&&f.paid){
    mark(f)
    const groups=game.id==='sugar'&&f.hits.length>1?f.hits.length+' clusters':f.hits.map(h=>h.label.split(' · ')[0]).join(' + ')
-   ticker(groups+' · '+cash(f.paid*r.bet/f.mult)+(f.mult>1?' × '+f.mult:''))
+   ticker(groups+' · '+cash(f.paid*r.bet/f.mult)+(f.mult>1&&!covered?' × '+f.mult:''))
    await sleep(250)
-   if(!skipping)stage.cascade(f,profit)
   }
   if(skipping)break
+  await reveal.show(f)
+  if(skipping)break
+  if(covered)header(f)
+  if(tumble&&f.paid)stage.cascade(f,profit)
   await effect(f,profit)
   if(skipping)break
   subtotal+=f.paid
@@ -565,10 +721,19 @@ function settle(r,celebrate=true){
  skipping=false
  busy=false
  const end=r.frames.at(-1)
- show(end,r.bet);mark(end,pulse)
+ show(end,r.bet)
+ // The wheel uses the original board. Keep both the line win and the
+ // disco balls lit when it stops, without crediting either a second time.
+ mark(end.mode==='wheel'?{...end,hits:[...r.frames[0].hits,...end.hits]}:end,pulse)
  const cascade=game.type==='cluster'||game.type==='any'
  const best=cascade?r.frames.filter(f=>f.paid).sort((a,b)=>b.mult-a.mult)[0]:null
  header(best||end)
+ if(best)$('mechanic').textContent=(game.id==='storm'?'Best drop ':'Top gear ')+report.factor(best)+'×'
+ if(end.mode==='free'){
+  $('format').textContent='Free spins done'
+  $('mechanic').textContent='Locks cleared'
+ }
+ if(crown&&report.count(end,11)<3)$('mechanic').textContent=report.count(end,11)+' of 3 DIVE'
  summary(r)
  PrizePaths.result(r,pulse)
  if(replaying){
@@ -655,7 +820,7 @@ function start(){
   bank.cash+=bet*(r.units-100)
   Bank.commit(bank);save(r)
   $('paid').textContent='$0'
-  ticker('Reels spinning…')
+  ticker('Tap a reel to stop it early')
   present(r).catch(err=>console.error('Roll display',err)).finally(()=>{
    if(!r.choice)return settle(r)
    show(r.frames[0]);mark(r.frames[0]);openPick(r)
@@ -685,13 +850,13 @@ function restore(){
   if(saved.choice)openPick(saved)
  }else{
   const b=openings[game.id].map(column=>Array.from(column,Number))
-  show({b,values:game.id==='tide'?{0:100,21:50,30:125,42:25}:null})
+  show({b,hits:[],values:game.id==='tide'?{0:100,21:50,30:125,42:25}:null})
   header(game.id==='dragon'?frame:null)
   const tips={lines:game.id==='heist'?'Center wilds double a line payout.':'Match on a payline. See the patterns in How to play.',ways:'Each matching combination pays, in any row.',any:'Eight of a kind pay together, then new symbols fall.',cluster:'Matching symbols must touch along an edge.'}
   const tip=document.createElement('span')
-  tip.textContent=tips[game.type]
+  tip.textContent=tips[game.type]+' Tap a symbol for payouts.'
   const hint=document.createElement('span')
-  hint.textContent=game.hint
+  hint.textContent=crown?'Three DIVE symbols open the chests.':game.id==='heist'?'Wilds copy between reels 2 and 4.':'Tap symbols for payouts · Tap reels to stop'
   $('ticker').replaceChildren(tip,hint)
   $('paid').textContent='$0'
   $('balance').textContent=cash(Bank.read())
@@ -709,9 +874,10 @@ function rules(){
   ways:'Match a symbol across three or more consecutive reels from the left. Any row counts. Each combination pays once for the longest match.',
   any:'',cluster:''
  }
- const heads=game.type==='any'?['8–9','10–11','12+']:game.type==='cluster'?['5–6','7–8','9+']:Array.from({length:game.cols-2},(_,i)=>i+3)
+ const heads=matchSizes
  const col=(name,i)=>'<div class="sample">'+tile(i)+'</div>'+name
- let html='<p>Choose your bet and press Spin. Space also spins or skips. Skipping shows the same result.</p><h3>'+game.feature+'</h3><p>'+game.rule+'</p>'
+ let html='<p>Choose your bet and press Spin. Space also spins or skips. Skipping shows the same result. Tap any spinning reel to stop it early, or tap a symbol between spins to see its paytable.</p><h3>'+game.feature+'</h3><p>'+game.rule+'</p>'
+ html+=reveal.explanation
  if(types[game.type]){
   html+='<p>'+types[game.type]+'</p><div class="samples">'+col('Wilds replace regular symbols',9)+'</div>'
  }
@@ -726,7 +892,7 @@ function rules(){
    return '<figure><svg viewBox="0 0 74 39" role="img" aria-label="Line '+(i+1)+' rows '+[...path].map(y=>1+Number(y)).join(', ')+'"><polyline points="'+points+'" fill="none" stroke="#ffdc8e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption>Line '+(i+1)+'</figcaption></figure>'
   }).join('')+'</div>'
  }
- if(game.id==='disco')html+='<p>Wheel wedges pay '+Reels.wheel.map(times).join(', ')+'.</p>'
+ if(game.id==='disco')html+='<p>Tap the mix above the reels to switch between Disco, Funk and Synth sounds and lights. Spin details lets you trace all five lines. Wheel wedges pay '+Reels.wheel.map(times).join(', ')+'.</p>'
  html+='<h3>Play-dollar return</h3><p>The long-run target is 100% of paid bets, including all bonus awards. '+(game.type==='cluster'||game.type==='any'?'This target is estimated by simulation. ':'')+'Individual spins and sessions can gain or lose credits.</p>'
  html+='<p>Open Spin details to review the reels and payouts. The net result is the payout minus the bet. These are shared play dollars with no cash value.</p>'
  modal(game.title,html)
@@ -742,7 +908,7 @@ function replay(r){
  $('paid').textContent='$0'
  present(r).catch(err=>console.error('Replay display',err)).finally(()=>{bet=selected;settle(r,false)})
 }
-function details(){
+function details(jump=false){
  if(!last||busy)return
  const r=last,frames=r.frames
  const total=r.units*r.bet,net=total-r.bet*100
@@ -756,13 +922,23 @@ function details(){
  $('content').querySelector('.figures').after(watch)
  let index=0
  for(const [i,f] of frames.entries())if(f.paid||f.mode==='smash'||f.mode==='mirror')index=i
+ if(jump===true&&(game.type==='any'||game.type==='cluster')){
+  index=frames.reduce((best,f,i)=>f.paid&&(f.mult>frames[best].mult||f.mult===frames[best].mult&&f.paid>frames[best].paid)?i:best,0)
+ }
  if(nav){
+  $('stepTitle').before(WinViews.steps(r,game,i=>{index=i;display()},cash))
   $('prevFrame').onclick=()=>{if(index>0){index--;display()}}
   $('nextFrame').onclick=()=>{if(index<frames.length-1){index++;display()}}
  }
  function display(){
   const f=frames[index],picks=f.hits.map(h=>h.cells)
   if(nav){
+   for(const button of $('trail').children)button.setAttribute('aria-pressed',String(+button.dataset.step===index))
+   const tab=$('trail').querySelector('[aria-pressed=true]')
+   if(tab){
+    const strip=$('trail').getBoundingClientRect(),box=tab.getBoundingClientRect()
+    if(box.left<strip.left||box.right>strip.right)$('trail').scrollLeft+=box.left-strip.left+(box.width-strip.width)/2
+   }
    $('step').textContent=(index+1)+' of '+frames.length
    $('prevFrame').disabled=index===0
    $('nextFrame').disabled=index===frames.length-1
@@ -783,9 +959,12 @@ function details(){
   }
   function highlightHit(i){
    const cells=new Set(i===-1?picks.flat():picks[i])
+   breakdown.querySelector('.wayView')?.remove()
    board.classList.toggle('hasWin',!!cells.size)
    Array.from(board.children).forEach((c,x)=>Array.from(c.children).forEach((el,y)=>el.classList.toggle('win',cells.has(x*10+y))))
-   breakdown.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'))
+   breakdown.querySelectorAll('.payoutRow:is(button)').forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'))
+   const hit=f.hits[i===-1&&picks.length===1?0:i]
+   if(hit&&game.type==='ways')WinViews.explorer(breakdown,board,f,hit,r.bet,cash)
   }
   let current=-1
   if(f.hits.length>1)row('Select a match to see its symbols.','').classList.add('instruction')
@@ -793,15 +972,39 @@ function details(){
    let label=hit.label
    if(game.id==='sugar')label='Group '+(i+1)+' · '+label
    const el=row(label,cash(hit.amount*r.bet),picks.length>1)
-   if(picks.length>1)el.onclick=()=>{current=current===i?-1:i;highlightHit(current)}
+   if(picks.length>1)el.onclick=()=>{
+    if(game.id==='disco'&&hit.line){
+     breakdown.querySelectorAll('.linePicker button')[hit.line-1].click()
+     const dialog=$('info')
+     dialog.scrollTop+=board.getBoundingClientRect().top-dialog.querySelector('.bar').getBoundingClientRect().bottom-8
+     return
+    }
+    current=current===i?-1:i
+    highlightHit(current)
+    if(breakdown.querySelector('.wayView')){
+     const dialog=$('info')
+     dialog.scrollTop+=board.getBoundingClientRect().top-dialog.querySelector('.bar').getBoundingClientRect().bottom-10
+    }
+   }
    if(hit.extra)row('Base '+cash((hit.amount-hit.extra)*r.bet)+' + wilds '+cash(hit.extra*r.bet),'').classList.add('detail')
    if(f.mult>1)row('Base '+cash(hit.amount*r.bet/f.mult)+' × '+f.mult,'').classList.add('detail')
   })
+  if(f.mode==='wheel'&&frames[0].paid)row('Lines before the wheel',cash(frames[0].paid*r.bet))
+  if(f.mode==='hold'&&f.targets.length&&!f.paid)row('New coins reset the count to 3.','').classList.add('detail')
   if(f.mode==='free'){
    const gained=report.count(f,9)-f.locks.length
    row('New frozen wilds',gained)
   }
-  if(game.id==='ember'&&f.mode==='hold'&&!f.paid)row('Locked · '+f.label,cash(report.totalCoins(f)*r.bet))
+  if(game.id==='tide'&&f.label){
+   for(const [key,value] of Object.entries(f.values||{})){
+    const x=Math.floor(key/10),fish=game.symbols[f.b[x][key%10]]
+    row('Reel '+(x+1)+' · '+fish,cash(value*r.bet)).classList.add('detail')
+   }
+  }
+  if(game.id==='ember'&&!index&&frames[1]?.mode==='hold')row(report.count(f,10)+' coins · Respins unlocked',cash(report.totalCoins(f)*r.bet)+' locked')
+  else if(game.id==='frost'&&!index&&frames[1]?.mode==='free')row('Five free spins unlocked','')
+  else if(game.id==='disco'&&!index&&frames[1]?.mode==='wheel')row('Disco wheel unlocked','')
+  else if(game.id==='ember'&&f.mode==='hold'&&!f.paid)row('Locked · '+f.label,cash(report.totalCoins(f)*r.bet))
   else if(!index&&['smash','mirror'].includes(frames[1]?.mode))row('Matches pay after the wilds change.','')
   else if(!f.hits.length)row(r.treasure?'Line payout':'No match',cash(0))
   if(r.treasure)row('Chest '+(r.treasure.index+1)+' · '+times(r.treasure.prize),cash(r.treasure.prize*r.bet))
@@ -811,13 +1014,16 @@ function details(){
    row('Paid through this step',cash(soFar*r.bet)).classList.add('subtotal')
   }
   highlightHit(-1)
+  if(game.id==='disco')WinViews.lines(game,r,board,breakdown,cash,()=>{sound();sample('kick',.3,1.04)})
+  if(game.id==='ember'&&Object.keys(f.values||{}).length>=4)WinViews.coins(r,f,board,breakdown,cash,()=>{sound();sample('chip',.35,1.14)})
  }
  display()
 }
 $('less').onclick=()=>changeBet(-1)
 $('more').onclick=()=>changeBet(1)
 $('spin').onclick=start
-$('receipt').onclick=details
+$('receipt').onclick=()=>details()
+$('mechanic').onclick=()=>details(true)
 $('rules').onclick=rules
 addEventListener('keydown',e=>{
  if(e.code!=='Space'||e.target.matches('input,a')||document.querySelector('dialog[open]'))return

@@ -15,6 +15,26 @@
 #spin{background:linear-gradient(#fff0ab,#d59a39);color:#301d04;font-size:27px;min-width:16%;box-shadow:0 4px 0 #835d26}
 .rack button:disabled{opacity:.48;cursor:default}
 .stake{text-align:center;font-size:14px;color:#cbdad4}
+#coverage{cursor:pointer;background:#123234;border-radius:9px;border:1px solid #567b72;padding:3px 13px;line-height:1.1}
+#coverage small{display:block;color:var(--gold);font:16px/1.05 Bold}
+#coverage #total{line-height:1.06}
+@media(max-width:680px){#coverage{padding:2px 8px}#coverage small{font-size:14px}}
+.pocketMap{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0}
+.pocketMap button{position:relative;min-height:clamp(36px,5.5vh,45px);border:1px solid transparent;padding:5px 2px;color:white}
+.pocketMap .red{background:#ac2136}
+.pocketMap .black{background:#131b25}
+.pocketMap .green{background:#10613d;grid-column:1/-1}
+.pocketMap [data-result=miss]{opacity:.7}
+.pocketMap [data-result=gain]{border-color:var(--mint)}
+.pocketMap button:after{position:absolute;right:3px;top:0;font:700 13px system-ui}
+.pocketMap [data-result=gain]:after{content:'+';color:var(--mint)}
+.pocketMap [data-result=even]:after{content:'='}
+.pocketMap [data-result=partial]:after{content:'−';color:var(--rose)}
+.pocketMap button[aria-pressed=true]{opacity:1;outline:2px solid var(--gold);outline-offset:1px;background-color:var(--gold);background-image:none;color:#301b06}
+.pocketMap button[aria-pressed=true]:after{color:inherit}
+.pocketMap button:focus-visible{outline:3px solid white}
+.pocketReadout{color:#daebe6}
+.pocketReadout strong{font:clamp(18px,4.75vw,21px) Bold}
 #total{display:block;font:28px Bold;color:var(--gold)}
 @media(hover:hover){#layout button:enabled:hover,.rack button:enabled:hover{filter:brightness(1.28)}}
 @media(max-width:970px){

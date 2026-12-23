@@ -9,11 +9,12 @@
 <link rel="stylesheet" href="stage.css?v=show1">
 <link rel="stylesheet" href="paths.css?v=show1">
 <link rel="stylesheet" href="diving.css?v=show1">
+<link rel="stylesheet" href="inspect.css?v=spotlight1">
 </head>
 <body>
 <div class="world" aria-hidden="true"><div class="scene"></div></div>
 <header>
- <a href="../index.html?v=par100#slots" aria-label="Back to the Game Hub"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Hub</a>
+ <a href="../index.html?v=spotlight1#slots" aria-label="Back to the Game Hub"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Hub</a>
  <div class="wallet"><small>Play balance</small><strong id="balance"></strong></div>
  <button id="sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4Z"/><path id="wave" d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
  <input id="volume" aria-label="Volume" type="range" min="0" max="100" value="50">
@@ -22,10 +23,11 @@
 <main>
  <section class="cabinet">
   <div class="poster">
-   <div class="brand"><h1></h1><h2 id="feature"></h2><p id="what"></p></div>
+   <div class="brand"><h1></h1><h2 id="feature"></h2><p id="what"></p>
+   </div>
   </div>
   <div class="game">
-   <div class="topline"><span id="format"></span><span id="emblem" aria-hidden="true"></span><span id="mechanic"></span></div>
+   <div class="topline"><span id="format"></span><span id="emblem" aria-hidden="true"></span><button id="mechanic" aria-haspopup="dialog" disabled></button></div>
    <div class="edge">
     <div id="field">
      <div id="reels" aria-label="Reels"></div>
@@ -62,11 +64,13 @@
 <script src="../celebrate.js?v=encore1"></script>
 <script src="games.js?v=par100"></script>
 <script src="engine.js?v=par100"></script>
-<script src="rounds.js?v=show1"></script>
+<script src="rounds.js?v=spotlight1"></script>
 <script src="../play-cues.js?v=show1"></script>
-<script src="stage.js?v=show1"></script>
+<script src="stage.js?v=spotlight1"></script>
 <script src="paths.js?v=show1"></script>
 <script src="diving.js?v=show1"></script>
-<script src="arcade.js?v=show1"></script>
+<script src="wins.js?v=spotlight1"></script>
+<script src="reveal.js?v=spotlight1"></script>
+<script src="arcade.js?v=spotlight1"></script>
 </body>
 </html>

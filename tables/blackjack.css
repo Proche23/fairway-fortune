@@ -51,6 +51,13 @@
 #bjprize,.stamp{grid-row:2;grid-column:1}
 #bjprize{position:relative;z-index:1;max-width:96%;padding:3px 28px;color:#ffe4a0;border:3px double #efc97f;border-radius:50px;background:linear-gradient(#702436,#390619);font:clamp(23px,4.2svh,48px) Club;box-shadow:0 0 18px #ffb95066,0 4px 9px #340019b3;text-shadow:0 2px 2px #240716}
 #bjprize:empty{display:none}
+#bjprize.lastRound{
+ font:clamp(16px,4vw,22px)/1.2 Bold;background:#370f20cc;border:1px solid #d79475;
+ padding:4px 12px;color:#ffe7c8;box-shadow:none;animation:none
+}
+.bjinfo .fast{background:#624324;border-color:#e7bc71;color:#fff0c5;min-width:94px}
+@media(max-width:370px){.bjinfo .fast{min-width:78px}}
+@media(min-width:630px) and (max-height:525px){#bjprize.lastRound{font-size:15px;left:44%;transform:translateX(-50%);top:6px}}
 #bjprize:not(:empty)+.stamp{visibility:hidden}
 .bjstake{width:calc(var(--card)*.83);height:calc(var(--card)*.83);display:grid;place-items:center;border-radius:50%;background:repeating-conic-gradient(#ffedc5 0deg 13deg,transparent 13deg 45deg),#136651;border:1px solid #ffecca;box-shadow:0 3px #074137,0 4px #ebdfb8,0 7px #074137,0 8px #ebdfb8,0 11px #074137,0 12px 10px #24051899;transform:translateY(-5px)}
 .bjstake span{border-radius:50%;width:82%;height:82%;display:grid;place-items:center;border:2px dashed #fff7d6;font:calc(var(--card)*.19) Bold;color:white;background:#105447}

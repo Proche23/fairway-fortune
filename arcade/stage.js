@@ -11,6 +11,34 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
   disco:['#ff4fb9','#6eeeff','#fded73','#fefff8','#ba7aff'],
   ember:['#fff8c3','#fba226','#ff7920','#fffdf0']
  }
+ // Sound and stage lighting only. A different record can also be played
+ // over the same saved spin without touching the reel stream.
+ const records=[
+  {name:'Disco',steps:[0,7,12,16],spacing:.094,tone:'triangle',tune:1,colors:tones.disco},
+  {name:'Funk',steps:[0,12,10,5,7],spacing:.118,tone:'triangle',tune:.75,colors:['#ff9229','#98ff55','#ffe07c','#fff9d4','#ff5861']},
+  {name:'Synth',steps:[0,3,7,14,19,15],spacing:.073,tone:'sine',tune:1.25,colors:['#41e5f7','#ae75ff','#75aaff','#fff','#ff7cf8']}
+ ]
+ let record=records[0]
+ function mix(index,preview=false){
+  record=records[index]
+  tones.disco=record.colors
+  const css=document.documentElement.style
+  css.setProperty('--accent',record.colors[0])
+  css.setProperty('--club',record.colors[1])
+  document.body.dataset.mix=record.name
+  if(preview){
+   sample('kick',.32,record.tune)
+   riff(196,.58)
+  }
+  return record.name
+ }
+ function riff(root,volume=1){
+  for(const [i,n] of record.steps.entries()){
+   const hz=root*record.tune*2**(n/12),start=i*record.spacing
+   note(hz,record.tone==='sine'?.33:.21,.087*volume,record.tone,hz,start)
+   note(hz/2,.23,.085*volume,'sine',hz/2,start)
+  }
+ }
  function point(k){
   const a=atCell(k).getBoundingClientRect(),b=field.getBoundingClientRect()
   return {x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2,r:Math.min(a.height,a.width)}
@@ -166,13 +194,9 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
   const base=[146.83,196,164.81,220,246.94][symbol]||146.83
   sample('kick',power?.52:.29,1.08)
   if(!power)return
-  sample('kick',.31,1.16,.375)
+  sample('kick',.31,1.16,record.spacing*4)
   if(wheel)sample('flash',.4,1.25)
-  for(const [i,n] of [0,7,12,16].entries()){
-   const hz=base*2**(n/12)
-   note(hz,.21,.087,'triangle',hz,i*.09375)
-   note(hz/2,.23,.085,'sine',hz/2,i*.09375)
-  }
+  riff(base)
   const keys=[...new Set(f.hits.flatMap(h=>h.cells))]
   burst(keys,'disco',19)
   const anchors=keys.map(point)
@@ -183,7 +207,7 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
    // Tilted cones cast from the rail, with narrow specular edges.
    for(let i=0;i<4;i++){
     const origin=w*(i%2?.97:.03),top=w*(.49+.53*Math.sin(2.4*t+i*2.22))
-    const color=['#ff45ba','#46dfff','#ffe583','#b674ff'][i]
+    const color=tones.disco[i===3?4:i]
     const light=c.createLinearGradient(origin,h,top,0)
     light.addColorStop(0,color);light.addColorStop(.5,color+'87');light.addColorStop(1,color+'00')
     c.fillStyle=light;c.globalAlpha=fade*(.23+.13*beat)
@@ -209,10 +233,12 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
  }
  function reel(x){
   if(game.id==='disco'){
-   sample(x===0?'kick':'clack',x===0?.35:.31,1+x*.16)
+   sample(x===0?'kick':'clack',x===0?.35:.31,(1+x*.16)*record.tune)
+   const root=record.tune*[164.81,196,246.94][x]
+   note(root,.18,.055,record.tone,root)
    const column=field.querySelectorAll('.reel')[x]
    animate(column,[{filter:'brightness(1.28)'},{filter:'brightness(1)'}],230)
   }else if(game.id==='ember')sample('clack',.24,.81+x*.036)
  }
- return {clear,burst,cast,cascade,beat,reel}
+ return {clear,burst,cast,cascade,beat,reel,mix,recordCount:records.length}
 }

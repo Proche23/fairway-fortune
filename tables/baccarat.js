@@ -19,8 +19,8 @@
  const manual=document.createElement('input')
  manual.type='checkbox'
  turnOption.append(manual,'Turn last card')
- turnOption.title='Tap the last card to turn it over. It also turns automatically after four seconds.'
- $('rules').querySelectorAll('p')[1].append(' Turn last card lets you reveal the final card yourself. Tap it or press Reveal. It turns automatically after four seconds. This only changes the presentation.')
+ turnOption.title='Drag across the last card to peek or tap to turn it. It turns automatically after four seconds.'
+ $('rules').querySelectorAll('p')[1].append(' With Turn last card on, drag across the card to peek, tap it or press Reveal. It turns automatically after four seconds. This only changes the presentation.')
  try{manual.checked=sessionStorage.getItem(turnKey)==='on'}catch{}
  manual.onchange=()=>{
   try{sessionStorage.setItem(turnKey,manual.checked?'on':'off')}catch{}
@@ -95,8 +95,91 @@
    $(id+'Total').textContent=r?score(r[id]):'–'
   }
  }
+ // Preview all chips without sampling a cent or drawing from the shoe. Only
+ // the winning spot can return a fractional cent, even on a three-way bet.
+ const preview=TableCoach.panel('betDetails','Your possible returns')
+ const outcomes=Object.keys(names)
+ function amounts(id){
+  const stake=total(chips),win=at(chips,id)
+  const push=id==='tie'?stake-win:0
+  const raw=win*100*(1+Fair.baccarat[id]),nearest=Math.round(raw)
+  const fraction=Math.abs(nearest-raw)<1e-8?0:raw-Math.floor(raw)
+  const paid=nearest+push*100,net=paid-stake*100
+  const low=Math.floor(raw)+(push-stake)*100
+  return {stake,win,push,fraction,paid,net,low,approx:fraction?'≈':''}
+ }
+ function explore(winner){
+  const {body,show}=preview
+  body.replaceChildren()
+  const tabs=append(body,'div','','coachActions')
+  const detail=append(body,'div','')
+  detail.setAttribute('aria-live','polite')
+  for(const id of outcomes){
+   const tab=append(tabs,'button',names[id])
+   tab.onclick=()=>select(id)
+  }
+  function select(id){
+   Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',outcomes[i]===id))
+   const {stake,win,push,fraction,paid,net,low,approx}=amounts(id)
+   detail.replaceChildren()
+   const line=append(detail,'div','','coachLine')
+   append(line,'strong',id==='tie'?'If the hands tie':'If '+names[id]+' wins')
+   append(line,'strong',approx+signed(net/100)+' net',net>0?'coachGood':net<0?'coachBad':'')
+   const table=append(detail,'table','')
+   const head=table.createTHead().insertRow()
+   for(const title of ['Bet','Stake','Result','Returned'])append(head,'th',title)
+   const rows=table.createTBody()
+   for(const spot of outcomes){
+    const value=at(chips,spot)
+    if(!value)continue
+    const hit=id===spot,returned=!hit&&id==='tie'
+    const row=rows.insertRow()
+    append(row,'td',names[spot])
+    append(row,'td',money(value))
+    append(row,'td',hit?'Win':returned?'Push':'Loss',hit?'coachGood':returned?'':'coachBad')
+    append(row,'td',hit?approx+money((paid-push*100)/100):money(returned?value:0))
+   }
+   const foot=table.createTFoot().insertRow()
+   append(foot,'th','Total')
+   append(foot,'td',money(stake))
+   append(foot,'td','')
+   append(foot,'td',approx+money(paid/100))
+   const pushed=['player','banker'].filter(spot=>at(chips,spot)).map(spot=>names[spot])
+   const note=push?pushed.join(' and ')+' '+(pushed.length===1?'returns':'return')+' '+money(push)+'. ':''
+   const winText=win?names[id]+' pays about '+Number(Fair.baccarat[id].toFixed(3))+' to 1.':push?'':'No bet covers this outcome.'
+   append(detail,'p',note+winText)
+   if(fraction){
+    const pct=n=>n<.0001?'<0.01%':n>.9999?'>99.99%':Number((n*100).toFixed(2))+'%'
+    append(detail,'p','The payout falls between cents. For this outcome the net is '+signed(low/100)+' ('+pct(1-fraction)+') or '+signed((low+1)/100)+' ('+pct(fraction)+').','coachNote')
+   }
+  }
+  select(winner)
+  show()
+ }
+ const estimates=outcomes.map(id=>{
+  const button=append($('netOptions'),'button','',id)
+  button.setAttribute('aria-haspopup','dialog')
+  append(button,'span',names[id])
+  const amount=append(button,'strong','')
+  button.onclick=()=>{if(!active&&chips.length)explore(id)}
+  return {button,amount,id}
+ })
+ function previewBets(wager,available){
+  const visible=!active&&wager>0&&wager<=available
+  $('netPreview').hidden=!visible
+  $('result').hidden=visible
+  if(!visible)return
+  $('netLabel').textContent='Net on '+money(wager)+' · Select an amount for details'
+  for(const {button,amount,id} of estimates){
+   const {net,approx}=amounts(id)
+   amount.textContent=approx+signed(net/100)
+   amount.className=net>0?'coachGood':net<0?'coachBad':''
+   button.setAttribute('aria-label',names[id]+', '+(approx?'about ':'')+signed(net/100)+' net. View returns.')
+  }
+ }
  function controls(){
   const busy=!!active,available=Table.cash(),wager=total(chips)
+  previewBets(wager,available)
   manual.disabled=busy
   $('stake').querySelector('strong').textContent=money(wager)
   $('deal').disabled=!busy&&(!wager||wager>available)
@@ -136,9 +219,9 @@
   }
   if(wager){
    report('Ready to deal',money(wager)+' bet · '+money(available-wager)+' left to bet')
-   const id=chips.at(-1)[0]
-   const profit=at(chips,id)*Fair.baccarat[id]
-   Table.say(names[id]+' win pays about '+money(profit)+' profit. A tie returns Player and Banker bets.')
+   const tie=at(chips,'tie')
+   Table.say(tie&&tie<wager?'On a tie, your Tie bet wins and the other chips come back.':
+    tie?'The Tie bet pays only if the two totals match.':'On a tie, Player and Banker bets come back.')
   }else if(round)showResult()
   else{
    report('Closest to 9 wins','Only the last digit counts')
@@ -205,12 +288,35 @@
   face.setAttribute('aria-label','Turn last '+names[id]+' card')
   face.tabIndex=0
   face.classList.add('turnNow')
-  report('Turn the last card','Tap the card or press Reveal')
+  report('Turn the last card','Drag to peek · Tap to reveal')
   Table.say('The '+names[id]+' card turns automatically in four seconds.')
+  let drag=null,peeled=false,edge=90
   await new Promise(resolve=>{
    const timer=setTimeout(()=>reveal?.(),4000)
    reveal=()=>{clearTimeout(timer);reveal=null;resolve()}
    face.onclick=reveal
+   face.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    drag={id:e.pointerId,x:e.clientX,width:face.getBoundingClientRect().width}
+    face.setPointerCapture(e.pointerId)
+   }
+   face.onpointermove=e=>{
+    if(e.pointerId!==drag?.id)return
+    const distance=e.clientX-drag.x
+    if(!peeled&&Math.abs(distance)<4)return
+    peeled=true
+    const amount=Math.min(1,Math.abs(distance)/drag.width)
+    edge=distance<0?90:-90
+    back.style.transformOrigin=distance<0?'left center':'right center'
+    back.style.transform='perspective(520px) rotateY('+edge*amount+'deg)'
+    back.style.filter='brightness('+(1-amount*.42)+')'
+   }
+   face.onpointerup=e=>{if(e.pointerId===drag?.id&&peeled)reveal?.()}
+   face.onpointercancel=()=>{
+    drag=null
+    peeled=false
+    back.style.transform=back.style.filter=''
+   }
    face.onkeydown=e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal?.()}
    }
@@ -218,6 +324,7 @@
   })
   if(document.activeElement===face)$('deal').focus({preventScroll:true})
   face.onclick=face.onkeydown=null
+  face.onpointerdown=face.onpointermove=face.onpointerup=face.onpointercancel=null
   face.removeAttribute('tabindex')
   face.setAttribute('role','img')
   face.setAttribute('aria-label',label)
@@ -226,6 +333,14 @@
   $('deal').textContent='Skip'
   if(!Table.animate)return
   cue('card',.38,1.13)
+  if(peeled){
+   flipAnimation=back.animate([{transform:back.style.transform},{transform:'perspective(520px) rotateY('+edge+'deg)'}],
+    {duration:130,easing:'ease-out'})
+   await flipAnimation.finished
+   flipAnimation=null
+   back.style.display='none'
+   return
+  }
   for(const [from,to] of [[0,-90],[90,0]]){
    flipAnimation=face.animate([from,to].map(a=>({transform:'perspective(550px) rotateY('+a+'deg)'})),
     {duration:135,easing:from?'ease-out':'ease-in'})

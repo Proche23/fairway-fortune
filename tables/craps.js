@@ -344,6 +344,7 @@ function draw(){
  $('#roll span').textContent=busy?'Skip roll':!cost&&p&&!active?'Free roll':!cost&&active?'Roll again':'Roll dice'
  $('#roll').classList.toggle('skip',busy)
  $('#history').disabled=busy
+ $('#whatIf').disabled=busy
  for(const b of buttons){
   const id=b.dataset.id,locked=p&&isLine(id),v=all[id]||0,committed=state.bets[id]||0
   b.disabled=busy||!!locked
@@ -576,6 +577,51 @@ for(const b of buttons){
 }
 $('#undo').onclick=()=>{pending.pop();editBet()}
 $('#clear').onclick=()=>{pending=[];editBet()}
+const explorer=TableCoach.panel('rollExplorer','What if I roll…')
+$('#whatIf').onclick=()=>{
+ if(busy)return
+ const {body}=explorer,{add}=TableCoach
+ const p=state.point,placed=bets(),sample=!sum(placed)
+ if(sample)placed[p||'pass']=1
+ body.replaceChildren()
+ const meta=add(body,'div','','coachMeta')
+ add(meta,'strong',p?'Point on '+p:'Come-out roll')
+ add(meta,'span',sample?'Example · $1 on '+nameOf(p||'pass'):fmt(sum(placed))+' on the table')
+ const grid=add(body,'div','','rollGrid')
+ const readout=add(body,'div','','rollReadout')
+ readout.setAttribute('aria-live','polite')
+ function inspect(n){
+  for(const b of grid.children)b.setAttribute('aria-pressed',+b.dataset.sum===n)
+  readout.replaceChildren()
+  const ways=6-Math.abs(7-n)
+  const point=p?(n===7||n===p?0:p):places[n]?n:0
+  const call=p&&n===7?'Seven out':p===n?'Point made':point?'Point '+(p?'stays at ':'set to ')+point:'Come-out again'
+  add(readout,'h3',n+' · '+call)
+  add(readout,'div',ways+' of 36 dice combinations · '+Number((ways*100/36).toFixed(2))+'%','rollChance')
+  let net=0,active=0
+  for(const [id,stake] of Object.entries(placed)){
+   const rate=result(id,n,p)
+   if(rate===null)active+=stake
+   else net+=stake*rate
+   const row=add(readout,'div','','coachLine')
+   add(row,'span',nameOf(id)+' · '+fmt(stake))
+   add(row,'strong',rate===null?'Stays in play':!rate?'Push · returned':signed(money(stake*rate)),
+    rate>0?'coachGood':rate<0?'coachBad':'')
+  }
+  const footer=add(readout,'div','','coachLine rollTotal')
+  add(footer,'strong',signed(money(net))+' net')
+  add(footer,'span',active?fmt(active)+' still in play':'All bets settle')
+ }
+ for(let n=2;n<=12;n++){
+  const button=add(grid,'button',String(n))
+  button.dataset.sum=n
+  button.setAttribute('aria-label','Preview a roll of '+n)
+  button.onclick=()=>inspect(n)
+ }
+ inspect(p||7)
+ add(body,'p','Pick a total to see what settles and what stays in play. This preview uses rounded amounts and never rolls the dice.','coachNote')
+ explorer.show()
+}
 $('#roll').onclick=()=>exclusive(()=>{
  if(!busy)return roll()
  const latest=read()
@@ -587,6 +633,7 @@ addEventListener('balancechange',()=>{if(!busy)draw()})
 addEventListener('storage',e=>{
  if(e.key!==key)return
  $('#breakdown').close()
+ explorer.dialog.close()
  load()
 })
 addEventListener('pageshow',e=>{if(e.persisted)load()})

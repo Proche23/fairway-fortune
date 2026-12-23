@@ -1,5 +1,6 @@
 // Synthesized mallets, bent drum hits and plucked fifths.
 let ctx,master
+const reelTones=new Set()
 function mix(){
  if(master)master.gain.setTargetAtTime(state.muted||document.hidden?0:state.volume/100,ctx.currentTime,.012)
 }
@@ -27,6 +28,7 @@ function note(f,delay=0,len=.18,amp=.17,type='sine',end=f){
  o.connect(g).connect(master)
  o.start(t)
  o.stop(t+len)
+ if(skipRoll&&delay>0)reelTones.add(o)
 }
 function drum(t){note(190,t,.25,.38,'sine',48);note(800,t,.05,.075,'triangle',230)}
 const scale=[0,1,4,5,7,8,10]
