@@ -27,14 +27,19 @@ $('feature').onclick=()=>{
  $('lineReview').open=false
  $('lineList').replaceChildren()
  if(a?.last?.length){
-   $('lineReview').querySelector('summary').textContent='Last spin · '+money(a.lastWin)+(a.doubled?' · 2× lines':'')
+   $('lineReview').querySelector('summary').textContent='Last spin · '+money(a.lastWin)+(a.doubled?' · 2× lines':'')+' · Pin a paid line'
    for(const {line,count,amount} of a.last){
-     const row=document.createElement('div')
+     const row=document.createElement('button')
+     row.type='button'
+     row.dataset.pin=String(line+1)
+     row.setAttribute('aria-label','Pin line '+(line+1)+', '+count+' symbols, '+money(amount))
+     row.setAttribute('aria-pressed',String($('frame').dataset.pinned===row.dataset.pin))
      row.innerHTML=lineMap(Temple.lines[line].slice(0,count))
      row.append('Line '+(line+1)+' · '+count+' symbols')
      const value=document.createElement('b')
      value.textContent=money(amount)
      row.append(value)
+     row.onclick=()=>pinLine(a,line)
      $('lineList').append(row)
    }
  }

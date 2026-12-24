@@ -186,6 +186,32 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
    if(f.mult>1)sample('clack',.35,.94,.11)
   }
  }
+ // Five channels follow the three rows and two diagonals. Keep the meter
+ // in the frame so the lowest row remains visible through every beat.
+ function deck(f,parent,pulse=false){
+  const deck=document.createElement('div')
+  deck.className='channelDeck'
+  deck.setAttribute('aria-hidden','true')
+  const paid=f.hits.filter(h=>h.path).map(ArcadeReport.route)
+  for(let n=1;n<=5;n++){
+   const channel=document.createElement('i')
+   channel.dataset.line=n
+   deck.append(channel)
+   const i=paid.indexOf(n)
+   if(i===-1)continue
+   channel.className='paidChannel'
+   if(!pulse||still()||SlotPlay.still(false))continue
+   const lag=i*record.spacing*1000
+   animate(channel,[
+    {scale:'1 .28',opacity:.62,offset:lag/(lag+530)},
+    {scale:'1 1',opacity:1,offset:(lag+85)/(lag+530)},
+    {scale:'1 .45',opacity:.74,offset:(lag+245)/(lag+530)},
+    {scale:'1 1',opacity:1}
+   ],lag+530,'linear')
+  }
+  parent.append(deck)
+  return deck
+ }
  function beat(f,power=true){
   // Downbeat and chord colour follow the paying symbols. The music does
   // not drive the reels or alter the wheel's stop.
@@ -234,13 +260,6 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
     c.beginPath();c.arc(a.x,a.y,r,0,tau);c.stroke()
     c.fillStyle='#fff';spark(c,a.x+r*Math.cos(u*3),a.y+r*Math.sin(u*3),a.r*.105)
    }
-   const bars=43
-   for(let i=0;i<bars;i++){
-    const v=.38+.62*Math.abs(Math.cos(i*.43+t*8.2)*Math.sin(i*1.35+t*17))
-    const n=Math.ceil(v*(3+beat*5))
-    c.globalAlpha=.82*fade;c.fillStyle=tones.disco[Math.floor(i/5)%5]
-    for(let j=0;j<n;j++)c.fillRect(i*w/bars,h-(j+1)*h*.013,w/bars*.76,h*.009)
-   }
   })
  }
  function reel(x){
@@ -252,5 +271,5 @@ function createStage({game,atCell,sample,note,motion,animate,skipping}){
    animate(column,[{filter:'brightness(1.28)'},{filter:'brightness(1)'}],230)
   }else if(game.id==='ember')sample('clack',.24,.81+x*.036)
  }
- return {clear,burst,cast,cascade,beat,reel,mix,recordCount:records.length}
+ return {clear,burst,cast,cascade,beat,deck,reel,mix,recordCount:records.length}
 }

@@ -18,3 +18,48 @@
 @media(prefers-reduced-motion:reduce){
  .dragonStream,.mirrorFlight,.mirrorCopy,.prizeFleck,#lines .vaultTrace{display:none}
 }
+/* Paid-result controls share the space occupied by the feature hint.
+   Very long cascades scroll here, never across the cabinet or Spin row. */
+#what:has(.resultTray){max-width:100%}
+.resultTray{display:flex;width:fit-content;max-width:100%;margin-inline:auto;gap:5px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--accent) var(--ink);padding:2px}
+.resultTray button{
+ --tone:var(--accent);flex:none;gap:5px;min-height:36px;padding:5px 10px;font:clamp(15px,1.32vw,20px)/1 Bold;
+ font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,var(--tone) 75%,#ddd);
+ color:#fff6df;background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 19%,#09101d),#060d1b 95%);
+ box-shadow:inset 0 1px 0 #fff3
+}
+.resultTray:has(>button:nth-child(4)) button{padding-inline:6px;gap:3px;font-size:clamp(14px,1.15vw,17px)}
+.resultTray button:disabled{opacity:.85}
+.resultTray button svg{width:19px;height:19px;color:var(--tone)}
+.resultTray button:focus-visible{outline-offset:-3px}
+.resultTray button:is(:enabled:hover,[aria-pressed=true]){background:var(--tone);border-color:white;color:#06151b}
+.resultTray button:is(:enabled:hover,[aria-pressed=true]) svg{color:currentColor}
+.trainTickets button{--tone:#ffca72;background:linear-gradient(#713616,#331304);border-radius:4px;border-inline:3px double var(--tone)}
+.trainTickets svg{padding-right:3px;border-right:1px dashed currentColor}
+.sonarRoutes button{--tone:#7cffe1;border-radius:30px}
+.vaultKeys button[data-edge=left]{--tone:#ffbf6c}
+.vaultKeys button[data-edge=right]{--tone:#72fafa}
+.vaultKeys button[data-edge=right] svg{scale:-1 1}
+.vaultKeys button:not([data-doubled="0"]) svg{filter:drop-shadow(0 0 4px currentColor)}
+.vineKeys button{--tone:var(--branch);border-radius:15px 4px}
+.forge button{--tone:#c7d9ff;border-radius:3px}
+.forge button:not([data-mult="1"]){--tone:#ffdf7d}
+.forge button b{color:var(--tone);font-weight:normal}
+.forge button:hover b{color:inherit}
+.raceTracks button{border-radius:10px 3px}
+.raceTracks svg{width:27px!important;height:27px!important;stroke-width:.42;fill:#191230}
+.lanterns button{--tone:#ffcc6b;background:linear-gradient(#982421,#361520);border-radius:6px 13px}
+.lanterns button[data-boost="1"]{--tone:#c7cbde;background:#132137}
+.lanterns button:not([data-boost="1"]) svg{filter:drop-shadow(0 0 3px #f64921)}
+#info #stepFocus:has(.lanterns){max-width:100%;background:none;padding:0;border:none}
+#field .cell.dimAward{opacity:.42;box-shadow:none;background:transparent}
+#lines .dimAward,#lines .payVine.onDemand:not(.soloAward){display:none}
+#lines:has(.soloAward){opacity:1!important}
+#lines .payVine{fill:none;stroke-width:2.6;stroke-linecap:round;opacity:.8;filter:drop-shadow(0 1px 1px #031710)}
+#lines .soloAward:is(polyline,.payVine){opacity:1;stroke-width:4}
+.engineLamp path{fill:#301700;stroke:#ffdb89;stroke-width:2;stroke-linejoin:round}
+.engineLamp circle{fill:#fff;filter:drop-shadow(1px 0 5px #ffff75)}
+.sonarPulse{transform-box:fill-box;transform-origin:center;fill:none;stroke:#9fffea;stroke-width:2}
+.divePearl{fill:#fff;stroke:#92ffdf;stroke-width:2;filter:drop-shadow(0 0 5px #19dfff)}
+.sugarTrack{stroke-width:3.5;stroke-linejoin:round;fill:none}
+.sugarTrack.checkered{stroke-width:7;stroke:#fff;stroke-dasharray:.012 .012 .012 .012 .012 .94;filter:drop-shadow(0 1px 1px #832048)}

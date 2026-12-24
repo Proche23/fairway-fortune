@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blackjack • Game Hub</title>
-<link rel="stylesheet" href="table.css?v=desktop20">
-<link rel="stylesheet" href="blackjack.css?v=desktop20">
+<link rel="stylesheet" href="table.css?v=councilpc">
+<link rel="stylesheet" href="blackjack.css?v=councilpc">
 <body data-game="Blackjack">
 <main id="blackjack">
  <div id="felt">
@@ -30,6 +30,7 @@
  <div id="bjpanel">
   <div class="bjinfo">
    <span id="wager"></span>
+   <button id="lastHand" aria-haspopup="dialog" hidden>Last hand</button>
    <span id="bjstatus" role="status"></span>
    <button id="hints" role="switch" aria-checked="true" title="Suggest a move on each turn">Hints <span aria-hidden="true"></span></button>
    <button id="autoPerfect" aria-pressed="false" title="Play one round using basic strategy, including available doubles and splits">Auto Play Perfect</button>
@@ -38,6 +39,17 @@
   <div id="actions" hidden><button id="split">Split</button><button id="double">Double</button><button id="stand">Stand</button><button id="hit">Hit</button></div>
  </div>
 </main>
+<dialog id="handReview" aria-labelledby="handReviewTitle">
+ <form method="dialog"><button>Close</button></form>
+ <h2 id="handReviewTitle">Last hand</h2>
+ <p id="reviewNet"></p>
+ <div id="reviewTable" aria-live="polite"></div>
+ <div class="reviewControls">
+  <button id="reviewBack">Back</button>
+  <button id="reviewNext">Next</button>
+  <button id="reviewEnd">Result</button>
+ </div>
+</dialog>
 <dialog id="rules">
 <h2>Blackjack</h2>
 <p>Choose chips to add to your bet, then deal. Right-click a chip to remove that denomination. Undo removes your most recent chip. Beat the dealer without going over 21. Aces count as 1 or 11, face cards as 10. A fresh six-deck shoe is shuffled for each round.</p>
@@ -47,12 +59,12 @@
 <p>The dealer checks for blackjack before you act and stands on all 17s. A two-card 21 before splitting pays about 1.60148 to 1. Other wins pay even money. Ties return your bet. A natural beats any other 21.</p><p>The 100% long-run target assumes you use basic strategy with enough credits for all recommended doubles and splits. Other decisions change the return.</p><p>For a fraction of a cent, the chance of rounding up equals that fraction. This keeps the same average return at every bet size.</p>
 <p>Finish the round before leaving. Leaving forfeits open bets.</p>
 </dialog>
-<script src="../wallet.js?v=desktop20"></script>
-<script src="../celebrate.js?v=desktop20"></script>
-<script src="fair.js?v=desktop20"></script>
-<script src="table.js?v=desktop20"></script><script src="glove.js?v=desktop20"></script><script src="dealer.js?v=desktop20"></script>
-<script src="blackjack-art.js?v=desktop20"></script>
-<script src="blackjack-guide.js?v=desktop20"></script>
-<script src="blackjack.js?v=desktop20"></script>
+<script src="../wallet.js?v=councilpc"></script>
+<script src="../celebrate.js?v=councilpc"></script>
+<script src="fair.js?v=councilpc"></script>
+<script src="table.js?v=councilpc"></script><script src="glove.js?v=councilpc"></script><script src="dealer.js?v=councilpc"></script>
+<script src="blackjack-art.js?v=councilpc"></script>
+<script src="blackjack-guide.js?v=councilpc"></script>
+<script src="blackjack.js?v=councilpc"></script>
 </body>
 </html>

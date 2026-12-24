@@ -22,7 +22,7 @@
    if(!reset&&!spinning)Table.say(lastCall||(sum===max?'Maximum reached. Spin or undo a chip.':
     sum?money(sum)+' on the table. The maximum is '+money(max)+'.':'Place your bets. Lines and crossings are in play.'))
    $('total').textContent=money(sum)
-   $('coverage').disabled=spinning
+   $('neighbors').disabled=$('coverage').disabled=spinning
    $('spin').hidden=spinning
    $('skip').hidden=!spinning
    const backed=new Set(bets.flatMap(b=>b.el.covers))
@@ -58,7 +58,7 @@
      }
    }
  }
- function place(items,doubling=false){
+ function place(items,doubling=false,message=''){
    if(spinning)return
    const extra=items.reduce((s,b)=>s+b.value,0)
    if(!Table.canAdd(total(),extra)){
@@ -74,7 +74,7 @@
    lastCall=''
    bets.push(...items)
    Table.click();update()
-   info('Bets open',doubling?'Doubled to '+money(total()):items.length===1?money(items[0].el.amount)+' on '+items[0].el.description:'Previous bets restored')
+   info('Bets open',message||(doubling?'Doubled to '+money(total()):items.length===1?money(items[0].el.amount)+' on '+items[0].el.description:'Previous bets restored'))
  }
  function remove(el){
    if(spinning)return
@@ -109,7 +109,8 @@
    el.onfocus=()=>{if(el.matches(':focus-visible'))preview(el)}
    el.onblur=()=>preview()
    Table.onUndo(el,()=>remove(el))
-   el.onclick=()=>place([{el,value:Table.chip,match:n=>values.includes(n),multiplier}])
+   el.ticket=value=>({el,value,match:n=>values.includes(n),multiplier})
+   el.onclick=()=>place([el.ticket(Table.chip)])
    layout.append(el);spots.push(el)
    return el
  }
@@ -154,6 +155,56 @@
    else if(previous.length)place(previous.concat(previous),true)
  }
  const map=TableCoach.panel('betMap','Roulette bet map')
+ const adjacent=TableCoach.panel('neighborPicker','Wheel neighbors')
+ const {body:picker,dialog:neighborDialog}=adjacent
+ const make=TableCoach.add
+ make(picker,'div','Choose a center pocket. Preview one straight bet on each of three adjacent wheel numbers.','coachMeta')
+ const choices=make(picker,'div','','neighborChoices')
+ const ribbon=make(picker,'div','','neighborRibbon')
+ const quote=make(picker,'div','','neighborQuote')
+ quote.setAttribute('role','status')
+ const confirm=make(picker,'button','','coachNext')
+ confirm.id='addNeighbors'
+ let selection=[]
+ function markNeighbors(){
+   numbers.forEach((cell,n)=>cell.classList.toggle('neighborPreview',selection.includes(n)))
+ }
+ function priceNeighbors(){
+   const price=3*Table.chip,next=total()+price
+   const blocked=next>Table.maxBet?'Above your '+money(Table.maxBet)+' limit':next>Table.cash()?'Above your balance':''
+   quote.textContent='3 × '+money(Table.chip)+' · New total '+money(next)
+   confirm.textContent=blocked||'Add three bets · '+money(price)
+   confirm.disabled=!!blocked||selection.length!==3||spinning
+ }
+ function selectCenter(n){
+   selection=n==null?[]:wheel.neighbors(n)
+   markNeighbors()
+   Array.from(choices.children).forEach((button,i)=>button.setAttribute('aria-pressed',n===i))
+   ribbon.replaceChildren()
+   if(!selection.length)ribbon.textContent='Select a number above'
+   for(const pocket of selection)make(ribbon,'span',pocket,wheel.hue(pocket))
+   priceNeighbors()
+ }
+ numbers.forEach((_,n)=>{
+   const button=make(choices,'button',n,wheel.hue(n))
+   button.dataset.center=n
+   button.onclick=()=>selectCenter(n)
+ })
+ $('neighbors').onclick=()=>{
+   if(spinning)return
+   selectCenter(null)
+   adjacent.show()
+ }
+ neighborDialog.onclose=()=>{selection=[];markNeighbors()}
+ confirm.onclick=()=>{
+   priceNeighbors()
+   if(confirm.disabled||!neighborDialog.open)return
+   const chip=Table.chip
+   const items=selection.map(n=>numbers[n].ticket(chip))
+   const summary=money(chip)+' each · '+selection.join(' / ')
+   neighborDialog.close()
+   place(items,false,summary)
+ }
  $('coverage').onclick=()=>{
    if(spinning)return
    const {body}=map,{add}=TableCoach
@@ -198,6 +249,7 @@
  }
  addEventListener('balancechange',()=>{
    update()
+   if(neighborDialog.open)priceNeighbors()
    if(!spinning&&total()>Table.cash())info('Balance changed','Reduce your bets to spin')
  })
  function tick(p){
@@ -256,9 +308,10 @@
    const paid=layout.querySelectorAll('.paidSpot')
    const count=new Set(bets.map(b=>b.el)).size
    const winners=paid.length===1?paid[0].betName+' paid':paid.length?paid.length+' spots paid':count===1?bets[0].el.betName+' missed':'No hits'
-   const hits=count>1?' · '+paid.length+' of '+count+' hit':''
+   const hits=count>1&&paid.length?' · '+paid.length+' of '+count+' hit':''
    const delta=net>0?'+'+money(net):net<0?'−'+money(-net):'Even'
-   lastCall=n+' '+wheel.hue(n)+' · '+winners+hits+' · '+(net?'Net '+delta:delta)
+   const detail=count>1&&!paid.length?'0 of '+count+' hit':winners+hits
+   lastCall=n+' '+wheel.hue(n)+' · '+detail+' · '+(net?'Net '+delta:delta)
    $('betFeedback').textContent=lastCall
    previous=bets;bets=[];spinning=false;Table.lock(false);update()
    $('hint').textContent=n+' '+wheel.hue(n)+(payout?' · Winning spots marked in gold':' · No bets covered this number')

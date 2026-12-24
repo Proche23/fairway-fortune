@@ -162,6 +162,9 @@ body[data-game="Baccarat"] [data-celebration]{
  .turnOption input:checked:before{transform:translateX(14px);background:linear-gradient(#fff9d6,#f4be61)}
 }
 .turnOption:has(:disabled){opacity:.65;cursor:default}
+#turnSide{font:17px Bold;color:#ffe4ad;background:#123334;border:1px solid #aa905b;border-radius:8px;padding:4px 9px;margin-left:-14px;cursor:pointer}
+#turnSide:disabled{opacity:.65;cursor:default}
+#turnSide:focus-visible{outline-color:#ffdc8f}
 .turnNow{cursor:grab;touch-action:none;user-select:none;outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 20px #ffcd4bb3}
 .turnNow:active{cursor:grabbing}
 .turnNow>*{pointer-events:none}

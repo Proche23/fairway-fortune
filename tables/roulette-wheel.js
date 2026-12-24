@@ -217,6 +217,10 @@ const RouletteWheel=(()=>{
      frameId=requestAnimationFrame(frame)
    })
  }
- return {spin,hue,cover}
+ function neighbors(n){
+   const i=order.indexOf(n)
+   return [order[(i+order.length-1)%order.length],n,order[(i+1)%order.length]]
+ }
+ return {spin,hue,cover,neighbors}
 })()
 

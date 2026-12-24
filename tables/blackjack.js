@@ -87,6 +87,35 @@
  const score=cards=>BlackjackStrategy.value(cards).total
  const hand=(stake,cards=[])=>({stake,cards})
  const total=()=>hands.reduce((n,h)=>n+h.stake,0)
+ // The review holds only snapshots from this table’s most recent round.
+ const steps=[]
+ function remember(action){
+  const house=dealer.map((card,i)=>hidden&&i===1?null:card)
+  const players=hands.map(h=>({cards:h.cards.slice(),stake:h.stake,result:h.result}))
+  steps.push({action,house,players})
+ }
+ function review(index){
+  const {action,house,players}=steps[index],panel=$('reviewTable')
+  const row=(label,cards,detail='')=>{
+   const shown=cards.filter(Boolean)
+   const total=shown.length?' · '+score(shown):''
+   return '<section><strong>'+label+total+detail+'</strong><div class="reviewCards">'+
+    cards.map(c=>cardArt(c,!c)).join('')+'</div></section>'
+  }
+  panel.innerHTML='<h3>'+ (index+1)+' / '+steps.length+' · '+action+'</h3>'+row('Dealer',house)+
+   players.map(({cards,stake,result},i)=>row(players.length===1?'You':'Hand '+(i+1),cards,
+    ' · '+money(stake)+(result?' · '+result:''))).join('')
+  $('reviewBack').disabled=index===0
+  $('reviewEnd').disabled=$('reviewNext').disabled=index===steps.length-1
+  $('reviewBack').onclick=()=>review(index-1)
+  $('reviewNext').onclick=()=>review(index+1)
+  $('reviewEnd').onclick=()=>review(steps.length-1)
+ }
+ $('lastHand').onclick=()=>{
+  if(phase!=='bet'||!steps.length)return
+  review(0)
+  $('handReview').showModal()
+ }
  const canSplit=()=>hands.length===1 && hands[0].cards.length===2 && hands[0].cards[0].rank===hands[0].cards[1].rank
  function renderHand(cards,i){
   const house=i===-1, playing=phase==='play'&&turn===i
@@ -118,6 +147,7 @@
  }
  function buttons(){
   const betting=phase==='bet', h=hands[turn],cash=Table.cash()
+  $('lastHand').hidden=!betting||!steps.length
   $('betbar').hidden=!betting
   $('actions').hidden=betting
   Table.lock(!betting)
@@ -181,6 +211,10 @@
   const previousPositions=!fast&&Table.animate&&cards.length?
    Array.from(row().querySelectorAll('.bjcard'),el=>el.getBoundingClientRect().left):[]
   cards.push(deck.pop())
+  if(hands.length===2||cards.length>2){
+   const label=hands.length===2?'Hand '+(turn+1)+' · ':''
+   remember(cards===dealer?'Dealer draws':label+(hands[turn].doubled?'Double':cards.length===2?'Split draw':'Hit'))
+  }
   render()
   if(fast||!Table.animate){
    if(!fast)cardSound()
@@ -320,6 +354,7 @@
   lock()
   tell('Dealer reveals')
   await reveal()
+  remember('Dealer reveals')
   const natural=hands.length===1&&hands[0].cards.length===2&&score(hands[0].cards)===21
   if(!natural&&hands.some(h=>score(h.cards)<=21)){
    while(score(dealer)<17){tell('Dealer draws');await draw(dealer)}
@@ -336,6 +371,8 @@
   }
   if(payout) Table.credit(payout)
   const net=Math.round((payout-total())*100)/100
+  remember('Result')
+  $('reviewNet').textContent='Staked '+money(total())+' · Returned '+money(payout)+' · Net '+change(net)
   lastResult='Last hand · '+hands.map(h=>score(h.cards)).join(' / ')+' vs '+d+' · '+change(net)
   tell(resultCall(d,net,natural),net>0?(natural?'Blackjack!  +':'You win  +')+money(net):net<0?(d===21&&dealer.length===2?'Dealer blackjack':'Round lost')+'  −'+money(-net):hands.every(h=>h.result==='Push')?'Push · Bet returned':'Break even')
   phase='bet'
@@ -365,11 +402,13 @@
   $('bjprize').classList.remove('lastRound')
   $('wager').removeAttribute('aria-description')
   dealer=[];hidden=true;turn=0;hands=[hand(bet)]
+  steps.length=0
   lock();shuffle();tell('Dealing…');Table.click()
   for(let i=0;i<2;i++){
    await draw(hands[0].cards,i===1,true)
    await draw(dealer,true,i===0)
   }
+  remember('Opening deal')
   if(score(dealer)===21) return finish()
   await next()
  }
@@ -379,6 +418,7 @@
  }
  $('stand').onclick=()=>{
   if(phase!=='play')return
+  remember(hands.length===2?'Hand '+(turn+1)+' · Stand':'Stand')
   lock();tell('Stand');Table.click();advance()
  }
  $('double').onclick=async()=>{
@@ -390,6 +430,7 @@
  $('split').onclick=async()=>{
   if(phase!=='play'||!canSplit()||!Table.matchStake(bet))return
   lock();Table.click();hands.push(hand(bet,[hands[0].cards.pop()]))
+  remember('Split')
   tell('Split pair');render();await pause(180);await next()
  }
  function changeBet(value){

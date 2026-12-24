@@ -211,7 +211,7 @@ const Bank=(()=>{
   document.documentElement.style.visibility='hidden'
   document.documentElement.inert=true
   const folder=location.pathname.includes('/tables/')?'tables':'slots'
-  location.replace('../index.html?v=desktop20&locked='+encodeURIComponent(id)+'#'+folder)
+  location.replace('../index.html?v=councilpc&locked='+encodeURIComponent(id)+'#'+folder)
  }
  guard()
  function installDebug(){

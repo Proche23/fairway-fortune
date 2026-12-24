@@ -397,12 +397,28 @@ let lineTimer
 function clearLines(){
  closeGlyph()
  clearTimeout(lineTimer)
+ delete $('frame').dataset.pinned
+ for(const tile of $('board').querySelectorAll('.pinnedCell'))tile.classList.remove('pinnedCell')
  $('result').disabled=true
  $('result').onclick=null
  $('result').removeAttribute('title')
+ $('result').removeAttribute('aria-label')
  $('wins').replaceChildren()
 }
-function showLines(hits,bet){
+// The saved receipt already counted the paid symbols. A later beetle
+// collection or wild column must never change the route during inspection.
+function pinLine(receipt,line){
+ if(busy||receipt!==state.receipt)return
+ const hits=receipt.last.map(h=>({
+  line:h.line,amount:h.amount,cells:Temple.lines[h.line].slice(0,h.count)
+ }))
+ $('vault').close()
+ $('payout')?.click()
+ $('result').textContent=(receipt.free?'Last spin · ':'Paid ')+money(receipt.lastWin)
+ showLines(hits,state.bet,line)
+ $('result').focus({preventScroll:true})
+}
+function showLines(hits,bet,pin=-1){
  clearLines()
  if(!hits.length)return
  const colors=['#ffe069','#50fff2','#ff9ad3','#bcff75','#a8c7ff']
@@ -419,10 +435,29 @@ function showLines(hits,bet){
        points.map(([x,y],j)=>'<circle style="animation-delay:'+j*85+'ms" cx="'+x+'" cy="'+y+'" r="1.08" fill="'+color+'" stroke="#30140a" stroke-width=".32"/>').join('')+'</g>'
    }).join('')
  }
+ const result=$('result')
+ const pinned=hits.find(h=>h.line===pin)
+ if(pinned){
+   clearTimeout(lineTimer)
+   $('frame').dataset.pinned=String(pin+1)
+   for(const i of pinned.cells)$('board').children[i].classList.add('pinnedCell')
+   draw([pinned])
+   const action=hits.length>1&&motion()?'Resume':'Unpin'
+   const label='Line '+(pin+1)+' · '+money(pinned.amount)
+   result.textContent=label+' · '+action
+   result.disabled=false
+   result.title=action==='Resume'?'Resume cycling through paid lines':'Unpin this line'
+   result.setAttribute('aria-label',label+'. '+result.title)
+   result.onclick=()=>{
+     result.textContent=summary
+     showLines(hits,bet)
+     if(result.disabled)$('feature').focus({preventScroll:true})
+   }
+   return
+ }
  if(hits.length<=4)draw(hits)
  else draw([hits[0]])
  if(hits.length===1)return
- const result=$('result')
  result.disabled=false
  result.title='Show next winning line'
  let i=0
@@ -434,7 +469,7 @@ function showLines(hits,bet){
    }else{
      const hit=hits[i++%hits.length]
      draw([hit])
-     $('result').textContent='Line '+(hit.line+1)+'  •  '+money(hit.rate*bet)
+     $('result').textContent='Line '+(hit.line+1)+'  •  '+money(hit.amount??hit.rate*bet)
    }
    if(cycle)lineTimer=setTimeout(next,1800)
  }

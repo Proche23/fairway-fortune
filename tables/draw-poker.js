@@ -129,7 +129,8 @@ const DrawPoker=(()=>{
   $('deal').disabled=!betting||!amount||amount>Math.min(cash,Table.maxBet)
   $('undo').disabled=$('clear').disabled=!betting||!amount
   $('release').disabled=!playing||!hand.held
-  $('best').disabled=$('draw').disabled=$('odds').disabled=!playing
+  $('best').disabled=$('draw').disabled=$('odds').disabled=$('chances').disabled=!playing
+  if(!playing)$('pays').classList.remove('withChances')
   const left=hand?unheld().length:5
   $('draw').textContent=left?'Draw '+left:'Keep all'
   for(const spot of spots)spot.disabled=!playing
@@ -395,7 +396,35 @@ const DrawPoker=(()=>{
   await exclusive(restore)
  }
  let auto=null,timer
- const picks=new WeakMap()
+ const analyses=new WeakMap()
+ const percent=f=>f>0&&f<.0001?'<0.01%':f<1&&f>.9999?'>99.99%':Number((100*f).toFixed(2))+'%'
+ function analysis(live){
+  if(!analyses.has(live))analyses.set(live,bestHold(live.cards,true))
+  return analyses.get(live)
+ }
+ let chances=false
+ function showChances(live){
+  $('pays').classList.remove('withChances')
+  if(!chances)return
+  analysis(live).then(({n,outcomes})=>{
+   if(hand!==live||phase!=='hold'||!chances)return
+   const mask=live.held,total=n[mask]
+   payRows.forEach((row,i)=>{
+    const count=outcomes[mask][i],chance=row.querySelector('small')
+    chance.textContent=percent(count/total)
+    chance.title=count.toLocaleString('en-US')+' of '+total.toLocaleString('en-US')+' possible results'
+    chance.classList.toggle('possible',!!count)
+   })
+   $('pays').classList.add('withChances')
+  })
+ }
+ $('chances').onclick=()=>{
+  if(phase!=='hold')return
+  chances=!chances
+  $('chances').setAttribute('aria-pressed',chances)
+  $('chances').textContent=chances?'Hide chances':'Show chances'
+  showChances(hand)
+ }
  function stopAuto(){
   clearTimeout(timer)
   auto=null
@@ -415,12 +444,9 @@ const DrawPoker=(()=>{
   if(draw)$('draw').setAttribute('aria-description','Recommended move')
   else $('draw').removeAttribute('aria-description')
  }
- function pickFor(live){
-  if(!picks.has(live))picks.set(live,bestHold(live.cards))
-  return picks.get(live)
- }
  async function recommend(live){
-  const selected=await pickFor(live)
+  showChances(live)
+  const {best:selected}=await analysis(live)
   if(hand!==live||phase!=='hold')return
   highlight(selected)
   if(auto!==live.id)return
@@ -444,21 +470,19 @@ const DrawPoker=(()=>{
  $('best').onclick=async()=>{
   if(phase!=='hold')return
   const live=hand
-  const selected=await pickFor(live)
+  const {best:selected}=await analysis(live)
   if(hand!==live||phase!=='hold')return
   flick('hold')
   hold(selected)
  }
  const oddsView=TableCoach.panel('holdOdds','Compare holds')
- const analyses=new WeakMap()
  $('odds').onclick=async()=>{
   if(phase!=='hold')return
   const live=hand,{body,dialog}=oddsView,{add}=TableCoach
   let mask=live.held
   body.textContent='Counting possible draws…'
   oddsView.show()
-  if(!analyses.has(live))analyses.set(live,bestHold(live.cards,true))
-  const {best,n,paid,outcomes}=await analyses.get(live)
+  const {best,n,paid,outcomes}=await analysis(live)
   if(live!==hand||phase!=='hold'||!dialog.open)return
   body.replaceChildren()
   const meta=add(body,'div','','coachMeta')
@@ -481,7 +505,6 @@ const DrawPoker=(()=>{
   const result=add(body,'div','','trialResult')
   result.setAttribute('aria-live','polite')
   const breakdown=add(body,'div')
-  const percent=f=>f>0&&f<.0001?'<0.01%':f<1&&f>.9999?'>99.99%':Number((100*f).toFixed(2))+'%'
   function render(value){
    mask=value
    let held=0
@@ -517,7 +540,7 @@ const DrawPoker=(()=>{
  for(let i=payouts.length-1;i>0;i--){
   const [mult,name,definition]=payouts[i]
   const row=document.createElement('li')
-  row.innerHTML=name+'<b>'+label(mult)+'</b>'
+  row.innerHTML=name+'<b>'+label(mult)+'</b><small></small>'
   payRows[i]=row
   $('pays').append(row)
   $('payGuide').insertAdjacentHTML('beforeend','<dt>'+name+' · '+label(mult)+'</dt><dd>'+definition+'</dd>')

@@ -13,7 +13,7 @@
 #ledger div:last-child{border-top:1px solid #ffe09577;margin-top:.3em;padding-top:.3em;color:#7af6d4}
 #vision{width:100vw;height:100svh;max-width:none;max-height:none;padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#984812aa,#040918ef 73%);border:0;border-radius:0;text-align:center;color:#fff2be;cursor:pointer}
 #vision.twin{background:radial-gradient(ellipse at 50% 40%,#116464bd,#080623f7 70%)}
-#vision::backdrop{background:#060916 url(gates.png) center/cover no-repeat}
+#vision::backdrop{background:#060916 url(gates.webp) center/cover no-repeat}
 #vault b{display:inline;font:700 1em system-ui;color:#ffde93}
 #ledger div:last-child b{color:inherit}
 #vault form{margin:0 0 6px 10px}

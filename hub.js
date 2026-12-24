@@ -98,7 +98,7 @@ const catalog=[
  ...ArcadeGames.map(g=>({...slot(g.id,g.title,g.tag+' • '+g.feature,'arcade/art/'+g.atlas+'.webp','arcade/index.html?game='+g.id),font:g.font,offset:g.offset,size:g.atlas==='depths'?'100% 201%':'201% 201%'})),
  slot('golf','Fairway Fortune','25 courses • Share live bonuses','game/pine.jpg','Fairway Fortune.html'),
  slot('pirate','Blackwake Bounty','Four islands • Naval battles','Pirate Game/assets/0.jpg','Pirate Game/index.html'),
- slot('egypt','Scarab Ascension','Twin guardians • Sun Gate','Egypt/gates.png','Egypt/index.html'),
+ slot('egypt','Scarab Ascension','Twin guardians • Sun Gate','Egypt/gates.webp','Egypt/index.html'),
  table('blackjack','Blackjack','Six decks • Perfect play'),
  table('roulette','Roulette','European • Single zero'),
  table('craps','Craps','Pass Line • Field • Place bets'),
@@ -113,16 +113,25 @@ function artwork(el,g){
  el.style.setProperty('--position',g.offset||(g.group==='tables'?'center top':g.id==='egypt'?'left center':'center'))
  el.style.setProperty('--size',g.size||'cover')
 }
+// Keep the next row ready without downloading every off-screen cover.
+const covers=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(!isIntersecting||!target.isConnected)continue
+  artwork(target,game(target.id))
+  covers.unobserve(target)
+ }
+},{rootMargin:'180px 0px'})
 function card(g,open){
  const el=document.createElement('article')
  el.id=g.id
  el.className=[g.font||'',g.group,open?'owned':'closed'].join(' ')
  const group=g.group==='slots'?'Slot':'Table game'
  el.innerHTML='<div class="cover"><h3>'+g.title+'</h3><small>'+g.tag+'</small></div><footer><span>'+group+'</span></footer>'
- artwork(el,g)
+ if(covers&&!open)covers.observe(el)
+ else artwork(el,g)
  const action=document.createElement(open?'a':'button')
  if(open){
-  action.href=g.path+(g.path.includes('?')?'&':'?')+'v=desktop20'
+  action.href=g.path+(g.path.includes('?')?'&':'?')+'v=councilpc'
   action.textContent='Play'
   action.className='gold'
   action.setAttribute('aria-label','Play '+g.title)
@@ -161,6 +170,7 @@ function render(){
  const closed=catalog.filter(g=>matches(g)&&!p.games.includes(g.id))
  const list=category+':'+p.games.join()
  if(list!==lastList){
+  covers?.disconnect()
   $('play').replaceChildren(...playable.map(g=>card(g,true)))
   $('locked').replaceChildren(...closed.map(g=>card(g,false)))
   $('choose').hidden=!closed.length

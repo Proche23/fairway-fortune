@@ -22,6 +22,18 @@
 #puck{display:flex;align-items:center;gap:12px;font:24px DiceBold;text-transform:uppercase;letter-spacing:2px}
 #puck b{width:56px;border-radius:50%;aspect-ratio:1;background:linear-gradient(#213846,#030c17);border:3px double var(--ink);box-shadow:0 4px 0 #06131c,0 5px 7px #0019;font:22px/50px DiceBold;letter-spacing:0}
 #puck b.on{color:#081729;background:linear-gradient(#fff,#e3d4b6);border-color:#132231}
+#pointCount{display:block;text-transform:none;font:16px/1.15 DiceBold;letter-spacing:.03em;color:#bfe4fe}
+#pointCount:empty{display:none}
+#pointTrail{padding:12px;background:#072533;border:1px solid #477083;border-radius:12px;margin-top:16px}
+#pointTrail h3{font:20px DiceBold;color:var(--gold);margin:0 0 9px}
+.pointTrack{display:flex;flex-wrap:wrap;gap:5px}
+.pointTrack span{display:grid;place-items:center;min-width:29px;height:29px;border-radius:6px;background:#244655;font:18px DiceBold}
+.pointTrack .pointStart{color:#162e39;background:var(--gold)}
+.pointTrack .pointEnd{box-shadow:inset 0 0 0 2px #a2e9ff}
+@media(prefers-reduced-motion:no-preference){
+ .pointTrack span{animation:pointTile .22s ease-out}
+ @keyframes pointTile{from{opacity:.45;transform:translateX(-4px)}}
+}
 #dice{display:flex;align-items:center;justify-content:center;gap:calc(var(--die)*.72);height:calc(var(--die)*2.1);position:relative;padding-top:calc(var(--die)*.34);width:100%;pointer-events:none;z-index:3}
 .die{width:var(--die);height:var(--die);position:relative}
 .die:before{content:"";position:absolute;inset:0;background:#00101fc9;filter:blur(var(--softness,calc(var(--die)*.037)));transform:translate(calc(var(--die)*.018),calc(var(--die)*.043 + var(--shadow,0px))) rotate(var(--heading));border-radius:3%}
@@ -124,6 +136,9 @@
 #stakes span{display:block;font:14px system-ui;color:#c1dadd;white-space:nowrap}
 #actions button{display:flex;align-items:center;justify-content:center;gap:7px;background:#10292f;border:1px solid #66868a;border-radius:10px;font:20px DiceBold;height:50px;padding:0 16px}
 #actions button:disabled{opacity:.56}
+#actions button[hidden]{display:none}
+#actions #settleBets{color:#ffdf9d;border-color:#d9b26c;min-width:132px}
+#actions #settleBets[aria-pressed=true]{color:#351511;background:#ffb898;border-color:#ffdfc3}
 #actions #roll{background:linear-gradient(#ffebac,#dba24b);color:#301d06;border:1px solid #ffe797;min-width:164px;box-shadow:0 3px 1px #875521,0 5px 9px #0004;text-transform:uppercase;font-size:24px}
 #roll.skip svg{display:none}
 #actions button:enabled:active{transform:translateY(2px)}

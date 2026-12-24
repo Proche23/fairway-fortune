@@ -247,6 +247,7 @@ function result(id,n,p){
  return pass<0?976/949:-1
 }
 let state={point:0,bets:{},history:[]},pending=[],busy=false,showReturn=false
+let sequence=null
 const names={pass:'Pass Line',dont:'Don’t Pass',field:'Field',craps:'Any Craps',seven:'Any 7',yo:'Eleven'}
 const nameOf=id=>places[id]?'Place '+id:names[id]
 const isLine=id=>id==='pass'||id==='dont'
@@ -328,6 +329,18 @@ function ready(){
 }
 function showHistory(){
  const history=state.history
+ const path=state.pointTrail||[]
+ const count=path.length+(state.partialTrail?'+':'')+(path.length===1?' throw':' throws')
+ $('#pointCount').textContent=path.length?(state.point?'':'Last point '+path[0]+' · ')+count:''
+ const trail=$('#pointTrail')
+ trail.hidden=!path.length
+ trail.replaceChildren()
+ if(path.length){
+  add(trail,'h3','Point '+path[0]+' · '+count)
+  const track=add(trail,'div','','pointTrack')
+  path.forEach((n,i)=>add(track,'span',n,i===0?'pointStart':!state.point&&i===path.length-1?'pointEnd':''))
+  if(state.partialTrail)add(trail,'small','Earlier throws were not saved. The first number marks the original point.')
+ }
  $('#removeTip').hidden=!!history.length
  $('#history').hidden=!history.length
  $('#history').setAttribute('aria-label','Roll details, newest first. '+history.join(', '))
@@ -353,14 +366,20 @@ function draw(){
  $('#activeBets').hidden=!active
  $('#activeBets b').textContent=fmt(active)
  $('#undo').disabled=$('#clear').disabled=busy||!pending.length
- $('#roll').disabled=!busy&&((!p&&!sum(all))||cost>Table.cash())
+ const canSettle=!!sequence||(!busy&&!!active&&!pending.length)
+ $('#undo').hidden=$('#clear').hidden=canSettle
+ const settleButton=$('#settleBets')
+ settleButton.hidden=!canSettle
+ settleButton.setAttribute('aria-pressed',!!sequence)
+ settleButton.textContent=sequence?'Stop':'Roll to settle'
+ settleButton.title=sequence?'Finish the current throw and stop':'Roll only the chips already in play. No new bets.'
+ $('#roll').disabled=!busy&&(!!sequence||(!p&&!sum(all))||cost>Table.cash())
  $('#roll span').textContent=busy?'Skip roll':!cost&&p&&!active?'Free roll':!cost&&active?'Roll again':'Roll dice'
  $('#roll').classList.toggle('skip',busy)
- $('#history').disabled=busy
- $('#whatIf').disabled=busy
+ $('#history').disabled=$('#whatIf').disabled=busy||!!sequence
  for(const b of buttons){
   const id=b.dataset.id,locked=p&&isLine(id),v=all[id]||0,committed=state.bets[id]||0
-  b.disabled=busy||!!locked
+  b.disabled=busy||!!sequence||!!locked
   b.classList.toggle('point',+id===p)
   b.classList.toggle('activeBet',!!committed&&!busy)
   let label=nameOf(id)+(+id===p?', current point':'')
@@ -378,7 +397,7 @@ function draw(){
   b.setAttribute('aria-label',label)
   b.setAttribute('aria-description',locked?b.querySelector('small').textContent:instructions(id,v||Table.chip))
  }
- Table.lock(busy)
+ Table.lock(busy||!!sequence)
  if(busy)say('Dice out','Bets locked','Skip roll shows the same result immediately.')
  else ready()
  if(reset)Table.cleared()
@@ -399,6 +418,7 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function read(){try{return JSON.parse(localStorage.getItem(key))||state}catch{return state}}
 function exclusive(fn){if(navigator.locks)navigator.locks.request(key,fn);else fn()}
 function load(){
+ cancelSequence()
  const latest=read()
  if(state.id!==latest.id)pending=[]
  state=latest
@@ -463,6 +483,16 @@ function settle(){
  const receipt={pair,point:p,entries,net,paid,cost:state.cost}
  state.receipts=[receipt,...(state.receipts||[]).slice(0,5)]
  state.history=[n,...state.history.slice(0,5)]
+ if(!p){
+  state.pointTrail=places[n]?[n]:[]
+  state.partialTrail=false
+ }else{
+  if(state.pointTrail?.[0]!==p){
+   state.pointTrail=[p]
+   state.partialTrail=true
+  }
+  state.pointTrail.push(n)
+ }
  state.point=p?(n===7||n===p?0:p):places[n]?n:0
  state.title=n+' · '+rollName(pair,p)
  state.text=summary(entries,net,sum(state.bets))
@@ -471,6 +501,7 @@ function settle(){
  showDice(pair)
  busy=false
  showReturn=true
+ if(!sum(state.bets))cancelSequence()
  showHistory()
  draw()
  if(p!==state.point&&Table.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -481,11 +512,45 @@ function settle(){
   ],{duration:295,easing:'ease-out'})
  }
  if(net>0)Table.win(net,net>=resolved*4)
+ if(sequence){
+  const run=sequence
+  const hold=net>0?(window.Celebration?.timing?.small??1220):650
+  run.timer=setTimeout(()=>continueSequence(run),hold)
+ }
 }
+// A sequence exists only in this tab. Check again inside the roll lock in
+// case the player stopped or another tab changed the table while we waited.
+function cancelSequence(){
+ if(sequence)clearTimeout(sequence.timer)
+ sequence=null
+}
+function stopSequence(){
+ if(!sequence)return
+ cancelSequence()
+ draw()
+}
+function continueSequence(run){
+ exclusive(()=>{
+  if(run!==sequence)return
+  if(busy||pending.length||!sum(state.bets)||document.hidden||document.querySelector('dialog[open]'))return stopSequence()
+  roll()
+ })
+}
+$('#settleBets').onclick=()=>{
+ if(sequence)return stopSequence()
+ if(busy||pending.length||!sum(state.bets))return
+ sequence={}
+ draw()
+ continueSequence(sequence)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSequence()})
+document.addEventListener('beforetoggle',e=>{if(e.newState==='open'&&e.target.matches('dialog'))stopSequence()},true)
+addEventListener('pagehide',cancelSequence)
 function roll(){
  if(busy||(!state.point&&!sum(bets())))return
  if(read().id!==state.id){load();return}
  const cost=newTotal()
+ if(sequence&&cost)return stopSequence()
  // A roll with no new stake can always resolve chips paid at a previous level.
  if(cost&&sum(bets())>Table.maxBet){draw();return}
  if(cost&&!Table.pay(cost,sum(state.bets))){draw();shortFunds();return}
@@ -651,6 +716,7 @@ $('#whatIf').onclick=()=>{
  explorer.show()
 }
 $('#roll').onclick=()=>exclusive(()=>{
+ if(sequence&&!busy)return
  if(!busy)return roll()
  const latest=read()
  if(!latest.rolling||latest.id!==state.id)return load()

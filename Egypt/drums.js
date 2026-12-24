@@ -1,5 +1,5 @@
 // Bake symbol-sized tiles once. Only the fast middle of the strip gets a vertical trail.
-const reelImages=['royals.png','jade.png'].map(src=>{const img=new Image();img.src=src;return img})
+const reelImages=['royals.webp','jade.webp'].map(src=>{const img=new Image();img.src=src;return img})
 const reelTiles=new Map()
 const reelSheets=Array.from({length:5},()=>document.createElement('canvas'))
 let tileSize=''

@@ -39,6 +39,21 @@ h1{margin:0 0 clamp(8px,1.4svh,16px);font:clamp(29px,5.6svh,53px)/1.14 Club;colo
 #pays .lit{background:#ffe3a2;color:#341532}
 #pays .lit b{color:inherit}
 #pays .lit:after{border-color:#79552f6b}
+#pays small{display:none}
+#pays.withChances small{order:3;display:block;min-width:3.8em;text-align:right;color:#c7aecc;font:600 .68em/1 system-ui;font-variant-numeric:tabular-nums}
+#pays.withChances small.possible{color:var(--mint)}
+#pays.withChances .lit small{color:inherit}
+#pays.withChances li{gap:.22em}
+@media(max-width:1130px){
+ #pays.withChances li{padding-inline:.14em}
+ #pays.withChances small{min-width:3.6em;font-size:.64em}
+}
+#choices #chances{white-space:nowrap;padding-inline:8px}
+#choices #chances[aria-pressed=true]{background:#baf8e3;color:#163327;border-color:#ebfff7}
+@media(prefers-reduced-motion:no-preference){
+ #pays.withChances .possible{animation:chanceIn .21s ease-out}
+ @keyframes chanceIn{from{opacity:.4;transform:translateY(3px)}}
+}
 #headline{
  min-height:clamp(47px,8svh,83px);display:flex;align-items:center;justify-content:center;
  padding:0 20px 5px;font:clamp(23px,3.9svh,37px)/1.08 Bold;color:#ffeabb;text-shadow:0 2px 4px #150b25

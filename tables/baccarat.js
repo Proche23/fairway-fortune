@@ -20,11 +20,28 @@
  manual.type='checkbox'
  turnOption.append(manual,'Turn last card')
  turnOption.title='Drag across the last card to peek or click to turn it. It turns automatically after four seconds.'
- $('rules').querySelectorAll('p')[1].append(' With Turn last card on, drag across the card to peek, click it or press Reveal. It turns automatically after four seconds. This only changes the presentation.')
- try{manual.checked=sessionStorage.getItem(turnKey)==='on'}catch{}
+ const turnSide=append($('trail'),'select')
+ turnSide.id='turnSide'
+ turnSide.setAttribute('aria-label','Which card to turn last')
+ turnSide.add(new Option('Last dealt',''))
+ turnSide.add(new Option('Player','player'))
+ turnSide.add(new Option('Banker','banker'))
+ $('rules').querySelectorAll('p')[1].append(' With Turn last card on, choose the last card dealt or the final card of Player or Banker. That card stays face down until the deal is complete. Drag to peek, click or press Reveal. The card turns automatically after four seconds. Your choice only changes the reveal.')
+ try{
+  manual.checked=sessionStorage.getItem(turnKey)==='on'
+  const saved=sessionStorage.getItem(turnKey+'.side')
+  if(saved==='player'||saved==='banker')turnSide.value=saved
+ }catch{}
+ turnSide.hidden=!manual.checked
  manual.onchange=()=>{
+  turnSide.hidden=!manual.checked
   try{sessionStorage.setItem(turnKey,manual.checked?'on':'off')}catch{}
-  Table.say(manual.checked?turnOption.title:'The dealer turns every card automatically.')
+  if(!round)Table.say(manual.checked?turnOption.title:'The dealer turns every card automatically.')
+ }
+ turnSide.onchange=()=>{
+  try{sessionStorage.setItem(turnKey+'.side',turnSide.value)}catch{}
+  Table.sparks(turnSide,'ui')
+  Table.click()
  }
  try{
   const records=JSON.parse(sessionStorage.getItem(key))
@@ -185,6 +202,7 @@
   const busy=!!active,available=Math.min(Table.cash(),Table.maxBet),wager=total(chips)
   previewBets(wager,available)
   manual.disabled=busy
+  turnSide.disabled=busy
   $('stake').querySelector('strong').textContent=money(wager)
   $('deal').disabled=!busy&&(!wager||wager>available)
   $('deal').textContent=reveal?'Reveal':busy?'Skip':'Deal'
@@ -313,7 +331,7 @@
   face.setAttribute('aria-label','Turn last '+names[id]+' card')
   face.tabIndex=0
   face.classList.add('turnNow')
-  report('Turn the last card','Drag to peek · Click to reveal')
+  report('Turn the '+names[id]+' card','Drag to peek · Click to reveal')
   Table.say('The '+names[id]+' card turns automatically in four seconds.')
   let drag=null,peeled=false,edge=90
   await new Promise(resolve=>{
@@ -406,10 +424,9 @@
    src.stop(when+length)
   }
  }
- async function slide(r,id,index,first,last){
+ async function slide(r,id,index,first,last,turn){
   const zone=$(id+'Cards')
   const card=r[id][index]
-  const turn=last&&manual.checked
   let revealed=false
   function visible(){
    if(revealed||active!==r)return
@@ -424,12 +441,22 @@
   const neighbors=!skip&&Table.animate?Array.from(zone.children,el=>({el,left:el.getBoundingClientRect().left})):[]
   zone.insertAdjacentHTML('beforeend',cardArt(card))
   const face=zone.lastElementChild
+  // Keep the chosen hand’s last card covered, even when the other side draws next.
+  function keepCovered(back){
+   face.setAttribute('aria-hidden','true')
+   $(id+'Total').textContent='?'
+   return async()=>{
+    await turnLast(face,back,id)
+    back.remove()
+    visible()
+    if(!skip&&!Table.animate)cardSound(.04)
+   }
+  }
   if(skip||!Table.animate){
    if(turn&&!skip){
     const back=$('shoe').firstElementChild.cloneNode(true)
     face.append(back)
-    await turnLast(face,back,id)
-    back.remove()
+    return keepCovered(back)
    }
    visible()
    if(!skip&&last)cardSound(.04)
@@ -487,7 +514,7 @@
   })
   for(const {el} of neighbors)el.style.transform=''
   face.style.zIndex=face.style.transform=''
-  if(turn&&!skip&&active===r)await turnLast(face,back,id)
+  if(turn&&!skip&&active===r)return keepCovered(back)
   back.remove()
   face.removeAttribute('aria-hidden')
   visible()
@@ -610,6 +637,8 @@
   const order=['player','banker','player','banker']
   if(r.player[2])order.push('player')
   if(r.banker[2])order.push('banker')
+  const covered=manual.checked?order.lastIndexOf(turnSide.value||order.at(-1)):-1
+  let uncover
   try{
    for(const [i,id] of order.entries()){
     if(active!==r)break
@@ -617,8 +646,10 @@
      report(names[id]+' draws','Third card')
      Table.say(names[id]+' draws on '+score(r[id].slice(0,2))+'.')
     }
-    await slide(r,id,i<4?Math.floor(i/2):2,i===0,i===order.length-1)
+    const held=await slide(r,id,i<4?Math.floor(i/2):2,i===0,i===order.length-1,i===covered)
+    if(held)uncover=held
    }
+   if(uncover&&!skip&&active===r)await uncover()
   }finally{finish(r)}
  }
  $('deal').onclick=deal

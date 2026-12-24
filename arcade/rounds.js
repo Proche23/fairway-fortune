@@ -10,6 +10,12 @@ const ArcadeReport=(()=>{
  const totalCoins=f=>Object.values(f.values||{}).reduce((a,b)=>a+b,0)
  const lines=f=>f.hits.filter(h=>h.path)
  const symbol=(g,f,h)=>g.symbols[f.b[0][h.cells[0]%10]]
+ const double=h=>h.double??h.label.includes('2×')
+ const route=h=>h.line||Number(h.label.match(/Line (\d+)/)?.[1])
+ function routes(f){
+  const paid=lines(f)
+  return paid.length<=4&&paid.every(route)?'Lines '+paid.map(route).join(', '):plural(paid.length,'line')
+ }
  // Counts come from scored cells, excluding unrelated symbols on the same reel.
  function reelCounts(f){
   if(f.hits.length!==1||matchingWays(f)<2)return ''
@@ -65,16 +71,23 @@ const ArcadeReport=(()=>{
    case 'storm':{
     const strikes=paid.filter(f=>factor(f)>1)
     if(!strikes.length)return paid.length?plural(paid.length,'drop'):''
+    if(strikes.length<paid.length){
+     const bolts=strikes.reduce((sum,f)=>sum+f.paid,0)
+     return plural(paid.length-strikes.length,'drop')+' '+money((r.units-bolts)*r.bet)+' + '+plural(strikes.length,'strike')+' '+money(bolts*r.bet)
+    }
     if(strikes.length>1)return plural(strikes.length,'strike')+' · Peak '+Math.max(...strikes.map(factor))+'×'
     const f=strikes[0]
     return 'Drop '+(r.frames.indexOf(f)+1)+(factor(f)===2?' doubled to ':' ×'+factor(f)+' paid ')+money(f.paid*r.bet)
    }
    case 'sugar':return paid.length?plural(paid.length,'cascade')+' · Gear '+Math.max(...paid.map(factor)):''
    case 'tide':if(last.label)return linePart+(regular?'catch ':collected(last)+' fish · ')+money(totalCoins(last)*r.bet);break
-   case 'ember':if(last.mode==='hold'||collected(last)===15)return collected(last)===15?'Full train · 25× extra':collected(last)+' coins collected';break
+   case 'ember':
+    if(last.mode==='hold'||collected(last)===15)return collected(last)===15?'Full train · 25× extra':collected(last)+' coins collected'
+    if(hits)return hits===1?lines(last)[0].label:routes(last)
+    break
    case 'heist':{
-    const doubled=last.hits.some(h=>h.double||h.label.includes('2×'))
-    if(doubled)return 'Center wild · 2×'
+    const doubled=lines(last).filter(double).length
+    if(doubled)return (last.mode==='mirror'?'Mirror · ':'')+'Center wild · '+doubled+' of '+hits+' at 2×'
     if(last.mode==='mirror')return 'Mirror · '+(hits?plural(hits,'line'):'No match')
     break
    }
@@ -94,10 +107,11 @@ const ArcadeReport=(()=>{
    case 'crown':{
     if(r.treasure)return linePart+'Dive pick '+money(r.treasure.prize*r.bet)
     if(hits===1&&symbol(g,last,lines(last)[0])==='Chest')return lines(last)[0].label.split(' · ')[0]+' · Chest'
+    if(hits>1)return routes(last)
     break
    }
   }
   return hits===1?last.hits.find(h=>h.path).label.split(' · ')[0]:hits?plural(hits,'line'):''
  }
- return {headline,reason,title,count,factor,matchingWays,totalCoins,stageName,cascades}
+ return {headline,reason,title,count,factor,matchingWays,totalCoins,stageName,cascades,double,route}
 })()

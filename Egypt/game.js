@@ -252,7 +252,10 @@ async function startSpin(){
        {outline:'1px solid #65ffeb00',outlineOffset:'2px'}
      ],{duration:650,easing:'ease-out'})
    }
-   if(!r.free&&prize>bet*100)reelFX.prize([...$('board').querySelectorAll('.hit')],prize>=bet*500,$('cash'))
+   if(!r.free&&prize>bet*100){
+     const origins=lines>1?document.querySelectorAll('#frame .rimSpark'):$('board').querySelectorAll('.hit')
+     reelFX.prize([...origins],prize>=bet*500,$('cash'))
+   }
    if(!r.free&&prize>bet*100&&prize<bet*500)window.Celebration?.win({amount:(prize-bet*100)/100,big:false,context:state.muted?null:ctx,output:master,balance:$('cash'),theme:'#e7b450',quietMotion:!motion()})
    const detail=r.win?'Paid '+money(r.win):bonus?'No payout':''
    heading(r.capped?'Sun Gate · 1,000×':summary?'Round total · '+money(state.total):r.free&&n?gained:

@@ -72,6 +72,25 @@
  padding:0 12px;min-height:36px;font:18px/1 Bold;white-space:nowrap
 }
 .bjinfo button{flex:none}
+#handReview{--card:clamp(48px,9svh,82px);width:min(85vw,580px);max-height:92svh;border:1px solid #e2b069;border-radius:18px;color:#fff0cc;background:radial-gradient(ellipse at top,#6f1930,#310e20);padding:20px 24px}
+#handReview::backdrop{background:#070711cc}
+#handReview form{float:right}
+#handReview h2{font:30px Club;margin:0;color:var(--gold)}
+#handReview p{font:18px Bold;margin:5px 0 10px}
+#handReview button{cursor:pointer;padding:6px 18px;border:1px solid #d1a46a;border-radius:8px;background:#390d20;color:inherit;font:19px Bold}
+#handReview button:enabled:hover,#handReview #reviewNext:enabled{background:#ffda8b;color:#301123}
+#handReview button:disabled{opacity:.45;cursor:default}
+#reviewTable{display:grid;gap:9px;text-align:center;border-block:1px solid #edbb7b66;padding-block:12px}
+#reviewTable h3{margin:0;font:23px Bold;color:var(--gold)}
+#reviewTable strong{font:17px Bold}
+.reviewCards,.reviewControls{display:flex;justify-content:center}
+.reviewCards{margin-top:4px;flex-wrap:wrap;row-gap:5px}
+.reviewCards .bjcard+.bjcard{margin-left:calc(var(--card)*-.21)}
+.reviewControls{gap:10px;margin-top:13px}
+@media(prefers-reduced-motion:no-preference){
+ .reviewCards .bjcard:last-child{animation:reviewCard .2s ease-out}
+ @keyframes reviewCard{from{transform:translateX(7px) rotate(3deg);opacity:.45}}
+}
 .bjinfo #hints{border-color:transparent;background:none;padding-inline:6px}
 #hints span{border-radius:24px;background:#2a4c50;box-shadow:inset 0 0 0 1px #789394;width:32px;padding:3px}
 #hints span:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#e0eeee;box-shadow:0 1px 3px #0006}

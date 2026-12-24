@@ -26,7 +26,7 @@
 @keyframes glint{from{transform:translateX(-100%)}65%,to{transform:translateX(100%)}}
 /* The second sky sweeps across the temple behind the reels. */
 #horizon{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.night{position:absolute;inset:0;background:url(gates.png) center/100% 100%;filter:hue-rotate(153deg) saturate(1.25) brightness(.73);opacity:0;transition:opacity 1.4s}
+.night{position:absolute;inset:0;background:url(gates.webp) center/100% 100%;filter:hue-rotate(153deg) saturate(1.25) brightness(.73);opacity:0;transition:opacity 1.4s}
 .eclipsed .night{opacity:1;animation:revealSky 2.8s cubic-bezier(.2,.7,.3,1) both}
 .sunDisc{position:absolute;left:16%;top:24%;width:min(10vw,16svh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 65% 35%,#151130,#020d20 68%,#ffbd57 71%);border:2px solid #fff9bf;box-shadow:0 0 10px 3px #ffc56a,0 0 32px 9px #ff9e41,0 0 90px 20px #1eefff;opacity:0;transition:opacity .8s}
 .sunDisc:before,.sunDisc:after{content:"";position:absolute;inset:-25%;border:1px solid #ffe88f99;border-radius:50%;background:repeating-conic-gradient(#fff6b899 0deg 1deg,transparent 1deg 10deg);mask-image:radial-gradient(transparent 55%,black 56%);animation:wheel 50s linear infinite}
